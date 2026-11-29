@@ -1,6 +1,7 @@
 package com.example.bbnij
 
 import android.Manifest
+import android.app.UiModeManager
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Intent
@@ -20,7 +21,9 @@ import java.io.File
 
 /**
  * Hosts the `bbnij/downloads` channel, which saves files into the phone's
- * public Download/BBNIJ folder (visible in the Files / Downloads app) and opens them.
+ * public Download/BBNIJ folder (visible in the Files / Downloads app) and opens them,
+ * and the `bbnij/theme` channel, which tells Android the app's own light/dark
+ * setting so the system launch screen matches it.
  */
 class MainActivity : FlutterActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -36,6 +39,27 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, THEME_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setAppNightMode" -> setAppNightMode(call.argument<Boolean>("dark") == true, result)
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    /**
+     * Android 12+: persists the app's in-app theme with the system, which then
+     * uses the matching (values-night or not) launch screen on the next start.
+     * `uiMode` is in the activity's configChanges, so this does not restart it.
+     */
+    private fun setAppNightMode(dark: Boolean, result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            result.success(false)
+            return
+        }
+        val uiModeManager = getSystemService(UiModeManager::class.java)
+        uiModeManager?.setApplicationNightMode(if (dark) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO)
+        result.success(uiModeManager != null)
     }
 
     private fun saveToDownloads(call: MethodCall, result: MethodChannel.Result) {
@@ -177,6 +201,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "bbnij/downloads"
+        private const val THEME_CHANNEL = "bbnij/theme"
         private const val SUB_FOLDER = "BBNIJ"
         private const val STORAGE_REQUEST_CODE = 4107
     }

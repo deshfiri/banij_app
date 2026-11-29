@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../constants/color.dart';
 
 /// Capsule indicator: the active page stretches into an orange gradient pill.
 /// Dots are tappable (with a comfortable touch area) when [onTap] is set.
+/// Fixed sizes, so the dots look the same on phones, tablets and landscape.
 class OnboardingPageIndicator extends StatelessWidget {
   final int count;
   final int current;
@@ -23,13 +23,13 @@ class OnboardingPageIndicator extends StatelessWidget {
         final dot = AnimatedContainer(
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeInOut,
-          margin: EdgeInsets.symmetric(horizontal: 4.w),
-          height: 8.h,
-          width: isActive ? 26.w : 8.w,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          height: 8,
+          width: isActive ? 26 : 8,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(4),
             gradient: isActive ? const LinearGradient(colors: [primaryOrange, secondaryOrange]) : null,
-            color: isActive ? null : (isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.2)),
+            color: isActive ? null : (isDark ? darkControlOutline : primaryOrange.withValues(alpha: 0.2)),
           ),
         );
         if (onTap == null) return dot;
@@ -37,7 +37,7 @@ class OnboardingPageIndicator extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => onTap!(index),
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 10.h),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             child: dot,
           ),
         );

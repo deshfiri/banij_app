@@ -8,6 +8,7 @@ import '../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../model/wallet_balance_model.dart';
+import '../../../model/wallet_transaction_detail_model.dart';
 import '../../../model/wallet_transaction_model.dart';
 
 const String _zero = '৳0.00';
@@ -151,9 +152,13 @@ class WalletBalanceHero extends StatelessWidget {
           UIHelper.verticalSpace(14.h),
           Row(
             children: [
-              Expanded(child: _HeroAction(icon: Icons.add_rounded, label: 'Top up', primary: true, onTap: onTopUp)),
+              Expanded(
+                child: _HeroAction(icon: Icons.add_rounded, label: 'Top up', primary: true, onTap: onTopUp),
+              ),
               UIHelper.horizontalSpace(8.w),
-              Expanded(child: _HeroAction(icon: Icons.north_east_rounded, label: 'Withdraw', onTap: onWithdraw)),
+              Expanded(
+                child: _HeroAction(icon: Icons.north_east_rounded, label: 'Withdraw', onTap: onWithdraw),
+              ),
               UIHelper.horizontalSpace(8.w),
               Expanded(
                 child: _HeroAction(icon: Icons.account_balance_outlined, label: 'Payouts', onTap: onPayoutMethods),
@@ -238,7 +243,10 @@ class _HeroAction extends StatelessWidget {
                 children: [
                   Icon(icon, size: 16.sp, color: foreground),
                   UIHelper.horizontalSpace(5.w),
-                  Text(label, style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w800, color: foreground)),
+                  Text(
+                    label,
+                    style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w800, color: foreground),
+                  ),
                 ],
               ),
             ),
@@ -314,7 +322,10 @@ class WalletDepositAlert extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: onTopUp,
                     icon: Icon(Icons.add_rounded, size: 16.sp),
-                    label: Text('Top up now', style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800)),
+                    label: Text(
+                      'Top up now',
+                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryOrange,
                       foregroundColor: Colors.white,
@@ -445,10 +456,10 @@ enum WalletStatementFilter {
   const WalletStatementFilter(this.label);
 
   bool matches(WalletTransactionItemModel tx) => switch (this) {
-        WalletStatementFilter.all => true,
-        WalletStatementFilter.credit => tx.direction?.toLowerCase() == 'credit',
-        WalletStatementFilter.debit => tx.direction?.toLowerCase() == 'debit',
-      };
+    WalletStatementFilter.all => true,
+    WalletStatementFilter.credit => tx.direction?.toLowerCase() == 'credit',
+    WalletStatementFilter.debit => tx.direction?.toLowerCase() == 'debit',
+  };
 }
 
 /// "Statement · N" heading and the All / Money in / Money out chips.
@@ -536,11 +547,12 @@ String? _formatDate(String? raw) {
 }
 
 /// Transactions in one card, under "Today" / "Yesterday" / date headings
-/// when the API gives parseable timestamps.
+/// when the API gives parseable timestamps. [onTap] opens a transaction.
 class WalletStatementCard extends StatelessWidget {
   final List<WalletTransactionItemModel> transactions;
+  final ValueChanged<WalletTransactionItemModel>? onTap;
 
-  const WalletStatementCard({super.key, required this.transactions});
+  const WalletStatementCard({super.key, required this.transactions, this.onTap});
 
   String _dayLabel(DateTime date) {
     final now = DateTime.now();
@@ -564,14 +576,16 @@ class WalletStatementCard extends StatelessWidget {
         currentGroup = group;
         children.add(_GroupLabel(label: group, first: children.isEmpty));
       } else if (children.isNotEmpty) {
-        children.add(Divider(
-          height: 1,
-          thickness: 1,
-          indent: 50.w,
-          color: AppColorsTheme.borderColor(context).withValues(alpha: 0.7),
-        ));
+        children.add(
+          Divider(
+            height: 1,
+            thickness: 1,
+            indent: 50.w,
+            color: AppColorsTheme.borderColor(context).withValues(alpha: 0.7),
+          ),
+        );
       }
-      children.add(WalletTransactionTile(tx: tx));
+      children.add(WalletTransactionTile(tx: tx, onTap: onTap == null ? null : () => onTap!(tx)));
     }
 
     return AccentBarCard(
@@ -593,31 +607,32 @@ class _GroupLabel extends StatelessWidget {
       padding: EdgeInsets.only(top: first ? 8.h : 14.h, bottom: 2.h),
       child: Text(
         label.toUpperCase(),
-        style: TextStyle(
-          fontSize: 10.sp,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1,
-          color: primaryOrange,
-        ),
+        style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w800, letterSpacing: 1, color: primaryOrange),
       ),
     );
   }
 }
 
 /// A statement row: direction icon, type and time / reference, signed
-/// amount (green in, red out), status and the balance after it.
+/// amount (green in, red out), status and the balance after it. Tapping it
+/// ([onTap]) opens the transaction's details.
 class WalletTransactionTile extends StatelessWidget {
   final WalletTransactionItemModel tx;
+  final VoidCallback? onTap;
 
-  const WalletTransactionTile({super.key, required this.tx});
+  const WalletTransactionTile({super.key, required this.tx, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final muted = AppColorsTheme.textMutedColor(context);
-    final isCredit = tx.direction?.toLowerCase() == 'credit';
+    final isCredit = WalletAmountFormat.isCredit(tx.direction);
     final color = isCredit ? _credit : _debit;
-    final raw = tx.amount?.formatted ?? (isCredit ? tx.credit?.formatted : tx.debit?.formatted) ?? _zero;
-    final amount = raw.startsWith('+') || raw.startsWith('-') ? raw : '${isCredit ? '+' : '−'}$raw';
+    final amount = WalletAmountFormat.signed(
+      direction: tx.direction,
+      amount: tx.amount,
+      credit: tx.credit,
+      debit: tx.debit,
+    );
     final date = _parse(tx.at);
     final time = date != null ? DateFormat('h:mm a').format(date) : tx.at;
     final meta = [
@@ -628,70 +643,101 @@ class WalletTransactionTile extends StatelessWidget {
     final (statusColor, _) = ToneBadge.styleFor(tx.statusTone);
     final balanceAfter = tx.balanceAfter?.formatted;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 11.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 38.w,
-            height: 38.w,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11.r)),
-            child: Icon(isCredit ? Icons.south_west_rounded : Icons.north_east_rounded, size: 18.sp, color: color),
-          ),
-          UIHelper.horizontalSpace(12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.r),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 11.h),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 38.w,
+              height: 38.w,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(11.r),
+              ),
+              child: Icon(isCredit ? Icons.south_west_rounded : Icons.north_east_rounded, size: 18.sp, color: color),
+            ),
+            UIHelper.horizontalSpace(12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tx.typeLabel ?? tx.description ?? 'Transaction',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorsTheme.textMainColor(context),
+                    ),
+                  ),
+                  if (meta.isNotEmpty) ...[
+                    UIHelper.verticalSpace(2.h),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.sp, color: muted),
+                    ),
+                  ],
+                  if (tx.isCorrection == true && tx.reason?.isNotEmpty == true) ...[
+                    UIHelper.verticalSpace(2.h),
+                    Text(
+                      tx.reason!,
+                      style: TextStyle(fontSize: 11.sp, fontStyle: FontStyle.italic, color: muted),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            UIHelper.horizontalSpace(8.w),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  tx.typeLabel ?? tx.description ?? 'Transaction',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorsTheme.textMainColor(context),
-                  ),
+                  amount,
+                  style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w900, color: color),
                 ),
-                if (meta.isNotEmpty) ...[
-                  UIHelper.verticalSpace(2.h),
-                  Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.sp, color: muted)),
+                if (status != null) ...[
+                  UIHelper.verticalSpace(3.h),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6.w,
+                        height: 6.w,
+                        decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+                      ),
+                      UIHelper.horizontalSpace(4.w),
+                      Text(
+                        status,
+                        style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w600, color: muted),
+                      ),
+                    ],
+                  ),
                 ],
-                if (tx.isCorrection == true && tx.reason?.isNotEmpty == true) ...[
+                if (balanceAfter != null) ...[
                   UIHelper.verticalSpace(2.h),
-                  Text(tx.reason!, style: TextStyle(fontSize: 11.sp, fontStyle: FontStyle.italic, color: muted)),
+                  Text(
+                    'Bal. $balanceAfter',
+                    style: TextStyle(fontSize: 10.sp, color: muted),
+                  ),
                 ],
               ],
             ),
-          ),
-          UIHelper.horizontalSpace(8.w),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(amount, style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w900, color: color)),
-              if (status != null) ...[
-                UIHelper.verticalSpace(3.h),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6.w,
-                      height: 6.w,
-                      decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
-                    ),
-                    UIHelper.horizontalSpace(4.w),
-                    Text(status, style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w600, color: muted)),
-                  ],
-                ),
-              ],
-              if (balanceAfter != null) ...[
-                UIHelper.verticalSpace(2.h),
-                Text('Bal. $balanceAfter', style: TextStyle(fontSize: 10.sp, color: muted)),
-              ],
+            if (onTap != null) ...[
+              UIHelper.horizontalSpace(4.w),
+              Padding(
+                padding: EdgeInsets.only(top: 9.h),
+                child: Icon(Icons.chevron_right_rounded, size: 18.sp, color: muted.withValues(alpha: 0.7)),
+              ),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -744,9 +790,9 @@ class WalletShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget box(double height, double radius) => Container(
-          height: height,
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(radius)),
-        );
+      height: height,
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(radius)),
+    );
 
     return Shimmer.fromColors(
       baseColor: AppColorsTheme.shimmerBase(context),

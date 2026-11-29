@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common_widget/animated_side_menu.dart';
+import '../../../common_widget/side_menu.dart';
 import '../../../constants/color.dart';
 import '../../../providers/supplier_dashboard_provider.dart';
 import '../../account/presentation/account_screen.dart';
@@ -20,7 +20,7 @@ class SupplierDashboardScreen extends StatefulWidget {
 }
 
 class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
-  final GlobalKey<AnimatedSideMenuState> _sideMenuKey = GlobalKey<AnimatedSideMenuState>();
+  final GlobalKey<SideMenuState> _sideMenuKey = GlobalKey<SideMenuState>();
 
   void _openDrawer() => _sideMenuKey.currentState?.open();
 
@@ -32,7 +32,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<SupplierDashboardProvider>();
 
-    return AnimatedSideMenu(
+    return SideMenu(
       key: _sideMenuKey,
       menu: SupplierDrawerWidget(
         activeDrawerItem: provider.activeDrawerItem,

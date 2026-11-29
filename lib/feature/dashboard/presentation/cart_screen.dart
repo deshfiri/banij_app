@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
+import '../../../common_widget/hero_page_header.dart';
+
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../helpers/toast.dart';
@@ -95,12 +97,16 @@ class _CartScreenState extends State<CartScreen> {
       backgroundColor: AppColorsTheme.background(context),
       body: Column(
         children: [
-          _CartHeader(
-            itemCount: cartProvider.totalItemsCount,
-            isEmpty: isCartEmpty,
-            isLoading: cartProvider.isLoading,
-            onBack: () => Navigator.pop(context),
-            onClear: _confirmClearCart,
+          HeroPageHeader(
+            title: 'My Cart'.tr,
+            subtitle: cartProvider.isLoading
+                ? 'Loading your cart...'.tr
+                : isCartEmpty
+                    ? 'Your Cart is Empty'.tr
+                    : '${cartProvider.totalItemsCount} items',
+            trailing: !isCartEmpty && !cartProvider.isLoading
+                ? HeroActionButton(icon: Icons.delete_outline_rounded, label: 'Clear'.tr, onTap: _confirmClearCart)
+                : null,
           ),
           Expanded(child: body),
         ],
@@ -164,135 +170,3 @@ class _CartScreenState extends State<CartScreen> {
   }
 }
 
-class _CartHeader extends StatelessWidget {
-  final int itemCount;
-  final bool isEmpty;
-  final bool isLoading;
-  final VoidCallback onBack;
-  final VoidCallback onClear;
-
-  const _CartHeader({
-    required this.itemCount,
-    required this.isEmpty,
-    required this.isLoading,
-    required this.onBack,
-    required this.onClear,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final titleStyle = TextStyle(
-      fontSize: 20.sp,
-      fontWeight: FontWeight.w900,
-      color: Colors.white,
-    );
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28.r)),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(
-              alpha: Theme.of(context).brightness == Brightness.dark
-                  ? 0.18
-                  : 0.2,
-            ),
-            blurRadius: 16.r,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 4.h, 16.w, 18.h),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Back',
-                    onPressed: onBack,
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.16),
-                      foregroundColor: Colors.white,
-                    ),
-                    icon: Icon(Icons.arrow_back_rounded, size: 21.sp),
-                  ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('My Cart'.tr, style: titleStyle),
-                        SizedBox(height: 3.h),
-                        Text(
-                          isLoading
-                              ? 'Loading your cart...'.tr
-                              : isEmpty
-                              ? 'Your Cart is Empty'.tr
-                              : '$itemCount items',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.86),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!isEmpty && !isLoading) ...[
-                    SizedBox(width: 8.w),
-                    Material(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(14.r),
-                      child: InkWell(
-                        onTap: onClear,
-                        borderRadius: BorderRadius.circular(14.r),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 11.w,
-                            vertical: 9.h,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.delete_outline_rounded,
-                                size: 17.sp,
-                                color: Colors.white,
-                              ),
-                              SizedBox(width: 5.w),
-                              Text(
-                                'Clear'.tr,
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

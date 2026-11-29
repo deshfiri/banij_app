@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../common_widget/hero_page_header.dart';
+
 import '../../../constants/color.dart';
-import '../../../constants/image_const.dart';
-import '../../../helpers/ui_helpers.dart';
 import '../../../networks/api_access.dart';
 import '../model/withdrawal_list_model.dart';
 import '../model/withdrawal_options_model.dart';
@@ -55,99 +55,10 @@ class _WithdrawalsScreenState extends State<WithdrawalsScreen> {
   }
 
   Widget _buildHeroHeader(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32.r),
-          bottomRight: Radius.circular(32.r),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.2 : 0.28),
-            blurRadius: 18.r,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar: Back Button, White Logo & Request Button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      color: Colors.white,
-                      size: 24.sp,
-                    ),
-                  ),
-                  Image.asset(
-                    whiteLogo,
-                    width: 105.w,
-                    height: 34.h,
-                    fit: BoxFit.contain,
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: _showRequestModal,
-                    icon: Icon(Icons.payments_outlined, size: 14.sp, color: primaryOrange),
-                    label: Text('Request', style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.bold, color: primaryOrange)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-                      elevation: 2,
-                    ),
-                  ),
-                ],
-              ),
-              UIHelper.verticalSpace(12.h),
-
-              // Title & Subtitle
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Withdrawals'.tr,
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                      ),
-                    ),
-                    UIHelper.verticalSpace(2.h),
-                    Text(
-                      'Requests to withdraw from your available balance.'.tr,
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        color: Colors.white.withValues(alpha: 0.88),
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return HeroPageHeader(
+      title: 'Withdrawals'.tr,
+      subtitle: 'Requests to withdraw from your available balance.'.tr,
+      trailing: HeroActionButton(icon: Icons.payments_outlined, label: 'Request', onTap: _showRequestModal),
     );
   }
 

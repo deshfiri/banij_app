@@ -7,6 +7,8 @@ import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../common_widget/hero_page_header.dart';
+
 import '../../../constants/color.dart';
 import '../../../constants/image_const.dart';
 import '../../../helpers/ui_helpers.dart';
@@ -273,99 +275,12 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
   }
 
   Widget _buildHeroHeader(BuildContext context, InvoiceDetailModel? invoice) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32.r),
-          bottomRight: Radius.circular(32.r),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.2 : 0.28),
-            blurRadius: 18.r,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar: Back Button, White Logo & Share Action
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      color: Colors.white,
-                      size: 24.sp,
-                    ),
-                  ),
-                  Image.asset(
-                    whiteLogo,
-                    width: 105.w,
-                    height: 34.h,
-                    fit: BoxFit.contain,
-                  ),
-                  if (invoice != null)
-                    IconButton(
-                      onPressed: () => _sharePdf(invoice),
-                      icon: Icon(
-                        Icons.ios_share_rounded,
-                        color: Colors.white,
-                        size: 22.sp,
-                      ),
-                    )
-                  else
-                    SizedBox(width: 48.w),
-                ],
-              ),
-              UIHelper.verticalSpace(12.h),
-
-              // Title & Subtitle
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Invoice Details',
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                      ),
-                    ),
-                    UIHelper.verticalSpace(2.h),
-                    Text(
-                      widget.invoice.number ?? 'Invoice information',
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        color: Colors.white.withValues(alpha: 0.88),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return HeroPageHeader(
+      title: 'Invoice Details',
+      subtitle: widget.invoice.number ?? 'Invoice information',
+      trailing: invoice == null
+          ? null
+          : HeroIconButton(icon: Icons.ios_share_rounded, tooltip: 'Share', onTap: () => _sharePdf(invoice)),
     );
   }
 

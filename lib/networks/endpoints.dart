@@ -49,6 +49,7 @@ final class EndPoints {
   static String walletBalnce() => "/wallet";
   static String topWallet() => "/wallet/top-up";
   static String walletList() => "/wallet/transactions";
+  static String walletListDetails(String id) => "/wallet/transactions/$id";
   static String accountDelete() => "/account-deletion";
   static String locationChild(String type, String sourceId) =>
       "/locations/$type/$sourceId/children";

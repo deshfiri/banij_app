@@ -141,10 +141,15 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    // In dark mode the animation starts on the dark page colour instead of
-    // white, so there is no white flash before the orange fill.
+    // Light mode: white canvas, then an orange wipe with a white logo.
+    // Dark mode follows the app's dark theme instead: navy canvas, then a
+    // soft navy "spotlight" wipe (hero navy → page navy), the white logo and
+    // an orange ring — so it hands over to the dark screens without a flash.
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final lightIcons = _isOrangePhase || isDark;
+    // Ring and glow: orange on the light canvas, white on orange, and
+    // orange (the dark theme's accent) on navy.
+    final accent = _isOrangePhase && !isDark ? Colors.white : primaryOrange;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -163,7 +168,8 @@ class _SplashScreenState extends State<SplashScreen>
                   return CustomPaint(
                     painter: RadialColorWipePainter(
                       progress: _bgWipeProgress.value,
-                      fillColor: primaryOrange,
+                      fillColor: isDark ? heroDarkStart : primaryOrange,
+                      edgeColor: isDark ? darkBackground : null,
                     ),
                   );
                 },
@@ -186,7 +192,7 @@ class _SplashScreenState extends State<SplashScreen>
                           size: Size(230.w, 230.h),
                           painter: ArcRingPainter(
                             progress: _arcProgress.value,
-                            color: _isOrangePhase ? Colors.white : primaryOrange,
+                            color: accent,
                           ),
                         );
                       },
@@ -205,11 +211,12 @@ class _SplashScreenState extends State<SplashScreen>
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               boxShadow: [
+                                // Softer, wider glow on navy so it reads as
+                                // light, not as a brown disc.
                                 BoxShadow(
-                                  color: (_isOrangePhase ? Colors.white : primaryOrange)
-                                      .withValues(alpha: 0.35),
-                                  blurRadius: 40.r,
-                                  spreadRadius: 8.r,
+                                  color: accent.withValues(alpha: isDark ? 0.12 : 0.35),
+                                  blurRadius: isDark ? 70.r : 40.r,
+                                  spreadRadius: isDark ? 4.r : 8.r,
                                 ),
                               ],
                             ),
@@ -281,12 +288,15 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// Radial Color Fill Wipe Custom Painter (White -> Primary Orange)
+/// Expanding circle from the centre: solid [fillColor], or — with
+/// [edgeColor] — a radial gradient from [fillColor] in the middle to
+/// [edgeColor] at the rim (the dark-mode spotlight).
 class RadialColorWipePainter extends CustomPainter {
   final double progress;
   final Color fillColor;
+  final Color? edgeColor;
 
-  RadialColorWipePainter({required this.progress, required this.fillColor});
+  RadialColorWipePainter({required this.progress, required this.fillColor, this.edgeColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -295,16 +305,22 @@ class RadialColorWipePainter extends CustomPainter {
     final maxRadius = math.sqrt(size.width * size.width + size.height * size.height);
     final currentRadius = maxRadius * progress;
 
-    final paint = Paint()
-      ..color = fillColor
-      ..style = PaintingStyle.fill;
+    final paint = Paint()..style = PaintingStyle.fill;
+    if (edgeColor == null) {
+      paint.color = fillColor;
+    } else {
+      paint.shader = RadialGradient(colors: [fillColor, edgeColor!])
+          .createShader(Rect.fromCircle(center: center, radius: currentRadius));
+    }
 
     canvas.drawCircle(center, currentRadius, paint);
   }
 
   @override
   bool shouldRepaint(covariant RadialColorWipePainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.fillColor != fillColor;
+    return oldDelegate.progress != progress ||
+        oldDelegate.fillColor != fillColor ||
+        oldDelegate.edgeColor != edgeColor;
   }
 }
 

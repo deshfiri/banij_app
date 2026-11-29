@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common_widget/animated_side_menu.dart';
+import '../../../common_widget/side_menu.dart';
 import '../../../common_widget/gradient_button.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
@@ -28,7 +28,7 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  final GlobalKey<AnimatedSideMenuState> _sideMenuKey = GlobalKey<AnimatedSideMenuState>();
+  final GlobalKey<SideMenuState> _sideMenuKey = GlobalKey<SideMenuState>();
 
   void _openDrawer() => _sideMenuKey.currentState?.open();
 
@@ -127,7 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final dashboardProvider = context.watch<DashboardProvider>();
 
-    return AnimatedSideMenu(
+    return SideMenu(
       key: _sideMenuKey,
       menu: SupplierDrawerWidget(
         activeDrawerItem: 'Dashboard',

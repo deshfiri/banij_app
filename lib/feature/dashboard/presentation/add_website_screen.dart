@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../common_widget/hero_page_header.dart';
+
 import '../../../constants/color.dart';
 import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
@@ -90,39 +92,31 @@ class _AddWebsiteScreenState extends State<AddWebsiteScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColorsTheme.background(context),
-      appBar: AppBar(
-        backgroundColor: AppColorsTheme.background(context),
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: AppColorsTheme.textMainColor(context),
+      body: Column(
+        children: [
+          HeroPageHeader(
+            title: 'Request New Website'.tr,
+            subtitle: 'Tell us about the storefront you need and we will set it up.',
           ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Request New Website'.tr,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: AppColorsTheme.textMainColor(context),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _WebsiteInfoBanner(),
+                    UIHelper.verticalSpace(24.h),
+                    _buildForm(context),
+                    UIHelper.verticalSpace(28.h),
+                    _SubmitButton(isLoading: _isLoading, onPressed: _submitRequest),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _WebsiteInfoBanner(),
-              UIHelper.verticalSpace(24.h),
-              _buildForm(context),
-              UIHelper.verticalSpace(28.h),
-              _SubmitButton(isLoading: _isLoading, onPressed: _submitRequest),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

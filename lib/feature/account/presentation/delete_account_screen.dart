@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+
+import '../../../common_widget/hero_page_header.dart';
 
 import '../../../common_widget/custom_button.dart';
 import '../../../common_widget/custom_field_label.dart';
 import '../../../common_widget/custom_form_field.dart';
 import '../../../common_widget/custom_password_field.dart';
 import '../../../constants/color.dart';
-import '../../../constants/image_const.dart';
 import '../../../helpers/ui_helpers.dart';
 import '../../../providers/delete_account_provider.dart';
-import '../../../providers/theme_provider.dart';
 
 /// Warning red used for the delete-account icon badge.
 const Color _dangerRed = Color(0xFFE53935);
@@ -45,43 +46,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
-    final isDark = themeProvider.isDarkMode;
     final provider = context.watch<DeleteAccountProvider>();
 
     return Scaffold(
       backgroundColor: AppColorsTheme.background(context),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            // Top App Bar
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Center(
-                    child: Image.asset(
-                      isDark ? whiteLogo : logo,
-                      width: 120.w,
-                      height: 38.h,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    child: IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: AppColorsTheme.textMainColor(context),
-                        size: 22.sp,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            HeroPageHeader(title: 'Delete Account'.tr, subtitle: 'delete_account_header_desc'.tr),
 
             Expanded(
               child: SingleChildScrollView(
@@ -109,17 +82,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           ),
                         ),
                       ),
-                      UIHelper.verticalSpace(24.h),
-                      Text(
-                        'Delete Account',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
-                          color: AppColorsTheme.textMainColor(context),
-                        ),
-                      ),
-                      UIHelper.verticalSpace(8.h),
+                      UIHelper.verticalSpace(20.h),
                       Text(
                         'Please enter your current password and reason for deleting your account. This action is permanent and cannot be undone.',
                         textAlign: TextAlign.center,

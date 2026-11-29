@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
+import '../../../common_widget/hero_page_header.dart';
+
 import '../../../common_widget/custom_button.dart';
 import '../../../common_widget/custom_field_label.dart';
 import '../../../common_widget/custom_password_field.dart';
@@ -10,7 +12,6 @@ import '../../../constants/color.dart';
 import '../../../helpers/ui_helpers.dart';
 import '../../../networks/api_access.dart';
 import '../../../providers/change_pass_provider.dart';
-import '../../business/presentation/widgets/common/sub_screen_top_bar.dart';
 import '../model/security_model.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -54,9 +55,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return Scaffold(
       backgroundColor: AppColorsTheme.background(context),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            SubScreenTopBar(title: 'change_password'.tr),
+            HeroPageHeader(title: 'change_password'.tr, subtitle: 'change_password_desc'.tr),
 
             // Form Body Content
             Expanded(

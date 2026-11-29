@@ -1,16 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
 
 import '../constants/color.dart';
-import '../helpers/ui_helpers.dart';
+import '../constants/image_const.dart';
 
-/// Page header in the dashboard hero style: orange (light) / slate (dark)
-/// gradient with rounded bottom corners, a back button, title, optional
-/// subtitle, trailing actions and a [bottom] slot (e.g. a search row).
+/// Size factor for hero headers: 1.0 on a 390-wide phone, a little smaller
+/// on small phones and capped on tablets, so headers stay proportionate
+/// instead of scaling with the full screen width.
+double _heroScale(BuildContext context) => (MediaQuery.sizeOf(context).width / 390).clamp(0.92, 1.12);
+
+/// Content width cap on tablets; matches the 720px page bodies.
+const double _kHeroMaxContentWidth = 720;
+
+/// The standard header for every screen except the dashboards: brand
+/// gradient (orange in light mode, navy in dark) with rounded bottom
+/// corners; a top bar with a round back button, the white Banij logo in the
+/// centre and an optional [trailing] action; then the [title] (with an
+/// optional [badge]) and up to two lines of [subtitle].
+///
+/// The title block has a fixed height, so every header is the same size
+/// whatever the subtitle length. [bottom] (e.g. a search row) is added
+/// below it on screens that need one.
 class HeroPageHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
+
+  /// Right side of the top bar: a [HeroActionButton], [HeroIconButton] or
+  /// [HeroCountPill].
   final Widget? trailing;
+
+  /// Small widget beside the title (e.g. a status pill).
+  final Widget? badge;
   final Widget? bottom;
   final VoidCallback? onBack;
 
@@ -19,6 +39,7 @@ class HeroPageHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.trailing,
+    this.badge,
     this.bottom,
     this.onBack,
   });
@@ -26,66 +47,143 @@ class HeroPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scale = _heroScale(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final titleSize = 22 * scale;
+    final subtitleSize = 12.5 * scale;
+    // Title line + gap + two subtitle lines at the user's text size, plus a
+    // little room for font line-box rounding.
+    final textBlockHeight = textScaler.scale(titleSize) * 1.25 + 4 + textScaler.scale(subtitleSize) * 1.4 * 2 + 6;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final side = screenWidth > _kHeroMaxContentWidth + 40 ? (screenWidth - _kHeroMaxContentWidth) / 2 : 16.0;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32.r)),
-        boxShadow: [
-          BoxShadow(
-            color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.28),
-            blurRadius: 18.r,
-            offset: const Offset(0, 6),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: AppColorsTheme.heroGradient(context),
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(8.w, 4.h, 20.w, 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: onBack ?? () => Navigator.maybePop(context),
-                    icon: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 24.sp),
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+          boxShadow: [
+            BoxShadow(
+              color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.25),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, 6, side, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top bar: back · logo · action.
+                SizedBox(
+                  height: 48 * scale,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Image.asset(whiteLogo, height: 28 * scale, width: 96 * scale, fit: BoxFit.contain),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: HeroIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                          onTap: onBack ?? () => Navigator.maybePop(context),
+                        ),
+                      ),
+                      if (trailing != null) Align(alignment: Alignment.centerRight, child: trailing!),
+                    ],
                   ),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w900, color: Colors.white),
-                    ),
-                  ),
-                  ?trailing,
-                ],
-              ),
-              if (subtitle != null || bottom != null)
-                Padding(
-                  padding: EdgeInsets.only(left: 12.w),
+                ),
+                SizedBox(height: 14 * scale),
+                // Fixed-height title block, contents centred in it.
+                SizedBox(
+                  height: textBlockHeight,
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (subtitle != null)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: titleSize,
+                                height: 1.25,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          if (badge != null) ...[const SizedBox(width: 8), badge!],
+                        ],
+                      ),
+                      if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 4),
                         Text(
                           subtitle!,
-                          style: TextStyle(fontSize: 11.5.sp, color: Colors.white.withValues(alpha: 0.85)),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: subtitleSize,
+                            height: 1.4,
+                            color: Colors.white.withValues(alpha: 0.88),
+                          ),
                         ),
-                      if (bottom != null) ...[
-                        UIHelper.verticalSpace(14.h),
-                        bottom!,
                       ],
                     ],
                   ),
                 ),
+                if (bottom != null) ...[SizedBox(height: 14 * scale), bottom!],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// White pill action for the hero top bar ("+ Top Up", "Add", "Request").
+class HeroActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const HeroActionButton({super.key, required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = _heroScale(context);
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      elevation: 0,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          height: 36 * scale,
+          padding: EdgeInsets.symmetric(horizontal: 12 * scale),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16 * scale, color: primaryOrange),
+              SizedBox(width: 5 * scale),
+              Text(
+                label,
+                style: TextStyle(fontSize: 12.5 * scale, fontWeight: FontWeight.w800, color: primaryOrange),
+              ),
             ],
           ),
         ),
@@ -102,71 +200,80 @@ class HeroCountPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = _heroScale(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 11 * scale, vertical: 6 * scale),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w800, color: Colors.white),
+        style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.w800, color: Colors.white),
       ),
     );
   }
 }
 
-/// Round translucent icon button for the hero gradient, with an optional badge.
+/// Round translucent icon button for the hero gradient (40px), with an
+/// optional count badge. Also the header's back button.
 class HeroIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final int badgeCount;
+  final String? tooltip;
 
   const HeroIconButton({
     super.key,
     required this.icon,
     required this.onTap,
     this.badgeCount = 0,
+    this.tooltip,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            padding: EdgeInsets.all(9.w),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-            ),
-            child: Icon(icon, color: Colors.white, size: 20.sp),
-          ),
-          if (badgeCount > 0)
-            Positioned(
-              top: -3.h,
-              right: -3.w,
-              child: Container(
-                constraints: BoxConstraints(minWidth: 17.w, minHeight: 17.w),
-                padding: EdgeInsets.symmetric(horizontal: 4.w),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10.r),
-                  border: Border.all(color: primaryOrange, width: 1.2),
-                ),
-                child: Text(
-                  '$badgeCount',
-                  style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.w900, color: primaryOrange),
-                ),
+    final scale = _heroScale(context);
+    final size = 40 * scale;
+    final button = Material(
+      color: Colors.white.withValues(alpha: 0.18),
+      shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.32))),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, color: Colors.white, size: 20 * scale),
+        ),
+      ),
+    );
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        tooltip == null ? button : Tooltip(message: tooltip!, child: button),
+        if (badgeCount > 0)
+          Positioned(
+            top: -3,
+            right: -3,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: primaryOrange, width: 1.2),
+              ),
+              child: Text(
+                badgeCount > 9 ? '9+' : '$badgeCount',
+                style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: primaryOrange),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

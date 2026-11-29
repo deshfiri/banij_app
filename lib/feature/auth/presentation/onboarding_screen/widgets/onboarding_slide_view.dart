@@ -14,16 +14,20 @@ class OnboardingSlideView extends StatelessWidget {
 
   final OnboardingSlide slide;
 
-  const OnboardingSlideView({super.key, required this.slide});
+  /// Largest poster width (keeps tablets from blowing posters up).
+  final double maxWidth;
+
+  const OnboardingSlideView({super.key, required this.slide, this.maxWidth = 500});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      // Small side padding: it is the gap between neighbouring cards.
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 10.h),
+      // Small side gap between neighbouring cards; vertical room for the
+      // shadow. Fixed sizes so it behaves the same on every screen.
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 12),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 500),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           child: AspectRatio(
             aspectRatio: posterAspectRatio,
             child: _PosterCard(imageAsset: slide.imageAsset),
@@ -50,17 +54,19 @@ class _PosterCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
-          // Wide, soft brand glow…
+          // Wide, soft brand glow (orange in both themes: a black shadow
+          // disappears on the dark navy page)…
           BoxShadow(
-            color: isDark ? Colors.black.withValues(alpha: 0.5) : primaryOrange.withValues(alpha: 0.22),
-            blurRadius: 30.r,
-            offset: Offset(0, 10.h),
+            color: primaryOrange.withValues(alpha: isDark ? 0.2 : 0.22),
+            blurRadius: 32,
+            spreadRadius: isDark ? 1 : 0,
+            offset: const Offset(0, 12),
           ),
           // …plus a tight contact shadow so the card reads as lifted.
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
-            blurRadius: 6.r,
-            offset: Offset(0, 2.h),
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
         ],
       ),

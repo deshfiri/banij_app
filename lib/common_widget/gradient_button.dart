@@ -13,6 +13,11 @@ class GradientButton extends StatelessWidget {
   final double? height;
   final bool isLoading;
 
+  /// Label size in logical pixels; defaults to the screen-scaled 15.sp.
+  /// Pass a fixed size where the button must not grow with the screen
+  /// (tablets, landscape).
+  final double? fontSize;
+
   const GradientButton({
     super.key,
     required this.label,
@@ -20,6 +25,7 @@ class GradientButton extends StatelessWidget {
     this.trailingIcon,
     this.height,
     this.isLoading = false,
+    this.fontSize,
   });
 
   @override
@@ -66,7 +72,7 @@ class GradientButton extends StatelessWidget {
                             label,
                             maxLines: 1,
                             style: TextStyle(
-                              fontSize: 15.sp,
+                              fontSize: fontSize ?? 15.sp,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.2,
                               color: Colors.white,
@@ -76,7 +82,7 @@ class GradientButton extends StatelessWidget {
                       ),
                       if (trailingIcon != null) ...[
                         UIHelper.horizontalSpace(8.w),
-                        Icon(trailingIcon, color: Colors.white, size: 18.sp),
+                        Icon(trailingIcon, color: Colors.white, size: fontSize == null ? 18.sp : fontSize! * 1.2),
                       ],
                     ],
             ),

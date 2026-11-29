@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -10,8 +12,8 @@ import 'drawer/drawer_profile_header.dart';
 import 'drawer/logout_confirmation_dialog.dart';
 
 /// Supplier navigation drawer, styled like the dashboard (hero header,
-/// orange accents, theme-aware surfaces). Works both as `Scaffold.drawer`
-/// and as the menu of `AnimatedSideMenu`.
+/// orange accents, theme-aware surfaces). Shown as the standard drawer of
+/// `SideMenu` (user and supplier dashboards).
 class SupplierDrawerWidget extends StatelessWidget {
   final String activeDrawerItem;
   final ValueChanged<String> onItemSelect;
@@ -40,9 +42,14 @@ class SupplierDrawerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: AppColorsTheme.background(context),
+      // Card surface (one step lighter than the page) so the drawer stands
+      // out from the dimmed screen behind it.
+      backgroundColor: AppColorsTheme.cardBg(context),
       elevation: 0,
-      shape: const RoundedRectangleBorder(),
+      width: math.min(300.0, MediaQuery.sizeOf(context).width * 0.82),
+      // Rounded outer edge, since the drawer slides over the screen.
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.horizontal(right: Radius.circular(24.r))),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
