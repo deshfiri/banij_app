@@ -8,7 +8,7 @@ import '../../../providers/supplier_dashboard_provider.dart';
 import '../../account/presentation/account_screen.dart';
 import '../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 import '../../finance/presentation/finance_screen.dart';
-import 'business_screen.dart';
+import 'supplier_operations_screen.dart';
 import 'widgets/supplier_dashboard/supplier_home_tab.dart';
 import 'widgets/supplier_drawer_widget.dart';
 
@@ -57,8 +57,8 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
               // Index 2: Quick Action Placeholder
               const SizedBox.shrink(),
 
-              // Index 3: Business Tab
-              BusinessScreenBody(onOpenDrawer: _openDrawer, onProfileTap: _openAccountTab),
+              // Index 3: Operations Tab
+              SupplierOperationsScreenBody(onOpenDrawer: _openDrawer, onProfileTap: _openAccountTab),
 
               // Index 4: Account Tab
               AccountScreenBody(
@@ -71,6 +71,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
 
         // Matching Custom Bottom Navigation Bar
         bottomNavigationBar: CustomBottomNavBar(
+          isSupplier: true,
           currentIndex: provider.currentIndex == 2 ? 0 : provider.currentIndex,
           onTap: (index) {
             if (index == 2) {

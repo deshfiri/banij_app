@@ -19,6 +19,7 @@ class AccountScreen extends StatelessWidget {
         child: AccountScreenBody(initialTab: initialTab),
       ),
       bottomNavigationBar: CustomBottomNavBar(
+        isSupplier: initialTab == 'supplier',
         currentIndex: 4,
         onTap: (index) {
           if (index == 4) return;

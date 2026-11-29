@@ -5,14 +5,19 @@ import 'package:get/get.dart';
 import '../../../../constants/color.dart';
 import '../../../../constants/image_const.dart';
 
-/// One tab in [CustomBottomNavBar]. [index] is what `onTap` receives.
+/// One tab in [CustomBottomNavBar]. [index] is what `onTap` receives. The
+/// icon is a PNG pair ([icon] / [activeIcon]) or, for tabs without
+/// artwork, a Material pair ([iconData] / [activeIconData]); outline when
+/// inactive, solid on the orange pill when active.
 class _NavTab {
   final int index;
-  final String icon;
-  final String activeIcon;
   final String labelKey;
+  final String? icon;
+  final String? activeIcon;
+  final IconData? iconData;
+  final IconData? activeIconData;
 
-  const _NavTab(this.index, this.icon, this.activeIcon, this.labelKey);
+  const _NavTab(this.index, this.labelKey, {this.icon, this.activeIcon, this.iconData, this.activeIconData});
 }
 
 /// App bottom bar in the dashboard style: rounded card surface, orange
@@ -22,19 +27,26 @@ class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
 
-  const CustomBottomNavBar({super.key, required this.currentIndex, required this.onTap});
+  /// Supplier bar: index 3 is "Operations" (truck) instead of "Business".
+  final bool isSupplier;
+
+  const CustomBottomNavBar({super.key, required this.currentIndex, required this.onTap, this.isSupplier = false});
 
   static const int quickActionIndex = 2;
 
   static const List<_NavTab> _leftTabs = [
-    _NavTab(0, navHomeIcon, navHomeActiveIcon, 'dashboard'),
-    _NavTab(1, navFinanceIcon, navFinanceActiveIcon, 'finance'),
+    _NavTab(0, 'dashboard', icon: navHomeIcon, activeIcon: navHomeActiveIcon),
+    _NavTab(1, 'finance', icon: navFinanceIcon, activeIcon: navFinanceActiveIcon),
   ];
 
-  static const List<_NavTab> _rightTabs = [
-    _NavTab(3, navBusinessIcon, navBusinessActiveIcon, 'business'),
-    _NavTab(4, navAccountIcon, navAccountActiveIcon, 'account'),
-  ];
+  static const _businessTab = _NavTab(3, 'business', icon: navBusinessIcon, activeIcon: navBusinessActiveIcon);
+  static const _operationsTab = _NavTab(
+    3,
+    'operations',
+    iconData: Icons.local_shipping_outlined,
+    activeIconData: Icons.local_shipping_rounded,
+  );
+  static const _accountTab = _NavTab(4, 'account', icon: navAccountIcon, activeIcon: navAccountActiveIcon);
 
   static const List<String> _allIconAssets = [
     navHomeIcon,
@@ -89,7 +101,8 @@ class CustomBottomNavBar extends StatelessWidget {
             children: [
               ..._leftTabs.map(tab),
               Expanded(child: _QuickActionButton(onTap: () => onTap(quickActionIndex))),
-              ..._rightTabs.map(tab),
+              tab(isSupplier ? _operationsTab : _businessTab),
+              tab(_accountTab),
             ],
           ),
         ),
@@ -140,14 +153,21 @@ class _NavItem extends StatelessWidget {
               // Outline icon when inactive, solid icon on the gradient pill when active.
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: Image.asset(
-                  isActive ? tab.activeIcon : tab.icon,
-                  key: ValueKey(isActive),
-                  width: 19.w,
-                  height: 19.w,
-                  color: isActive ? Colors.white : inactiveColor,
-                  excludeFromSemantics: true,
-                ),
+                child: tab.iconData != null
+                    ? Icon(
+                        isActive ? (tab.activeIconData ?? tab.iconData) : tab.iconData,
+                        key: ValueKey(isActive),
+                        size: 21.w,
+                        color: isActive ? Colors.white : inactiveColor,
+                      )
+                    : Image.asset(
+                        isActive ? tab.activeIcon! : tab.icon!,
+                        key: ValueKey(isActive),
+                        width: 19.w,
+                        height: 19.w,
+                        color: isActive ? Colors.white : inactiveColor,
+                        excludeFromSemantics: true,
+                      ),
               ),
             ),
             SizedBox(height: 5.h),
