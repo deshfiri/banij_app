@@ -38,22 +38,58 @@ class SupplierEarningsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'supplier_payables'.tr,
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w900,
-              color: AppColorsTheme.textMainColor(context),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'supplier_payables'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w900,
+                        color: AppColorsTheme.textMainColor(context),
+                      ),
+                    ),
+                    UIHelper.verticalSpace(2.h),
+                    Text(
+                      'supplier_payables_subtitle'.tr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.sp, color: AppColorsTheme.textMutedColor(context)),
+                    ),
+                  ],
+                ),
+              ),
+              UIHelper.horizontalSpace(10.w),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'supplier_payables_total'.tr,
+                    style: TextStyle(
+                      fontSize: 10.5.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColorsTheme.textMutedColor(context),
+                    ),
+                  ),
+                  UIHelper.verticalSpace(2.h),
+                  Text(
+                    payables.formattedSum,
+                    style: TextStyle(
+                      fontSize: 17.sp,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.3,
+                      color: AppColorsTheme.textMainColor(context),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          UIHelper.verticalSpace(2.h),
-          Text(
-            'supplier_payables_subtitle'.tr,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11.sp, color: AppColorsTheme.textMutedColor(context)),
-          ),
-          UIHelper.verticalSpace(14.h),
+          UIHelper.verticalSpace(16.h),
           _StageBar(stages: stages, total: payables.sum),
           UIHelper.verticalSpace(14.h),
           for (final stage in stages) _StageRow(stage: stage),
@@ -118,6 +154,8 @@ class _StageBar extends StatelessWidget {
         child: visible.isEmpty
             ? ColoredBox(color: AppColorsTheme.innerCardBg(context))
             : Row(
+                // Stretch: a ColoredBox without a child is otherwise 0 tall.
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < visible.length; i++) ...[
                     if (i > 0) SizedBox(width: 2.w),

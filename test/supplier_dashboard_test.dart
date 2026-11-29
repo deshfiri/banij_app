@@ -57,7 +57,7 @@ Future<void> pumpCard(WidgetTester tester, Widget child, {required bool dark}) a
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ScreenUtilInit(
     designSize: const Size(375, 812),
-    builder: (_, __) => GetMaterialApp(
+    builder: (_, _) => GetMaterialApp(
       theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
       home: Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(20), child: child)),
     ),
@@ -71,6 +71,7 @@ void main() {
       expect(wallet.balances!.availableForWithdrawal!.display, '৳6,000.00');
       expect(wallet.payables.settled!.amount, 5000);
       expect(wallet.payables.sum, 6200);
+      expect(wallet.payables.formattedSum, '৳6,200.00');
       expect(wallet.recentEntries, hasLength(2));
       expect(wallet.recentEntries.first.isCredit, isTrue);
       expect(wallet.recentEntries.first.createdAt, DateTime.utc(2026, 11, 20, 10));
@@ -91,6 +92,20 @@ void main() {
       expect(SupplierMoney.fromJson({'amount': '12.5'})!.display, '৳12.50');
       expect(SupplierMoney.fromJson(null), isNull);
     });
+  });
+
+  test('SupplierStockSummary sums approved quantities and pending updates', () {
+    final stock = SupplierStockSummary.fromJson({
+      'data': [
+        {'id': 'o1', 'available_quantity': 120, 'pending_update': false},
+        {'id': 'o2', 'available_quantity': 30, 'pending_update': true},
+        {'id': 'o3', 'available_quantity': 0, 'pending_update': true},
+      ],
+    });
+    expect(stock.units, 150);
+    expect(stock.offers, 3);
+    expect(stock.pendingUpdates, 2);
+    expect(SupplierStockSummary.fromJson({}).units, 0);
   });
 
   group('SupplierApprovalState.of', () {
@@ -134,9 +149,25 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.text('KYC pending'), findsOneWidget);
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget); // "Registered" done
       await tester.tap(find.text('open_application'.tr));
       expect(opened, 1);
+    });
+
+    testWidgets('approved card has no action button ($mode)', (tester) async {
+      await pumpCard(
+        tester,
+        SupplierApprovalCard(
+          state: SupplierApprovalState.of('approved'),
+          statusLabel: 'Approved',
+          onOpenApplication: () {},
+          onViewHistory: () {},
+        ),
+        dark: dark,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(Icons.verified_rounded), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsNothing);
+      expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
     });
 
     testWidgets('earnings, stats and activity render on a small phone ($mode)', (tester) async {
@@ -144,7 +175,13 @@ void main() {
       await pumpCard(
         tester,
         Column(children: [
-          const SupplierOverviewStats(counts: SupplierActivityCounts(offers: 12, listings: 1234567)),
+          const SupplierOverviewStats(
+            counts: SupplierActivityCounts(
+              activeListings: 1234567,
+              listingsInReview: 3,
+              offers: 12,
+            ),
+          ),
           SupplierEarningsCard(wallet: wallet, onRetry: () {}),
           SupplierRecentActivityCard(entries: wallet.recentEntries),
         ]),
@@ -155,7 +192,9 @@ void main() {
       expect(find.text('৳5,000.00'), findsOneWidget);
       expect(find.text('+৳5,000.00'), findsOneWidget);
       expect(find.text('−৳500.00'), findsOneWidget);
-      expect(find.text('—'), findsOneWidget); // fulfilment total not loaded
+      expect(find.text('1,234,567'), findsOneWidget);
+      expect(find.text('৳6,200.00'), findsOneWidget); // payables total
+      expect(find.text('—'), findsOneWidget); // stock not loaded
     });
 
     testWidgets('failed wallet shows a retry; no entries shows the empty state ($mode)', (tester) async {

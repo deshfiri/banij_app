@@ -29,11 +29,6 @@ final class EndPoints {
   static String profile() => "/profile";
   static String suplierLogin() => "/supplier/auth/login";
   static String supplierLogout() => "/supplier/auth/logout";
-  static String supplierMe() => "/supplier/auth/me";
-  static String supplierWallet() => "/supplier/wallet";
-  static String supplierOffers() => "/supplier/offers";
-  static String supplierListings() => "/supplier/listings";
-  static String supplierFulfilment() => "/supplier/fulfilment";
   static String package() => "/packages";
   static String selectPackage(String slug) => "/packages/$slug/select";
   static String subscription() => "/subscription";
@@ -55,6 +50,7 @@ final class EndPoints {
   static String topWallet() => "/wallet/top-up";
   static String walletList() => "/wallet/transactions";
   static String walletListDetails(String id) => "/wallet/transactions/$id";
+
   static String accountDelete() => "/account-deletion";
   static String locationChild(String type, String sourceId) =>
       "/locations/$type/$sourceId/children";
@@ -91,8 +87,7 @@ final class EndPoints {
   static String otpVerify() => "/verify-otp";
   static String resendOtp() => "/resend-otp";
   static String resetPassword() => "/password/reset";
-    static String damageList() => "/damages";
-
+  static String damageList() => "/damages";
 
   static String changepassword() => "/security/password";
   static String partnerInformation() => "/partner-information";

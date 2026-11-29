@@ -49,25 +49,28 @@ class SupplierDashboardContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Application Status Card (matching screenshot)
+        // 1. Application status
         SupplierApprovalCard(
           state: SupplierApprovalState.of(profile.status),
           statusLabel: profile.statusLabel,
           onOpenApplication: onOpenApplication,
           onViewHistory: onOpenHistory,
         ),
-        UIHelper.verticalSpace(20.h),
+        UIHelper.verticalSpace(24.h),
 
-        // 2. Metric Overview Cards (Active listings, Approved offers, Stock available - matching screenshot)
+        // 2. Active listings, approved offers, stock available
+        DashboardSectionHeader(title: 'supplier_business_overview'.tr),
+        UIHelper.verticalSpace(12.h),
         SupplierOverviewStats(counts: data.counts),
         UIHelper.verticalSpace(24.h),
 
-        // 3. Supplier Earnings Card
+        // 3. Earnings
         DashboardSectionHeader(title: 'supplier_earnings'.tr),
         UIHelper.verticalSpace(12.h),
         SupplierEarningsCard(wallet: wallet, onRetry: onRetry),
 
-        // 4. Recent Activity
+        // 4. Recent activity (shares the wallet request; the earnings card
+        // already offers a retry when it failed)
         if (wallet != null) ...[
           UIHelper.verticalSpace(24.h),
           DashboardSectionHeader(title: 'supplier_recent_activity'.tr),

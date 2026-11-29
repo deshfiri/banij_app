@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../../../common_widget/accent_bar_card.dart';
 import '../../../../../common_widget/gradient_button.dart';
 import '../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 import '../../../model/supplier_dashboard_model.dart';
 
-/// Application status card matching screenshot:
-/// Header: "Application status" + status badge pill ([✓ Approved])
-/// Body: "What happens next", description, and action button ("Product listings").
+/// Application status card: a bar down the left in the status colour, the
+/// status title with its badge, "What happens next" and, when the status
+/// has one, the next action as a full-width button.
 class SupplierApprovalCard extends StatelessWidget {
   final SupplierApprovalState state;
 
@@ -28,44 +28,75 @@ class SupplierApprovalCard extends StatelessWidget {
     required this.onViewHistory,
   });
 
+  IconData get _icon {
+    if (state.tone == 'danger') return Icons.gpp_bad_outlined;
+    if (state.isComplete) return Icons.verified_rounded;
+    return Icons.assignment_turned_in_outlined;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final (accent, _) = ToneBadge.styleFor(state.tone);
     final label = (statusLabel ?? '').trim();
 
-    return Container(
-      padding: EdgeInsets.all(18.w),
-      decoration: DashboardCardDecoration.of(context, radius: 18),
+    return AccentBarCard(
+      barColor: accent,
+      padding: EdgeInsets.all(16.w),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header: Application status + Status Badge
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'application_status'.tr,
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w800,
-                  color: AppColorsTheme.textMainColor(context),
+              Container(
+                width: 42.w,
+                height: 42.w,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Icon(_icon, color: accent, size: 22.sp),
+              ),
+              UIHelper.horizontalSpace(12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'application_status'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColorsTheme.textMutedColor(context),
+                      ),
+                    ),
+                    UIHelper.verticalSpace(2.h),
+                    Text(
+                      state.titleKey.tr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        height: 1.25,
+                        fontWeight: FontWeight.w900,
+                        color: AppColorsTheme.textMainColor(context),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              if (label.isNotEmpty) ...[
-                ToneBadge(label: label, tone: state.tone),
-              ] else ...[
-                ToneBadge(label: state.titleKey.tr, tone: state.tone),
-              ],
+              UIHelper.horizontalSpace(8.w),
+              ToneBadge(label: label.isNotEmpty ? label : state.titleKey.tr, tone: state.tone),
             ],
           ),
-          UIHelper.verticalSpace(12.h),
-          Divider(color: AppColorsTheme.borderColor(context), height: 1),
           UIHelper.verticalSpace(14.h),
-
-          // What happens next
+          Divider(color: AppColorsTheme.borderColor(context), height: 1, thickness: 1),
+          UIHelper.verticalSpace(14.h),
           Text(
-            'What happens next'.tr,
+            'what_happens_next'.tr,
             style: TextStyle(
-              fontSize: 14.sp,
+              fontSize: 13.5.sp,
               fontWeight: FontWeight.w800,
               color: AppColorsTheme.textMainColor(context),
             ),
@@ -74,51 +105,41 @@ class SupplierApprovalCard extends StatelessWidget {
           Text(
             state.messageKey.tr,
             style: TextStyle(
-              fontSize: 12.sp,
+              fontSize: 12.5.sp,
               height: 1.45,
               color: AppColorsTheme.textMutedColor(context),
             ),
           ),
-          UIHelper.verticalSpace(16.h),
           if (state.action != SupplierApprovalAction.none) ...[
-            _action(context),
-          ] else ...[
-            SizedBox(
-              width: 140.w,
-              child: GradientButton(
-                label: 'Product listings'.tr,
-                onPressed: onOpenApplication,
-              ),
-            ),
+            UIHelper.verticalSpace(16.h),
+            _action(),
           ],
         ],
       ),
     );
   }
 
-  Widget _action(BuildContext context) {
+  Widget _action() {
     final label = (state.actionLabelKey ?? 'open_application').tr;
     if (state.action == SupplierApprovalAction.openApplication) {
-      return SizedBox(
-        width: 160.w,
-        child: GradientButton(
-          label: label,
-          trailingIcon: Icons.arrow_forward_rounded,
-          onPressed: onOpenApplication,
-        ),
+      return GradientButton(
+        label: label,
+        trailingIcon: Icons.arrow_forward_rounded,
+        height: 46.h,
+        fontSize: 14.sp,
+        onPressed: onOpenApplication,
       );
     }
     return SizedBox(
-      width: 160.w,
-      height: 44.h,
+      height: 46.h,
       child: OutlinedButton.icon(
         onPressed: onViewHistory,
-        icon: Icon(Icons.history_rounded, size: 16.sp),
-        label: Text(label, style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w800)),
+        icon: Icon(Icons.history_rounded, size: 18.sp),
+        label: Text(label, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800)),
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryOrange,
           side: BorderSide(color: primaryOrange.withValues(alpha: 0.6)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28.r)),
         ),
       ),
     );

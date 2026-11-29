@@ -1,0 +1,13 @@
+/// Supplier-portal API paths used by the supplier dashboard (relative to
+/// the base URL, supplier bearer token). Sign-in and sign-out stay in
+/// `EndPoints`.
+final class SupplierEndPoints {
+  SupplierEndPoints._();
+
+  static String me() => "/supplier/auth/me";
+  static String wallet() => "/supplier/wallet";
+  static String offers() => "/supplier/offers";
+  static String stock() => "/supplier/stock";
+  static String listings({String? status}) =>
+      status == null ? "/supplier/listings" : "/supplier/listings?status=$status";
+}

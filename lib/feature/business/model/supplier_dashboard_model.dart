@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../auth/model/response_model.dart';
 
 /// Everything the supplier dashboard shows, loaded in one go by
@@ -116,6 +118,13 @@ class SupplierPayableTotals {
       );
 
   double get sum => (pending?.amount ?? 0) + (eligible?.amount ?? 0) + (settled?.amount ?? 0);
+
+  /// [sum] in the stages' currency ("৳6,200.00").
+  String get formattedSum {
+    final currency = (pending ?? eligible ?? settled)?.currency ?? 'BDT';
+    const symbols = {'BDT': '৳', 'USD': '\$', 'EUR': '€', 'GBP': '£'};
+    return '${symbols[currency] ?? '$currency '}${NumberFormat('#,##0.00', 'en_US').format(sum)}';
+  }
 }
 
 /// One wallet statement line ("Payable settlement +৳500.00").
@@ -152,15 +161,52 @@ class SupplierLedgerEntry {
   String get title => typeLabel.isNotEmpty ? typeLabel : description;
 }
 
-/// Totals of the supplier's offers, listings and fulfilment commitments
-/// (`meta.total` of each list). Null when not loaded: these lists are only
-/// open to operational (approved) suppliers.
+/// The supplier's listing, offer and stock figures for the metric cards.
+/// A null figure could not be loaded (shown as "—").
 class SupplierActivityCounts {
-  final int? offers;
-  final int? listings;
-  final int? fulfilment;
+  /// Listings approved or partially approved.
+  final int? activeListings;
 
-  const SupplierActivityCounts({this.offers, this.listings, this.fulfilment});
+  /// Listings submitted or under review.
+  final int? listingsInReview;
+
+  /// Offers the supplier holds (offers exist only once approved).
+  final int? offers;
+  final SupplierStockSummary? stock;
+
+  const SupplierActivityCounts({this.activeListings, this.listingsInReview, this.offers, this.stock});
+
+  /// A supplier who is not operational cannot have any of these yet.
+  static const none = SupplierActivityCounts(
+    activeListings: 0,
+    listingsInReview: 0,
+    offers: 0,
+    stock: SupplierStockSummary(),
+  );
+}
+
+/// `GET /supplier/stock`: every offer with its approved quantity.
+class SupplierStockSummary {
+  /// Units across all offers (the quantities staff last approved).
+  final int units;
+  final int offers;
+
+  /// Offers whose availability update awaits staff review.
+  final int pendingUpdates;
+
+  const SupplierStockSummary({this.units = 0, this.offers = 0, this.pendingUpdates = 0});
+
+  factory SupplierStockSummary.fromJson(Map<String, dynamic> json) {
+    final rows = (json['data'] is List ? json['data'] as List : const []).whereType<Map>();
+    var units = 0;
+    var pending = 0;
+    for (final row in rows) {
+      final quantity = row['available_quantity'];
+      units += quantity is num ? quantity.toInt() : int.tryParse(quantity?.toString() ?? '') ?? 0;
+      if (row['pending_update'] == true) pending++;
+    }
+    return SupplierStockSummary(units: units, offers: rows.length, pendingUpdates: pending);
+  }
 }
 
 /// What the approval card offers as its button.
