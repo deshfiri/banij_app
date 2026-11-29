@@ -127,30 +127,16 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
-  /// Signs in on the user login (`/auth/login`) or the supplier login
-  /// (`/supplier/auth/login`) — they are separate accounts. The Supplier
-  /// toggle picks which is tried first; when that login rejects the
-  /// credentials (401 / 422) the other one is tried with the same details.
-  /// Throttling (429), network errors and 2FA are never retried.
-  Future<LoginResponse> _loginEitherAccount({required String email, required String password}) async {
-    Future<LoginResponse> attempt({required bool supplier}) async =>
-        await loginRxObj.userLogin(email: email, password: password, isSupplier: supplier).waitingForSucess()
-            as LoginResponse;
-
-    final supplierFirst = isSupplierLogin;
-    try {
-      return await attempt(supplier: supplierFirst);
-    } on LoginFailure catch (first) {
-      if (!first.isRejectedCredentials) rethrow;
-      try {
-        return await attempt(supplier: !supplierFirst);
-      } on LoginFailure catch (second) {
-        // Rejected by both: the message of the login the person chose.
-        if (second.isRejectedCredentials) throw first;
-        rethrow;
-      }
-    }
-  }
+  /// Signs in on exactly one endpoint, picked by the Supplier toggle:
+  /// on → supplier login (`/supplier/auth/login`), off → user login
+  /// (`/auth/login`). The other endpoint is never tried.
+  Future<LoginResponse> _login({
+    required String email,
+    required String password,
+    required bool supplier,
+  }) async =>
+      await loginRxObj.userLogin(email: email, password: password, isSupplier: supplier).waitingForSucess()
+          as LoginResponse;
 
   /// Validates the form, signs in, and only starts a session when the
   /// response passes every check of [loginResponseProblem]. Otherwise the
@@ -162,12 +148,15 @@ class AuthProvider extends ChangeNotifier {
 
     final email = emailController.text.trim();
     final password = passwordController.text; // Never trimmed.
+    final supplier = isSupplierLogin; // Read once: the toggle can't change mid-request.
 
     _isLoading = true;
     notifyListeners();
     await _endPreviousSession();
     try {
-      final response = await _loginEitherAccount(email: email, password: password);
+      final response = await _login(email: email, password: password, supplier: supplier);
+      // A token from the supplier endpoint is a supplier session.
+      final isSupplierAccount = supplier || response.isSupplier;
 
       // 2FA: no session yet — the challenge screen finishes the sign-in.
       if (response.twoFactorRequired == true && (response.token?.isEmpty ?? true)) {
@@ -185,7 +174,7 @@ class AuthProvider extends ChangeNotifier {
       final problem = loginResponseProblem(response, enteredEmail: email);
       if (problem != null) {
         final token = response.token;
-        if (token != null && token.isNotEmpty) await _revokeToken(token, supplier: response.isSupplier);
+        if (token != null && token.isNotEmpty) await _revokeToken(token, supplier: isSupplierAccount);
         ToastUtil.showErrorMessage(problem);
         return false;
       }
@@ -200,7 +189,7 @@ class AuthProvider extends ChangeNotifier {
         token: response.token!.trim(),
         user: response.user,
         supplier: response.supplier,
-        isSupplier: response.isSupplier,
+        isSupplier: isSupplierAccount,
       );
       ToastUtil.showSuccessMessage('Login successful!');
       return true;
