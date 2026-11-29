@@ -289,6 +289,9 @@ class SupplierAccountModel {
   final String? status;
   final String? statusLabel;
 
+  /// success, danger, warning, info or neutral: colours the status pill.
+  final String? statusTone;
+
   /// Only an approved, un-suspended supplier may use listings, offers, stock
   /// and withdrawals.
   final bool isOperational;
@@ -302,6 +305,7 @@ class SupplierAccountModel {
     this.mobile,
     this.status,
     this.statusLabel,
+    this.statusTone,
     this.isOperational = false,
   });
 
@@ -314,6 +318,7 @@ class SupplierAccountModel {
         mobile: json["mobile"]?.toString(),
         status: json["status"]?.toString(),
         statusLabel: json["status_label"]?.toString(),
+        statusTone: json["status_tone"]?.toString(),
         isOperational: json["is_operational"] == true,
       );
 

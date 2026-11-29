@@ -29,6 +29,11 @@ final class EndPoints {
   static String profile() => "/profile";
   static String suplierLogin() => "/supplier/auth/login";
   static String supplierLogout() => "/supplier/auth/logout";
+  static String supplierMe() => "/supplier/auth/me";
+  static String supplierWallet() => "/supplier/wallet";
+  static String supplierOffers() => "/supplier/offers";
+  static String supplierListings() => "/supplier/listings";
+  static String supplierFulfilment() => "/supplier/fulfilment";
   static String package() => "/packages";
   static String selectPackage(String slug) => "/packages/$slug/select";
   static String subscription() => "/subscription";
