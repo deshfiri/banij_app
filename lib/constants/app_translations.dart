@@ -5,6 +5,13 @@ class AppTranslations extends Translations {
   Map<String, Map<String, String>> get keys => {
         'en_US': {
           'welcome_back': 'Welcome back',
+          'greeting_morning': 'Good morning,',
+          'greeting_afternoon': 'Good afternoon,',
+          'greeting_evening': 'Good evening,',
+          'greeting_night': 'Good night,',
+          'menu': 'Menu',
+          'total_earnings': 'Total earnings',
+          'active_orders': 'Active orders',
           'sign_in_workspace': 'Sign in to access your workspace and\ncontinue managing your business.',
           'sign_in_passkey': 'Sign in with a passkey',
           'or_email': 'OR CONTINUE WITH EMAIL',
@@ -612,6 +619,13 @@ class AppTranslations extends Translations {
         },
         'bn_BD': {
           'welcome_back': 'স্বাগতম',
+          'greeting_morning': 'শুভ সকাল,',
+          'greeting_afternoon': 'শুভ অপরাহ্ন,',
+          'greeting_evening': 'শুভ সন্ধ্যা,',
+          'greeting_night': 'শুভ রাত্রি,',
+          'menu': 'মেনু',
+          'total_earnings': 'মোট আয়',
+          'active_orders': 'সক্রিয় অর্ডার',
           'sign_in_workspace': 'আপনার কাজের জায়গা অ্যাক্সেস করতে এবং আপনার\nব্যবসা পরিচালনা চালিয়ে যেতে সাইন ইন করুন।',
           'sign_in_passkey': 'পাসকি দিয়ে সাইন ইন করুন',
           'or_email': 'অথবা ইমেলের মাধ্যমে চালিয়ে যান',

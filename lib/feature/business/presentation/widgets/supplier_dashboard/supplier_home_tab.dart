@@ -1,194 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../constants/image_const.dart';
 import '../../../../../helpers/all_routes.dart';
 import '../../../../../helpers/ui_helpers.dart';
+import '../../../../../providers/notification_provider.dart';
 import '../../../../dashboard/presentation/all_modules_screen.dart';
-import '../../../../dashboard/presentation/widgets/hero_metric_card_widget.dart';
+import '../../../../dashboard/presentation/widgets/dashboard_hero_header.dart';
 import '../../../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../application_status_card_widget.dart';
 
 /// Supplier dashboard home (index 0): logo header, metrics, application
 /// status and quick shortcuts matching the exact User Dashboard layout.
-class SupplierHomeTab extends StatelessWidget {
+class SupplierHomeTab extends StatefulWidget {
   final VoidCallback onOpenDrawer;
   final VoidCallback onOpenAccount;
 
   const SupplierHomeTab({super.key, required this.onOpenDrawer, required this.onOpenAccount});
 
+  @override
+  State<SupplierHomeTab> createState() => _SupplierHomeTabState();
+}
+
+class _SupplierHomeTabState extends State<SupplierHomeTab> {
+  @override
+  void initState() {
+    super.initState();
+    // Real unread count for the bell badge.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<NotificationProvider>().fetchNotifications();
+    });
+  }
+
   Widget _buildIntegratedHeroHeader(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    final unreadCount = context.select<NotificationProvider, int>((p) => p.unreadCount);
+    return DashboardHeroHeader(
+      greeting: GreetingPeriod.resolve(null),
+      title: 'supplier_dashboard'.tr,
+      statusLabel: 'active'.tr,
+      statusTone: 'success',
+      unreadCount: unreadCount,
+      avatarName: '',
+      onMenu: widget.onOpenDrawer,
+      onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
+      onProfile: widget.onOpenAccount,
+      metrics: [
+        DashboardHeroMetric(
+          title: 'total_earnings'.tr,
+          value: '৳0.00',
+          iconAsset: walletIconAsset,
+          onTap: () => Navigator.pushNamed(context, Routes.walletScreen),
         ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32.r),
-          bottomRight: Radius.circular(32.r),
+        DashboardHeroMetric(
+          title: 'active_orders'.tr,
+          value: '0',
+          icon: Icons.inventory_2_rounded,
+          onTap: () => Navigator.pushNamed(context, Routes.verificationHistoryScreen),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.2 : 0.28),
-            blurRadius: 18.r,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 18.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar: Drawer Menu, White Logo & Notifications / Profile Icons
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    onPressed: onOpenDrawer,
-                    icon: Icon(
-                      Icons.menu_rounded,
-                      color: Colors.white,
-                      size: 24.sp,
-                    ),
-                  ),
-                  Image.asset(
-                    whiteLogo,
-                    width: 105.w,
-                    height: 34.h,
-                    fit: BoxFit.contain,
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.pushNamed(context, Routes.notificationScreen),
-                        icon: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Icon(
-                              Icons.notifications_none_rounded,
-                              color: Colors.white,
-                              size: 22.sp,
-                            ),
-                            Positioned(
-                              top: -2.h,
-                              right: -2.w,
-                              child: Container(
-                                width: 8.w,
-                                height: 8.h,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: onOpenAccount,
-                        icon: Icon(
-                          Icons.person_outline_rounded,
-                          color: Colors.white,
-                          size: 22.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              UIHelper.verticalSpace(10.h),
-
-              // Supplier Greeting & Active Status Badge
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'supplier_dashboard'.tr,
-                          style: TextStyle(
-                            fontSize: 17.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        UIHelper.verticalSpace(2.h),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.28),
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 12.sp,
-                          color: Colors.white,
-                        ),
-                        UIHelper.horizontalSpace(4.w),
-                        Text(
-                          'Active'.tr,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              UIHelper.verticalSpace(16.h),
-
-              // Embedded Inner Metric Cards Row INSIDE the Hero Header Container
-              Row(
-                children: [
-                  Expanded(
-                    child: HeroMetricCardWidget(
-                      title: 'Total Earnings',
-                      amount: '৳0.00',
-                      iconPath: walletIconAsset,
-                      onTap: () => Navigator.pushNamed(context, Routes.walletScreen),
-                    ),
-                  ),
-                  UIHelper.horizontalSpace(10.w),
-                  Expanded(
-                    child: HeroMetricCardWidget(
-                      title: 'Active Orders',
-                      amount: '0',
-                      iconPath: paidMediaIconAsset,
-                      onTap: () => Navigator.pushNamed(context, Routes.verificationHistoryScreen),
-                    ),
-                  ),
-                ],
-              ),
-              UIHelper.verticalSpace(12.h),
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -238,7 +110,7 @@ class SupplierHomeTab extends StatelessWidget {
                     QuickAccessTile(
                       title: 'Account',
                       iconAsset: subscriptionIconAsset,
-                      onTap: onOpenAccount,
+                      onTap: widget.onOpenAccount,
                     ),
                   ],
                 ),

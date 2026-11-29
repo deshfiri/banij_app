@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../constants/color.dart';
-import '../../../helpers/all_routes.dart';
 import '../../../helpers/di.dart';
 import '../../../helpers/ui_helpers.dart';
 import '../../../networks/api_access.dart';
@@ -208,7 +207,6 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
           AccountHeroHeader(
             onBack: canPop ? () => Navigator.pop(context) : null,
             onOpenDrawer: widget.onOpenDrawer,
-            onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
             fallbackName: accountProvider.nameController.text,
             fallbackEmail: accountProvider.emailController.text,
           ),

@@ -13,11 +13,12 @@ import '../../../../helpers/all_routes.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../../networks/api_access.dart';
 import '../../../../providers/dashboard_provider.dart';
+import '../../../../providers/notification_provider.dart';
 import '../../../finance/presentation/invoices_receipts_screen.dart';
 import '../../model/current_user_model.dart';
 import '../../model/dashboard_model.dart';
 import '../products_screen.dart';
-import 'hero_metric_card_widget.dart';
+import 'dashboard_hero_header.dart';
 import 'quick_access_section_widget.dart';
 
 class DashboardHubWidget extends StatefulWidget {
@@ -38,6 +39,10 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
   void initState() {
     super.initState();
     _fetchCurrentUser();
+    // Real unread count for the bell badge.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<NotificationProvider>().fetchNotifications();
+    });
     _chartAnimationTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (mounted) {
         setState(() {
@@ -67,213 +72,41 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
   }
 
   Widget _buildIntegratedHeroHeader(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final dashboardProvider = context.watch<DashboardProvider>();
+    final unreadCount = context.select<NotificationProvider, int>((p) => p.unreadCount);
     final model = dashboardProvider.dashboardModel;
     final greeting = model?.data?.greeting;
     final standing = model?.data?.standing;
-    final walletUsable = model?.data?.walletUsable;
-    final spend = model?.data?.spend;
 
-    final userName =
-        greeting?.name ?? _currentUserModel?.data?.name ?? 'Mohammad';
-    final period = greeting?.period ?? 'afternoon';
-    final walletFormatted = walletUsable?.formatted ?? '';
-    final totalPaidFormatted = _formatSpendTotal(spend?.total);
-    final statusLabel = standing?.label ?? 'Active';
+    // Full name from the account (/auth/me); the dashboard greeting may
+    // carry a short name only, so it is the fallback.
+    final fullName = _currentUserModel?.data?.name?.trim() ?? '';
+    final userName = fullName.isNotEmpty ? fullName : (greeting?.name ?? '').trim();
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return DashboardHeroHeader(
+      greeting: GreetingPeriod.resolve(greeting?.period),
+      title: userName.isEmpty ? 'dashboard'.tr : userName,
+      statusLabel: standing?.label?.tr,
+      statusTone: standing?.tone ?? standing?.status,
+      unreadCount: unreadCount,
+      avatarName: userName,
+      onMenu: widget.onOpenDrawer,
+      onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
+      onProfile: () => dashboardProvider.setBottomNavIndex(4),
+      metrics: [
+        DashboardHeroMetric(
+          title: 'Wallet balance'.tr,
+          value: model?.data?.walletUsable?.formatted ?? '',
+          iconAsset: walletIconAsset,
+          onTap: () => Navigator.pushNamed(context, Routes.walletScreen),
         ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32.r),
-          bottomRight: Radius.circular(32.r),
+        DashboardHeroMetric(
+          title: 'Total paid'.tr,
+          value: _formatSpendTotal(model?.data?.spend?.total),
+          iconAsset: paidMediaIconAsset,
+          onTap: () => InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.2 : 0.28),
-            blurRadius: 18.r,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 18.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Integrated Top Bar (Menu Icon, Logo, Notification Bell, Profile)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    onPressed: widget.onOpenDrawer,
-                    icon: Icon(
-                      Icons.menu_rounded,
-                      color: Colors.white,
-                      size: 24.sp,
-                    ),
-                  ),
-                  Image.asset(
-                    whiteLogo,
-                    width: 105.w,
-                    height: 34.h,
-                    fit: BoxFit.contain,
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pushNamed(
-                            context,
-                            Routes.notificationScreen,
-                          );
-                        },
-                        icon: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Icon(
-                              Icons.notifications_none_rounded,
-                              color: Colors.white,
-                              size: 22.sp,
-                            ),
-                            Positioned(
-                              top: -2.h,
-                              right: -2.w,
-                              child: Container(
-                                padding: EdgeInsets.all(3.w),
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.redAccent,
-                                ),
-                                child: Text(
-                                  '1',
-                                  style: TextStyle(
-                                    fontSize: 8.5.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          dashboardProvider.setBottomNavIndex(4);
-                        },
-                        icon: Icon(
-                          Icons.person_outline_rounded,
-                          color: Colors.white,
-                          size: 22.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              UIHelper.verticalSpace(10.h),
-
-              // 2. User Greeting Row + Active Status Badge
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Good ${period.capitalizeFirst}, $userName',
-                          style: TextStyle(
-                            fontSize: 17.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        UIHelper.verticalSpace(2.h),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.28),
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.4),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 12.sp,
-                          color: Colors.white,
-                        ),
-                        UIHelper.horizontalSpace(4.w),
-                        Text(
-                          statusLabel.tr,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              UIHelper.verticalSpace(16.h),
-
-              // 3. Integrated Inner Metrics Row: Wallet Balance & Total Paid Cards
-              Row(
-                children: [
-                  Expanded(
-                    child: HeroMetricCardWidget(
-                      title: 'Wallet balance',
-                      amount: walletFormatted,
-                      iconPath: walletIconAsset,
-                      onTap: () =>
-                          Navigator.pushNamed(context, Routes.walletScreen),
-                    ),
-                  ),
-                  UIHelper.horizontalSpace(10.w),
-                  Expanded(
-                    child: HeroMetricCardWidget(
-                      title: 'Total paid',
-                      amount: totalPaidFormatted,
-                      iconPath: paidMediaIconAsset,
-                      onTap: () => InvoicesReceiptsScreen.open(
-                        context,
-                        initialTab: 'Receipts',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              UIHelper.verticalSpace(12.h),
-
-              // 4. Seated Action Buttons (Customer & Product)
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 

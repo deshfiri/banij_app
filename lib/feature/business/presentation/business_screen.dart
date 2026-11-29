@@ -55,7 +55,6 @@ class BusinessScreenBody extends StatelessWidget {
         children: [
           BusinessHeroHeader(
             onOpenDrawer: onOpenDrawer,
-            onNotificationsTap: () => Navigator.pushNamed(context, Routes.notificationScreen),
             onProfileTap: () => _handleProfileTap(context),
           ),
           Expanded(

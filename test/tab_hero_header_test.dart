@@ -1,0 +1,99 @@
+import 'package:bbnij/common_widget/hero_page_header.dart';
+import 'package:bbnij/common_widget/hero_shell.dart';
+import 'package:bbnij/common_widget/tab_hero_header.dart';
+import 'package:bbnij/providers/notification_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+
+Future<double> heightOf(WidgetTester tester, Widget header, {double width = 360, bool dark = false}) async {
+  tester.view.physicalSize = Size(width, 500) * 2;
+  tester.view.devicePixelRatio = 2;
+  await tester.pumpWidget(ChangeNotifierProvider<NotificationProvider>(
+    create: (_) => NotificationProvider(),
+    child: GetMaterialApp(
+      theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
+      home: Scaffold(body: Column(children: [header])),
+    ),
+  ));
+  await tester.pump();
+  expect(tester.takeException(), isNull);
+  return tester.getSize(find.byType(TabHeroHeader)).height;
+}
+
+void main() {
+  tearDown(() {
+    TestWidgetsFlutterBinding.instance.platformDispatcher.views.first.resetPhysicalSize();
+    TestWidgetsFlutterBinding.instance.platformDispatcher.views.first.resetDevicePixelRatio();
+  });
+
+  test('initialsOf', () {
+    expect(HeroAvatar.initialsOf('Rahim Uddin'), 'RU');
+    expect(HeroAvatar.initialsOf('mr alex As'), 'MA');
+    expect(HeroAvatar.initialsOf('mr'), 'M');
+    expect(HeroAvatar.initialsOf('  '), '');
+  });
+
+  for (final dark in [false, true]) {
+    testWidgets('Finance, Business and Account headers are the same height (${dark ? 'dark' : 'light'})',
+        (tester) async {
+      final finance = await heightOf(
+        tester,
+        TabHeroHeader(
+          title: 'Finance',
+          subtitle: 'Manage your invoices and payment receipts in one place.',
+          icon: Icons.account_balance_wallet_rounded,
+          trailing: const HeroCountPill(label: 'B2B Billing'),
+          onOpenDrawer: () {},
+          onProfile: () {},
+        ),
+        dark: dark,
+      );
+      final business = await heightOf(
+        tester,
+        TabHeroHeader(
+          title: 'Business',
+          subtitle: 'Short',
+          icon: Icons.business_center_rounded,
+          trailing: const HeroCountPill(label: 'Workspace'),
+          onOpenDrawer: () {},
+          onProfile: () {},
+        ),
+        dark: dark,
+      );
+      final account = await heightOf(
+        tester,
+        TabHeroHeader(
+          title: 'A very long customer name that keeps going and going',
+          subtitle: 'someone.with.a.long.address@example-company.com.bd',
+          leading: const HeroAvatar(name: 'Rahim Uddin', size: TabHeroHeader.leadingSize),
+          trailing: const HeroStatusPill(label: 'Pending', tone: 'pending'),
+          onBack: () {},
+        ),
+        dark: dark,
+      );
+      expect(business, finance);
+      expect(account, finance);
+      expect(find.text('RU'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    });
+  }
+
+  testWidgets('still fits with large text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await heightOf(
+      tester,
+      TabHeroHeader(
+        title: 'Finance',
+        subtitle: 'Manage your invoices and payment receipts in one place, with a longer subtitle.',
+        icon: Icons.account_balance_wallet_rounded,
+        trailing: const HeroCountPill(label: 'B2B Billing'),
+        onOpenDrawer: () {},
+        onProfile: () {},
+      ),
+      width: 320,
+    );
+  });
+}

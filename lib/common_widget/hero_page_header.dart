@@ -7,7 +7,14 @@ import '../constants/image_const.dart';
 /// Size factor for hero headers: 1.0 on a 390-wide phone, a little smaller
 /// on small phones and capped on tablets, so headers stay proportionate
 /// instead of scaling with the full screen width.
-double _heroScale(BuildContext context) => (MediaQuery.sizeOf(context).width / 390).clamp(0.92, 1.12);
+double heroScale(BuildContext context) => (MediaQuery.sizeOf(context).width / 390).clamp(0.92, 1.12);
+
+/// Horizontal padding for hero content: 16 on phones; on tablets, enough to
+/// centre a 720px column (matches the page bodies).
+double heroSidePadding(BuildContext context) {
+  final width = MediaQuery.sizeOf(context).width;
+  return width > _kHeroMaxContentWidth + 40 ? (width - _kHeroMaxContentWidth) / 2 : 16.0;
+}
 
 /// Content width cap on tablets; matches the 720px page bodies.
 const double _kHeroMaxContentWidth = 720;
@@ -47,15 +54,14 @@ class HeroPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scale = _heroScale(context);
+    final scale = heroScale(context);
     final textScaler = MediaQuery.textScalerOf(context);
     final titleSize = 22 * scale;
     final subtitleSize = 12.5 * scale;
     // Title line + gap + two subtitle lines at the user's text size, plus a
     // little room for font line-box rounding.
     final textBlockHeight = textScaler.scale(titleSize) * 1.25 + 4 + textScaler.scale(subtitleSize) * 1.4 * 2 + 6;
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final side = screenWidth > _kHeroMaxContentWidth + 40 ? (screenWidth - _kHeroMaxContentWidth) / 2 : 16.0;
+    final side = heroSidePadding(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -164,7 +170,7 @@ class HeroActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = _heroScale(context);
+    final scale = heroScale(context);
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(20),
@@ -200,7 +206,7 @@ class HeroCountPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = _heroScale(context);
+    final scale = heroScale(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 11 * scale, vertical: 6 * scale),
       decoration: BoxDecoration(
@@ -234,7 +240,7 @@ class HeroIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scale = _heroScale(context);
+    final scale = heroScale(context);
     final size = 40 * scale;
     final button = Material(
       color: Colors.white.withValues(alpha: 0.18),
