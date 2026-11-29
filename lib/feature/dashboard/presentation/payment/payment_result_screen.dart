@@ -79,6 +79,12 @@ class PaymentResultScreen extends StatelessWidget {
           color: PaymentStatus.cancelled.color,
           icon: Icons.block_rounded,
         ),
+      PaymentStatus.unpaid => (
+          title: 'Payment not completed',
+          message: custom ?? 'Nothing was charged. You can try the payment again.',
+          color: PaymentStatus.unpaid.color,
+          icon: Icons.payments_outlined,
+        ),
       PaymentStatus.refunded || PaymentStatus.partiallyRefunded => (
           title: 'Payment refunded',
           message: custom ?? 'This payment was refunded.',
@@ -100,7 +106,9 @@ class PaymentResultScreen extends StatelessWidget {
     final content = _content;
     final status = result.status;
     final isPaid = status == PaymentStatus.paid;
-    final isRetryable = canRetry && (status == PaymentStatus.failed || status == PaymentStatus.cancelled);
+    // A new attempt makes sense only when nothing was taken.
+    final isRetryable = canRetry &&
+        (status == PaymentStatus.failed || status == PaymentStatus.cancelled || status == PaymentStatus.unpaid);
     final isPending = !status.isFinal;
     final reference = result.payment?.reference;
 

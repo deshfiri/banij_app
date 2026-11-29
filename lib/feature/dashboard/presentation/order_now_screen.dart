@@ -264,15 +264,16 @@ class _OrderNowScreenState extends State<OrderNowScreen> {
               return;
             }
 
-            // Wholesale cart order: the backend creates the order and, for an
-            // online method, returns the SSLCommerz page to pay it on.
-            final success = await dashboardProvider.confirmWholesaleOrder();
-            if (!context.mounted || !success) return;
+            // Wholesale cart order: confirm the summary, then place the order.
+            // The server starts its payment and returns the gateway page.
+            final order = await dashboardProvider.placeWholesaleOrder();
+            if (!context.mounted || order == null) return;
             cartProvider.clearCart(); // The order exists now, paid or not.
 
-            final paymentUrl = dashboardProvider.wholesalePaymentUrl;
-            if (paymentUrl != null) {
-              await CheckoutPaymentFlow.payWholesaleOrder(context, paymentUrl, amountText: orderTotalText);
+            // Online payment (or already paid from the wallet, or a gateway
+            // that could not be opened — the flow offers a new attempt).
+            if (order.hasGatewayPage || order.isPaid || order.message != null) {
+              await CheckoutPaymentFlow.payWholesaleOrder(context, order, amountText: orderTotalText);
               if (!context.mounted) return;
               // Back to a single dashboard (no checkout / product pages below it).
               Navigator.pushNamedAndRemoveUntil(context, Routes.dashboardScreen, (route) => false);

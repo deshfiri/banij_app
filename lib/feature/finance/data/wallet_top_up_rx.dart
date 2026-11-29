@@ -17,6 +17,9 @@ final class WalletTopUpRx extends RxResponseInt<WalletTopUpModel> {
 
   ValueStream get getWalletTopUpData => dataFetcher.stream;
 
+  /// `GET /wallet/top-up` (not streamed).
+  Future<WalletTopUpOptions> fetchTopUpOptions() => _api.getTopUpOptions();
+
   Future<WalletTopUpModel> topUpWallet(Map<String, dynamic> body) async {
     try {
       WalletTopUpModel data = await _api.topUpWallet(body);

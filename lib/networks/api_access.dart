@@ -25,6 +25,7 @@ import '../feature/dashboard/data/product_rx.dart';
 import '../feature/dashboard/data/website_rx.dart';
 import '../feature/dashboard/data/wholesale_cart_rx.dart';
 import '../feature/dashboard/data/wholesale_checkout_rx.dart';
+import '../feature/dashboard/data/wholesale_order_payment_rx.dart';
 import '../feature/finance/data/bank_branch_rx.dart';
 import '../feature/finance/data/bank_rx.dart';
 import '../feature/finance/data/invoice_detail_rx.dart';
@@ -76,6 +77,8 @@ LocationChildRx locationChildRxObj = LocationChildRx();
 CheckoutRx checkoutRxObj = CheckoutRx();
 WholesaleCartRx wholesaleCartRxObj = WholesaleCartRx();
 WholesaleCheckoutRx wholesaleCheckoutRxObj = WholesaleCheckoutRx();
+
+WholesaleOrderPaymentRx wholesaleOrderPaymentRxObj = WholesaleOrderPaymentRx();
 CurrentUserRx currentUserRxObj = CurrentUserRx();
 
 CatalogRx catalogRxObj = CatalogRx();

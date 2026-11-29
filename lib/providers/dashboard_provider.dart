@@ -11,6 +11,7 @@ import '../feature/dashboard/model/my_product_model.dart';
 import '../feature/dashboard/model/onboarding_model.dart';
 import '../feature/dashboard/model/order_model.dart';
 import '../feature/dashboard/model/wholesale_checkout_model.dart';
+import '../feature/dashboard/model/wholesale_order_payment_model.dart';
 import '../feature/package/model/package_model.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
@@ -232,11 +233,11 @@ class DashboardProvider extends ChangeNotifier {
         orElse: () => methods.first,
       );
 
-  /// SSLCommerz page to open after confirming a wholesale order, when the
-  /// order must be paid online. Null for pay-later methods.
-  String? get wholesalePaymentUrl => wholesaleCheckoutModel?.redirectUrl;
-
-  Future<bool> confirmWholesaleOrder() async {
+  /// Confirms the order summary (`POST /wholesale/checkout/confirmation`)
+  /// and places the order (`POST /wholesale/orders`), which starts its
+  /// payment. Returns the placed order — with the gateway page to open, if
+  /// any — or null after showing the error.
+  Future<WholesaleOrderPayment?> placeWholesaleOrder() async {
     _isLoadingCheckout = true;
     notifyListeners();
     try {
@@ -251,7 +252,7 @@ class DashboardProvider extends ChangeNotifier {
           }
         } else {
           ToastUtil.showErrorMessage('Add a billing and a shipping address before confirming.');
-          return false;
+          return null;
         }
       }
 
@@ -263,18 +264,25 @@ class DashboardProvider extends ChangeNotifier {
       }
       if (fingerprint == null) {
         ToastUtil.showErrorMessage('Checkout details are out of date. Please refresh and try again.');
-        return false;
+        return null;
       }
       wholesaleCheckoutModel = await wholesaleCheckoutRxObj.confirmOrder(
         paymentMethod: _wholesalePaymentMethod,
         fingerprint: fingerprint,
       );
-      if (wholesalePaymentUrl == null) ToastUtil.showSuccessMessage('Order confirmed successfully!');
-      return true;
+      // 3. Place the confirmed order; the server starts its payment. Placing
+      // again for the same confirmation returns the same order.
+      final order = await wholesaleOrderPaymentRxObj.placeOrder(
+        fingerprint: wholesaleCheckoutModel?.fingerprint ?? fingerprint,
+      );
+      if (!order.hasGatewayPage && !order.isPaid && order.message == null) {
+        ToastUtil.showSuccessMessage('Order placed successfully!');
+      }
+      return order;
     } catch (e) {
       String err = e.apiErrorMessage;
-      ToastUtil.showErrorMessage(err.isNotEmpty ? err : 'Order confirmation failed');
-      return false;
+      ToastUtil.showErrorMessage(err.isNotEmpty ? err : 'Could not place the order');
+      return null;
     } finally {
       _isLoadingCheckout = false;
       notifyListeners();

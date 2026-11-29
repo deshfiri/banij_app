@@ -1,23 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
+import '../../../../../helpers/error_message.dart';
 import '../../../../../helpers/toast.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../../../networks/api_access.dart';
-import '../../../../dashboard/model/payment_model.dart';
+import '../../../../dashboard/presentation/widgets/checkout/checkout_payment_flow.dart';
+import '../../../model/wallet_top_up_model.dart';
 import '../finance_shared/finance_widgets.dart';
 
-/// "Top up your wallet" bottom sheet: amount, gateway chips, proceed.
-/// Loads the payment gateways once when opened and disposes its controller.
+/// A top-up the sheet started: the gateway page and the amount sent.
+class _StartedTopUp {
+  final String paymentUrl;
+  final String amountText;
+
+  const _StartedTopUp(this.paymentUrl, this.amountText);
+}
+
+/// "Top up your wallet" sheet, following the mobile payments guide:
+///
+/// 1. `GET /wallet/top-up`: minimum, suggested amount and gateways.
+/// 2. `POST /wallet/top-up {amount: "500.00", gateway}` → `redirect_url`.
+/// 3. After the sheet closes, the gateway page and the server's verdict
+///    ([CheckoutPaymentFlow.runWalletTopUp]).
 class WalletTopUpSheet extends StatefulWidget {
-  /// Called after a successful top-up, once the sheet has closed.
-  final VoidCallback onToppedUp;
+  const WalletTopUpSheet({super.key});
 
-  const WalletTopUpSheet({super.key, required this.onToppedUp});
-
-  static void show(BuildContext context, {required VoidCallback onToppedUp}) {
-    showFinanceSheet(context, builder: (_) => WalletTopUpSheet(onToppedUp: onToppedUp));
+  /// Opens the sheet, then runs the payment. [onToppedUp] reloads the
+  /// wallet afterwards (whatever the outcome: a pending top-up may land).
+  static Future<void> show(BuildContext context, {required VoidCallback onToppedUp}) async {
+    final started = await showFinanceSheet<_StartedTopUp>(context, builder: (_) => const WalletTopUpSheet());
+    if (started == null || !context.mounted) return;
+    await CheckoutPaymentFlow.runWalletTopUp(context, paymentUrl: started.paymentUrl, amountText: started.amountText);
+    onToppedUp();
   }
 
   @override
@@ -25,22 +42,18 @@ class WalletTopUpSheet extends StatefulWidget {
 }
 
 class _WalletTopUpSheetState extends State<WalletTopUpSheet> {
-  static const List<Map<String, String>> _fallbackGateways = [
-    {'label': 'bKash', 'code': 'bkash'},
-    {'label': 'Nagad', 'code': 'nagad'},
-    {'label': 'SSLCommerz', 'code': 'sslcommerz'},
-  ];
-
   final TextEditingController _amountController = TextEditingController();
-  PaymentMethodResponseModel? _paymentModel;
-  bool _isLoadingGateways = true;
-  String _selectedGatewayCode = 'bkash';
-  bool _isTopUpLoading = false;
+  WalletTopUpOptions? _options;
+  String? _loadError;
+  bool _isLoading = true;
+  String? _gateway;
+  String? _amountError;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
     super.initState();
-    _loadGateways();
+    _loadOptions();
   }
 
   @override
@@ -49,89 +62,59 @@ class _WalletTopUpSheetState extends State<WalletTopUpSheet> {
     super.dispose();
   }
 
-  void _loadGateways() {
-    paymentRxObj.fetchPaymentMethods().then((res) {
+  Future<void> _loadOptions() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    try {
+      final options = await walletTopUpRxObj.fetchTopUpOptions();
       if (!mounted) return;
+      final suggested = options.suggested;
       setState(() {
-        _paymentModel = res;
-        _isLoadingGateways = false;
-        if (res.data != null && res.data!.isNotEmpty) {
-          _selectedGatewayCode = res.data!.first.code ?? res.data!.first.id ?? 'bkash';
-        } else if (res.types != null && res.types!.isNotEmpty) {
-          _selectedGatewayCode = res.types!.first.value ?? 'bkash';
+        _options = options;
+        _isLoading = false;
+        _gateway = options.gateways.isEmpty ? null : options.gateways.first.value;
+        if (_amountController.text.isEmpty && suggested != null && suggested.amount > 0) {
+          _amountController.text = suggested.amount.toStringAsFixed(2);
         }
       });
-    }).catchError((_) {
-      if (mounted) setState(() => _isLoadingGateways = false);
-    });
+    } catch (e) {
+      if (!mounted) return;
+      final message = e.apiErrorMessage;
+      setState(() {
+        _isLoading = false;
+        _loadError = message.isEmpty || message.contains('DioException') ? 'Could not load top-up options.' : message;
+      });
+    }
   }
 
   Future<void> _proceed() async {
-    final amtStr = _amountController.text.trim();
-    final amountNum = double.tryParse(amtStr) ?? 0;
-    if (amtStr.isEmpty || amountNum <= 0) {
-      ToastUtil.showErrorMessage('Please enter a valid amount');
-      return;
-    }
+    final options = _options;
+    final gateway = _gateway;
+    if (options == null || gateway == null) return;
+    final problem = options.amountProblem(_amountController.text);
+    setState(() => _amountError = problem);
+    if (problem != null) return;
 
-    setState(() => _isTopUpLoading = true);
-
+    // Taka as a decimal string with two places, as the API expects.
+    final amount = double.parse(_amountController.text.trim()).toStringAsFixed(2);
+    setState(() => _isSubmitting = true);
     try {
-      final body = {
-        "amount": amountNum.toStringAsFixed(2),
-        "gateway": _selectedGatewayCode,
-      };
-      final res = await walletTopUpRxObj.topUpWallet(body);
+      final res = await walletTopUpRxObj.topUpWallet({'amount': amount, 'gateway': gateway});
       if (!mounted) return;
-      Navigator.pop(context);
-      if (res.redirectUrl != null && res.redirectUrl!.isNotEmpty) {
-        ToastUtil.showSuccessMessage('Top-up session created! Redirecting...');
-      } else {
-        ToastUtil.showSuccessMessage(res.message ?? 'Top-up initiated successfully!');
+      if (!res.hasGatewayPage) {
+        setState(() => _isSubmitting = false);
+        ToastUtil.showErrorMessage(res.message ?? 'The payment page is not available. Please try again.');
+        return;
       }
-      widget.onToppedUp();
+      Navigator.pop(context, _StartedTopUp(res.redirectUrl!, '৳$amount'));
     } catch (e) {
-      if (mounted) setState(() => _isTopUpLoading = false);
-      String err = e.toString().replaceAll('Exception: ', '');
-      ToastUtil.showErrorMessage(err.isNotEmpty ? err : 'Top-up failed');
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      final message = e.apiErrorMessage;
+      ToastUtil.showErrorMessage(message.isNotEmpty ? message : 'Could not start the top-up');
     }
-  }
-
-  /// Chips from the API methods, else API types, else the built-in fallbacks.
-  /// API codes are compared case-insensitively; fallback codes exactly (as before).
-  List<Widget> _gatewayChips() {
-    final apiMethods = _paymentModel?.data ?? [];
-    final apiTypes = _paymentModel?.types ?? [];
-    void select(String code) => setState(() => _selectedGatewayCode = code);
-
-    if (apiMethods.isNotEmpty) {
-      return apiMethods.map((m) {
-        final code = (m.code ?? m.id ?? 'bkash').toLowerCase();
-        return _GatewayChip(
-          label: m.name ?? code,
-          selected: _selectedGatewayCode.toLowerCase() == code,
-          onSelected: () => select(code),
-        );
-      }).toList();
-    }
-    if (apiTypes.isNotEmpty) {
-      return apiTypes.map((t) {
-        final val = (t.value ?? 'bkash').toLowerCase();
-        return _GatewayChip(
-          label: t.label ?? val,
-          selected: _selectedGatewayCode.toLowerCase() == val,
-          onSelected: () => select(val),
-        );
-      }).toList();
-    }
-    return _fallbackGateways.map((item) {
-      final code = item['code']!;
-      return _GatewayChip(
-        label: item['label']!,
-        selected: _selectedGatewayCode == code,
-        onSelected: () => select(code),
-      );
-    }).toList();
   }
 
   @override
@@ -142,25 +125,136 @@ class _WalletTopUpSheetState extends State<WalletTopUpSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FinanceSheetHeader(title: 'Top up your wallet', onClose: () => Navigator.pop(context)),
+          FinanceSheetHeader(title: 'Top up your wallet'.tr, onClose: () => Navigator.pop(context)),
           UIHelper.verticalSpace(16.h),
-          const FinanceSheetLabel('Enter Top-up Amount (BDT)'),
-          UIHelper.verticalSpace(6.h),
-          FinanceAmountField(controller: _amountController),
-          UIHelper.verticalSpace(16.h),
-          const FinanceSheetLabel('Select Payment Gateway'),
-          UIHelper.verticalSpace(8.h),
-          _isLoadingGateways
-              ? Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(12.h),
-                    child: CircularProgressIndicator(color: primaryOrange, strokeWidth: 2),
-                  ),
-                )
-              : Wrap(spacing: 8.w, runSpacing: 8.h, children: _gatewayChips()),
-          UIHelper.verticalSpace(24.h),
-          FinanceSubmitButton(label: 'Proceed to Payment', isLoading: _isTopUpLoading, onPressed: _proceed),
+          if (_isLoading)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 32.h),
+              child: const Center(child: CircularProgressIndicator(color: primaryOrange, strokeWidth: 2)),
+            )
+          else if (_loadError != null)
+            _LoadError(message: _loadError!, onRetry: _loadOptions)
+          else
+            ..._form(_options!),
         ],
+      ),
+    );
+  }
+
+  List<Widget> _form(WalletTopUpOptions options) {
+    final muted = AppColorsTheme.textMutedColor(context);
+    final minimum = options.minimum;
+    final suggested = options.suggested;
+    final selected = options.gateways.where((g) => g.value == _gateway).firstOrNull;
+
+    return [
+      FinanceSheetLabel('Enter Top-up Amount (BDT)'.tr),
+      UIHelper.verticalSpace(6.h),
+      FinanceAmountField(controller: _amountController),
+      if (_amountError != null) ...[
+        UIHelper.verticalSpace(6.h),
+        Text(_amountError!.tr, style: TextStyle(fontSize: 11.5.sp, color: errorRed, fontWeight: FontWeight.w600)),
+      ],
+      UIHelper.verticalSpace(8.h),
+      Wrap(
+        spacing: 8.w,
+        runSpacing: 6.h,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (minimum != null && minimum.amount > 0)
+            Text(
+              '${'Minimum'.tr} ${minimum.display}',
+              style: TextStyle(fontSize: 11.5.sp, color: muted, fontWeight: FontWeight.w600),
+            ),
+          if (suggested != null && suggested.amount > 0)
+            ActionChip(
+              label: Text('${'Suggested'.tr} ${suggested.display}'),
+              labelStyle: TextStyle(fontSize: 11.5.sp, color: primaryOrange, fontWeight: FontWeight.w700),
+              backgroundColor: primaryOrange.withValues(alpha: 0.1),
+              side: BorderSide(color: primaryOrange.withValues(alpha: 0.3)),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => setState(() {
+                _amountController.text = suggested.amount.toStringAsFixed(2);
+                _amountError = null;
+              }),
+            ),
+        ],
+      ),
+      UIHelper.verticalSpace(16.h),
+      FinanceSheetLabel('Select Payment Gateway'.tr),
+      UIHelper.verticalSpace(8.h),
+      if (options.gateways.isEmpty)
+        Text(
+          'No payment gateway is available right now.'.tr,
+          style: TextStyle(fontSize: 12.5.sp, color: muted),
+        )
+      else
+        Wrap(
+          spacing: 8.w,
+          runSpacing: 8.h,
+          children: [
+            for (final g in options.gateways)
+              _GatewayChip(
+                label: g.label,
+                selected: g.value == _gateway,
+                onSelected: () => setState(() => _gateway = g.value),
+              ),
+          ],
+        ),
+      if (selected?.conversionNotice != null) ...[
+        UIHelper.verticalSpace(8.h),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline_rounded, size: 14.sp, color: infoBlue),
+            UIHelper.horizontalSpace(6.w),
+            Expanded(
+              child: Text(
+                selected!.conversionNotice!,
+                style: TextStyle(fontSize: 11.5.sp, height: 1.4, color: muted),
+              ),
+            ),
+          ],
+        ),
+      ],
+      UIHelper.verticalSpace(24.h),
+      FinanceSubmitButton(
+        label: 'Proceed to Payment'.tr,
+        isLoading: _isSubmitting,
+        onPressed: options.gateways.isEmpty ? () {} : _proceed,
+      ),
+    ];
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _LoadError({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 20.h),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.cloud_off_rounded, size: 32.sp, color: errorRed),
+            UIHelper.verticalSpace(8.h),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12.5.sp, color: AppColorsTheme.textMutedColor(context)),
+            ),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text('retry'.tr),
+              style: TextButton.styleFrom(foregroundColor: primaryOrange),
+            ),
+          ],
+        ),
       ),
     );
   }

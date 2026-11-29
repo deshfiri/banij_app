@@ -34,13 +34,19 @@ class GatewayReturnDetector {
   final Uri _initialUri;
   final String _shopRootDomain;
   bool _reachedGateway = false;
+  bool _sandbox;
 
   GatewayReturnDetector({required String paymentUrl, String apiBaseUrl = endpoints.url})
     : _initialUri = Uri.parse(paymentUrl),
-      _shopRootDomain = rootDomainOf(Uri.parse(apiBaseUrl).host);
+      _shopRootDomain = rootDomainOf(Uri.parse(apiBaseUrl).host),
+      _sandbox = isSandboxHost(Uri.tryParse(paymentUrl)?.host ?? '');
 
   /// The payer has been on an SSLCommerz page.
   bool get reachedGateway => _reachedGateway;
+
+  /// The payment runs on SSLCommerz's sandbox (test) gateway: no real money
+  /// moves. The server picks sandbox or live; the app only notices it.
+  bool get isSandbox => _sandbox;
 
   /// Registrable domain of [host]: `staging.deshfiri.com` → `deshfiri.com`,
   /// `pay.shop.com.bd` → `shop.com.bd`. IP addresses are returned as is.
@@ -56,6 +62,9 @@ class GatewayReturnDetector {
 
   static bool isGatewayHost(String host) => host.toLowerCase().contains('sslcommerz');
 
+  /// `sandbox.sslcommerz.com` (SSLCommerz's test environment).
+  static bool isSandboxHost(String host) => isGatewayHost(host) && host.toLowerCase().contains('sandbox');
+
   bool isShopHost(String host) {
     final lower = host.toLowerCase();
     return lower == _shopRootDomain || lower.endsWith('.$_shopRootDomain');
@@ -67,6 +76,7 @@ class GatewayReturnDetector {
     if (uri == null || uri.host.isEmpty) return null;
     if (isGatewayHost(uri.host)) {
       _reachedGateway = true;
+      if (isSandboxHost(uri.host)) _sandbox = true;
       return null;
     }
     // Bank / wallet / 3-D Secure pages.
@@ -182,7 +192,9 @@ class _SslCommerzPaymentScreenState extends State<SslCommerzPaymentScreen> {
 
   void _handleUrl(String url) {
     if (_returning || _closed) return;
+    final wasSandbox = _detector.isSandbox;
     final outcome = _detector.check(url);
+    if (_detector.isSandbox != wasSandbox && mounted) setState(() {});
     if (outcome == null) return;
     _outcome = outcome;
     _params = Uri.tryParse(url)?.queryParameters ?? const {};
@@ -306,7 +318,7 @@ class _SslCommerzPaymentScreenState extends State<SslCommerzPaymentScreen> {
             children: [
               HeroPageHeader(
                 title: 'Secure Payment'.tr,
-                subtitle: 'Powered by SSLCommerz'.tr,
+                subtitle: (_detector.isSandbox ? 'SSLCommerz sandbox (test mode)' : 'Powered by SSLCommerz').tr,
                 onBack: _confirmClose,
                 trailing: HeroIconButton(
                   icon: Icons.refresh_rounded,
@@ -324,6 +336,7 @@ class _SslCommerzPaymentScreenState extends State<SslCommerzPaymentScreen> {
                   color: primaryOrange,
                   backgroundColor: primaryOrange.withValues(alpha: 0.15),
                 ),
+              if (_detector.isSandbox) const SandboxPaymentBanner(),
               Expanded(
                 child: Stack(
                   children: [
@@ -346,6 +359,34 @@ class _SslCommerzPaymentScreenState extends State<SslCommerzPaymentScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Strip under the header while the payment runs on SSLCommerz's sandbox:
+/// a test payment, no real money.
+class SandboxPaymentBanner extends StatelessWidget {
+  const SandboxPaymentBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const color = warningYellow;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 9.h),
+      color: color.withValues(alpha: 0.14),
+      child: Row(
+        children: [
+          Icon(Icons.science_outlined, size: 17.sp, color: color),
+          UIHelper.horizontalSpace(8.w),
+          Expanded(
+            child: Text(
+              'Test mode: SSLCommerz sandbox. No real money will be charged.'.tr,
+              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700, color: AppColorsTheme.textMainColor(context)),
+            ),
+          ),
+        ],
       ),
     );
   }

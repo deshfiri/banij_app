@@ -9,20 +9,19 @@ import '../../../../common_widget/hero_page_header.dart';
 import '../../../../common_widget/payment_status_badge.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
-import '../../../../providers/dashboard_provider.dart';
-import '../../model/checkout_model.dart';
 import '../../model/payment_status.dart';
 import '../sslcommerz_payment_screen.dart';
+import 'payment_checker.dart';
 import 'payment_result_screen.dart';
 
 /// "Confirming your payment" screen shown after SSLCommerz.
 ///
-/// The app never decides the outcome itself: it asks the backend to check
-/// with the gateway (`POST /checkout/payment/verify`), then polls
-/// `GET /checkout/payment` while `is_open` is true. It also re-checks when
-/// the app returns to the foreground. Pops with a [PaymentResultData].
+/// The app never decides the outcome itself: [checker] asks the server
+/// (verify / the gateway's return), then keeps asking while the answer is
+/// not final. It also re-checks when the app returns to the foreground.
+/// Pops with a [PaymentResultData].
 class PaymentProcessingScreen extends StatefulWidget {
-  final DashboardProvider provider;
+  final PaymentChecker checker;
 
   /// Gateway page, to reopen if the user left it early. Null when resuming.
   final String? paymentUrl;
@@ -30,26 +29,32 @@ class PaymentProcessingScreen extends StatefulWidget {
   /// What the gateway redirect suggested (only a hint; the backend decides).
   final GatewayOutcome gatewayOutcome;
 
+  /// Last progress step ("Order / package updated", "Wallet credited").
+  final String finalStepLabel;
+
   const PaymentProcessingScreen({
     super.key,
-    required this.provider,
+    required this.checker,
     required this.gatewayOutcome,
     this.paymentUrl,
+    this.finalStepLabel = 'Order / package updated',
   });
 
   static Future<PaymentResultData> open(
     BuildContext context, {
-    required DashboardProvider provider,
+    required PaymentChecker checker,
     required GatewayOutcome gatewayOutcome,
     String? paymentUrl,
+    String finalStepLabel = 'Order / package updated',
   }) async {
     final result = await Navigator.push<PaymentResultData>(
       context,
       MaterialPageRoute(
         builder: (_) => PaymentProcessingScreen(
-          provider: provider,
+          checker: checker,
           gatewayOutcome: gatewayOutcome,
           paymentUrl: paymentUrl,
+          finalStepLabel: finalStepLabel,
         ),
       ),
     );
@@ -74,7 +79,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
   bool _checking = false;
   bool _done = false;
   bool _timedOut = false;
-  CheckoutModel? _latest;
+  PaymentCheck? _latest;
   late DateTime _startedAt;
 
   @override
@@ -99,21 +104,19 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
   }
 
   Future<void> _start() async {
-    // Ask the gateway right away unless the payer cancelled on SSLCommerz.
-    if (widget.gatewayOutcome != GatewayOutcome.cancelled) {
-      setState(() => _checking = true);
-      final verified = await widget.provider.verifyCheckoutPayment();
-      if (!mounted) return;
-      setState(() => _checking = false);
-      if (_handle(verified)) return;
-    }
-    await _check();
-    if (!mounted || _done) return;
+    // First check: the checker decides what to ask given the gateway's hint.
+    setState(() => _checking = true);
+    final first = await widget.checker.first(widget.gatewayOutcome);
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (_handle(first)) return;
     // Cancelled on the gateway and still not paid: report it as cancelled.
     if (widget.gatewayOutcome == GatewayOutcome.cancelled) {
-      _finish(PaymentResultData(PaymentStatus.cancelled, payment: _latest));
+      _finish(PaymentResultData(PaymentStatus.cancelled, payment: _latest?.payment));
       return;
     }
+    if (first == null) await _check(); // The first request failed: ask again now.
+    if (!mounted || _done) return;
     _timer = Timer.periodic(_interval, (_) => _check());
   }
 
@@ -125,28 +128,24 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
       return;
     }
     setState(() => _checking = true);
-    final result = await widget.provider.fetchCheckoutPaymentStatus();
+    final result = await widget.checker.poll();
     if (!mounted) return;
     setState(() => _checking = false);
     _handle(result);
   }
 
-  /// Finishes when the backend reports a final state. Returns true if done.
-  bool _handle(CheckoutModel? result) {
+  /// Finishes when the server gives a final answer. Returns true if done.
+  bool _handle(PaymentCheck? result) {
     if (result == null || !mounted) return false;
     setState(() => _latest = result);
-    final status = result.paymentStatus;
-    if (status.isFinal || result.isFinal) {
-      _finish(
-        PaymentResultData(
-          status.isFinal ? status : PaymentStatus.failed,
-          payment: result,
-        ),
-      );
-      return true;
-    }
-    return false;
+    if (!result.isFinal) return false;
+    _finish(result.toResult());
+    return true;
   }
+
+  /// Leaving before a final answer: pending, with what is known so far.
+  PaymentResultData get _pendingResult =>
+      PaymentResultData(PaymentStatus.pending, payment: _latest?.payment, message: _latest?.message);
 
   void _finish(PaymentResultData data) {
     if (_done) return;
@@ -175,13 +174,12 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
   @override
   Widget build(BuildContext context) {
     final muted = AppColorsTheme.textMutedColor(context);
-    final status = _latest?.paymentStatus ?? PaymentStatus.processing;
+    final status = _latest?.status ?? PaymentStatus.processing;
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop)
-          _finish(PaymentResultData(PaymentStatus.pending, payment: _latest));
+        if (!didPop) _finish(_pendingResult);
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
@@ -192,9 +190,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
               HeroPageHeader(
                 title: 'Payment'.tr,
                 subtitle: 'Secured by SSLCommerz'.tr,
-                onBack: () => _finish(
-                  PaymentResultData(PaymentStatus.pending, payment: _latest),
-                ),
+                onBack: () => _finish(_pendingResult),
               ),
               Expanded(
                 child: SafeArea(
@@ -271,10 +267,14 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
                             ),
                             UIHelper.verticalSpace(18.h),
                             PaymentStatusBadge(
-                              rawStatus: _latest?.status ?? status.label,
+                              rawStatus: _latest?.rawStatus ?? status.label,
                             ),
                             UIHelper.verticalSpace(22.h),
-                            _Steps(gatewayDone: true, confirming: !_timedOut),
+                            _Steps(
+                              gatewayDone: true,
+                              confirming: !_timedOut,
+                              finalLabel: widget.finalStepLabel,
+                            ),
                             UIHelper.verticalSpace(26.h),
                             SizedBox(
                               width: double.infinity,
@@ -325,12 +325,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
                               ),
                             ],
                             TextButton(
-                              onPressed: () => _finish(
-                                PaymentResultData(
-                                  PaymentStatus.pending,
-                                  payment: _latest,
-                                ),
-                              ),
+                              onPressed: () => _finish(_pendingResult),
                               style: TextButton.styleFrom(
                                 foregroundColor: muted,
                               ),
@@ -351,12 +346,13 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
   }
 }
 
-/// Three-step progress: submitted on SSLCommerz → confirming → activated.
+/// Three-step progress: submitted on SSLCommerz → confirming → [finalLabel].
 class _Steps extends StatelessWidget {
   final bool gatewayDone;
   final bool confirming;
+  final String finalLabel;
 
-  const _Steps({required this.gatewayDone, required this.confirming});
+  const _Steps({required this.gatewayDone, required this.confirming, required this.finalLabel});
 
   @override
   Widget build(BuildContext context) {
@@ -419,7 +415,7 @@ class _Steps extends StatelessWidget {
             done: false,
             active: confirming,
           ),
-          step('Order / package updated'.tr, done: false, active: false),
+          step(finalLabel.tr, done: false, active: false),
         ],
       ),
     );
