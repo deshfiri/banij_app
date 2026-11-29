@@ -17,6 +17,15 @@ class InvoiceDetailModel {
   final String? paidAt;
   final List<InvoiceDetailLineModel> items;
 
+  /// Before tax (`subtotal`).
+  final InvoiceTotalModel? subtotal;
+
+  /// Tax per rate (`tax`), each with its taxable `net`.
+  final List<InvoiceTaxLineModel> taxes;
+
+  /// Reference of the wholesale order the invoice records, if any.
+  final String? orderReference;
+
   const InvoiceDetailModel({
     this.id,
     this.number,
@@ -31,14 +40,21 @@ class InvoiceDetailModel {
     this.paymentStatus,
     this.paidAt,
     this.items = const [],
+    this.subtotal,
+    this.taxes = const [],
+    this.orderReference,
   });
 
   factory InvoiceDetailModel.fromJson(dynamic input) {
     final root = _jsonMap(input);
     final data = _detailMap(root);
     final rawAmount = data['total'] ?? data['amount'];
-    final rawItems =
-        data['items'] ?? data['line_items'] ?? data['invoice_items'];
+    final rawItems = data['lines'] ??
+        data['items'] ??
+        data['line_items'] ??
+        data['invoice_items'];
+    final rawTax = data['tax'] ?? data['taxes'];
+    final rawOrder = data['order'];
     if (rawItems != null && rawItems is! List) {
       throw const FormatException('Invoice detail items must be a list');
     }
@@ -66,6 +82,17 @@ class InvoiceDetailModel {
           : (rawItems as List)
                 .map<InvoiceDetailLineModel>(InvoiceDetailLineModel.fromJson)
                 .toList(),
+      subtotal: data['subtotal'] == null
+          ? null
+          : InvoiceTotalModel.fromJson(data['subtotal']),
+      taxes: switch (rawTax) {
+        List list => list.whereType<Map>().map(InvoiceTaxLineModel.fromJson).toList(),
+        Map map => [InvoiceTaxLineModel.fromJson(map)],
+        _ => const [],
+      },
+      orderReference: rawOrder is Map
+          ? (rawOrder['reference'] ?? rawOrder['number'] ?? rawOrder['id'])?.toString()
+          : rawOrder?.toString(),
     );
   }
 
@@ -84,6 +111,9 @@ class InvoiceDetailModel {
       paymentStatus: paymentStatus ?? summary.paymentStatus,
       paidAt: paidAt ?? summary.paidAt,
       items: items,
+      subtotal: subtotal,
+      taxes: taxes,
+      orderReference: orderReference,
     );
   }
 
@@ -115,6 +145,97 @@ class InvoiceDetailModel {
   String get dueDateLabel => formatFinanceDate(dueAt);
   String get paidDateLabel => formatFinanceDate(paidAt);
   String get displayPaymentReference => _nonEmpty(paymentReference) ?? '—';
+
+  String get displaySubtotal => _moneyDisplay(subtotal) ?? '—';
+
+  /// Currency code of the total (BDT when unknown).
+  String get currency => _nonEmpty(total?.currency) ?? 'BDT';
+
+  /// Zero in the invoice's currency ("৳0.00"), for "Balance due".
+  String get zeroAmountText => currency == 'BDT' ? '৳0.00' : '$currency 0.00';
+
+  /// The total in English words, South Asian style ("One Lakh Twenty
+  /// Thousand Taka Only"). Null when the amount is unknown or not in Taka.
+  String? get amountInWords {
+    if (currency != 'BDT') return null;
+    final raw = _nonEmpty(total?.amount) ?? _nonEmpty(total?.formatted);
+    // "13,708.00" / "৳13,708.00" → 13708.00
+    final value = double.tryParse(raw?.replaceAll(RegExp(r'[^0-9.]'), '') ?? '');
+    if (value == null || value < 0) return null;
+    var taka = value.floor();
+    var poisha = ((value - taka) * 100).round();
+    if (poisha == 100) {
+      taka++;
+      poisha = 0;
+    }
+    final words = '${numberToWords(taka)} Taka';
+    return poisha > 0 ? '$words and ${numberToWords(poisha)} Poisha Only' : '$words Only';
+  }
+
+  /// [n] in English words with crore / lakh / thousand ("1,50,000" →
+  /// "One Lakh Fifty Thousand").
+  static String numberToWords(int n) {
+    if (n == 0) return 'Zero';
+    const ones = [
+      '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen',
+    ];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    String below100(int v) {
+      if (v < 20) return ones[v];
+      final unit = v % 10;
+      return unit == 0 ? tens[v ~/ 10] : '${tens[v ~/ 10]}-${ones[unit]}';
+    }
+
+    String below1000(int v) {
+      final hundred = v ~/ 100;
+      final rest = v % 100;
+      return [
+        if (hundred > 0) '${ones[hundred]} Hundred',
+        if (rest > 0) below100(rest),
+      ].join(' ');
+    }
+
+    final crore = n ~/ 10000000;
+    final lakh = (n % 10000000) ~/ 100000;
+    final thousand = (n % 100000) ~/ 1000;
+    final rest = n % 1000;
+    return [
+      if (crore > 0) '${numberToWords(crore)} Crore',
+      if (lakh > 0) '${below100(lakh)} Lakh',
+      if (thousand > 0) '${below100(thousand)} Thousand',
+      if (rest > 0) below1000(rest),
+    ].join(' ');
+  }
+}
+
+/// One tax rate on the invoice: its label, rate, taxable net and amount.
+class InvoiceTaxLineModel {
+  final String? label;
+  final String? rate;
+  final String? net;
+  final String? amount;
+
+  const InvoiceTaxLineModel({this.label, this.rate, this.net, this.amount});
+
+  factory InvoiceTaxLineModel.fromJson(Map json) => InvoiceTaxLineModel(
+        label: (json['label'] ?? json['name'])?.toString(),
+        rate: (json['rate'] ?? json['percentage'] ?? json['percent'])?.toString(),
+        net: _moneyText(json['net'] ?? json['taxable']),
+        amount: _moneyText(json['amount'] ?? json['tax'] ?? json['total']),
+      );
+
+  /// "VAT 15%" / "Tax 5%" / the label alone.
+  String get displayLabel {
+    final name = _nonEmpty(label) ?? 'VAT';
+    final r = _nonEmpty(rate);
+    if (r == null || name.contains('%')) return name;
+    final number = double.tryParse(r.replaceAll('%', ''));
+    final rateText = number == null
+        ? r
+        : (number == number.roundToDouble() ? number.toStringAsFixed(0) : number.toString());
+    return '$name ${rateText.endsWith('%') ? rateText : '$rateText%'}';
+  }
 }
 
 class InvoiceDetailLineModel {
@@ -123,11 +244,15 @@ class InvoiceDetailLineModel {
   final String? rate;
   final String? amount;
 
+  /// A discount line (`is_deduction`): shown as money taken off.
+  final bool isDeduction;
+
   const InvoiceDetailLineModel({
     this.description,
     this.quantity,
     this.rate,
     this.amount,
+    this.isDeduction = false,
   });
 
   factory InvoiceDetailLineModel.fromJson(dynamic input) {
@@ -136,12 +261,16 @@ class InvoiceDetailLineModel {
     }
     final json = _jsonMap(input);
     return InvoiceDetailLineModel(
-      description:
-          (json['description'] ?? json['name'] ?? json['title'] ?? json['item'])
-              ?.toString(),
+      description: (json['description'] ??
+              json['label'] ??
+              json['name'] ??
+              json['title'] ??
+              json['item'])
+          ?.toString(),
       quantity: (json['quantity'] ?? json['qty'])?.toString(),
-      rate: _moneyText(json['rate'] ?? json['unit_price']),
-      amount: _moneyText(json['amount'] ?? json['total']),
+      rate: _moneyText(json['rate'] ?? json['unit_price'] ?? json['price']),
+      amount: _moneyText(json['amount'] ?? json['total'] ?? json['line_total']),
+      isDeduction: _parseBool(json['is_deduction']) ?? false,
     );
   }
 }
@@ -194,6 +323,17 @@ String? _moneyText(dynamic value) {
     return value['formatted']?.toString() ?? value['amount']?.toString();
   }
   return value?.toString();
+}
+
+String? _moneyDisplay(InvoiceTotalModel? money) {
+  if (money == null) return null;
+  final formatted = _nonEmpty(money.formatted);
+  if (formatted != null) return formatted;
+  final amount = _nonEmpty(money.amount);
+  if (amount == null) return null;
+  final currency = _nonEmpty(money.currency);
+  if (currency == null || currency == 'BDT') return '৳$amount';
+  return '$currency $amount';
 }
 
 String? _nonEmpty(String? value) {
