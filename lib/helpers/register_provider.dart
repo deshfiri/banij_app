@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/account_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/connectivity_provider.dart';
 import '../providers/change_pass_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/delete_account_provider.dart';
@@ -16,6 +17,7 @@ import '../providers/subscription_provider.dart';
 import '../providers/supplier_dashboard_provider.dart';
 import '../providers/supplier_register_provider.dart';
 import '../providers/theme_provider.dart';
+import 'toast.dart';
 
 final providers = [
   ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
@@ -34,4 +36,12 @@ final providers = [
   ChangeNotifierProvider<DeleteAccountProvider>(create: (_) => DeleteAccountProvider()),
   ChangeNotifierProvider<SubscriptionProvider>(create: (_) => SubscriptionProvider()),
   ChangeNotifierProvider<PackagesProvider>(create: (_) => PackagesProvider()),
+  // Created at start (not lazily): a toast when the internet drops or returns.
+  ChangeNotifierProvider<ConnectivityProvider>(
+    create: (_) => ConnectivityProvider(
+      onOffline: ToastUtil.showOfflineMessage,
+      onOnline: ToastUtil.showOnlineMessage,
+    ),
+    lazy: false,
+  ),
 ];

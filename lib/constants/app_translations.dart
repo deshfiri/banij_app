@@ -151,6 +151,10 @@ class AppTranslations extends Translations {
           'finance': 'Finance',
           'business': 'Business',
           'operations': 'Operations',
+          'No internet connection': 'No internet connection',
+          'Check your Wi-Fi or mobile data.': 'Check your Wi-Fi or mobile data.',
+          'Back online': 'Back online',
+          'You\'re connected again.': 'You\'re connected again.',
           // Payments (mobile payments guide)
           'Top up your wallet': 'Top up your wallet',
           'Enter Top-up Amount (BDT)': 'Enter Top-up Amount (BDT)',
@@ -846,6 +850,10 @@ class AppTranslations extends Translations {
           'finance': 'ফাইন্যান্স',
           'business': 'বিজনেস',
           'operations': 'অপারেশনস',
+          'No internet connection': 'ইন্টারনেট সংযোগ নেই',
+          'Check your Wi-Fi or mobile data.': 'আপনার ওয়াই-ফাই বা মোবাইল ডেটা পরীক্ষা করুন।',
+          'Back online': 'আবার অনলাইনে',
+          'You\'re connected again.': 'আপনি আবার সংযুক্ত হয়েছেন।',
           // Payments (mobile payments guide)
           'Top up your wallet': 'আপনার ওয়ালেট টপ-আপ করুন',
           'Enter Top-up Amount (BDT)': 'টপ-আপের পরিমাণ লিখুন (টাকা)',
