@@ -41,6 +41,10 @@ class HeroPageHeader extends StatelessWidget {
   final Widget? bottom;
   final VoidCallback? onBack;
 
+  /// Left button icon (back arrow by default), e.g. a home icon.
+  final IconData? leadingIcon;
+  final String? leadingTooltip;
+
   const HeroPageHeader({
     super.key,
     required this.title,
@@ -49,6 +53,8 @@ class HeroPageHeader extends StatelessWidget {
     this.badge,
     this.bottom,
     this.onBack,
+    this.leadingIcon,
+    this.leadingTooltip,
   });
 
   @override
@@ -99,8 +105,8 @@ class HeroPageHeader extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: HeroIconButton(
-                          icon: Icons.arrow_back_rounded,
-                          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                          icon: leadingIcon ?? Icons.arrow_back_rounded,
+                          tooltip: leadingTooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
                           onTap: onBack ?? () => Navigator.maybePop(context),
                         ),
                       ),

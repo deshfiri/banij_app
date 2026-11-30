@@ -6,10 +6,14 @@ import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../model/website_model.dart';
 import '../order/sheet_parts.dart';
+import '../../../../partner_website/presentation/website_detail_screen.dart';
 
 /// One row in the partner websites list, built from either an owned website
 /// or a website allocation, with the same fallbacks the sheet always used.
 class WebsiteListItem {
+  /// The website's id, for Manage. Null for a package slot whose website
+  /// does not exist yet.
+  final String? id;
   final String name;
   final String host;
   final String account;
@@ -18,6 +22,7 @@ class WebsiteListItem {
   final String lastSynced;
 
   const WebsiteListItem({
+    this.id,
     required this.name,
     required this.host,
     required this.account,
@@ -35,6 +40,7 @@ class WebsiteListItem {
     return [
       for (final item in response?.data ?? const [])
         WebsiteListItem(
+          id: item.id,
           name: item.name ?? item.host ?? 'Partner Website',
           host: item.host ?? _defaultHost,
           account: item.name ?? 'Partner Account',
@@ -44,6 +50,7 @@ class WebsiteListItem {
         ),
       for (final alloc in response?.allocations ?? const [])
         WebsiteListItem(
+          id: alloc.website?.id,
           name: alloc.name ?? alloc.domainName ?? 'Partner Website',
           host: alloc.domainName ?? alloc.website?.host ?? _defaultHost,
           account: alloc.partnerName ?? alloc.name ?? 'Partner Account',
@@ -220,9 +227,11 @@ class WebsiteCard extends StatelessWidget {
                     ),
                     UIHelper.horizontalSpace(8.w),
                     ElevatedButton.icon(
-                      onPressed: () {
-                        // Action / Manage Website
-                      },
+                      // Opens the website (charges, domain, products…);
+                      // a slot without a website yet has nothing to manage.
+                      onPressed: item.id == null || item.id!.isEmpty
+                          ? null
+                          : () => WebsiteDetailScreen.open(context, websiteId: item.id!, name: item.name, host: item.host),
                       icon: Icon(Icons.arrow_forward_rounded, size: 14.sp, color: Colors.white),
                       label: Text(
                         'Manage'.tr,
@@ -235,6 +244,8 @@ class WebsiteCard extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryOrange,
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor: primaryOrange.withValues(alpha: 0.4),
+                        disabledForegroundColor: Colors.white,
                         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,

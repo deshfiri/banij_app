@@ -56,13 +56,37 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4
 
+# App icon (the Banij "B"). Regenerate with: dart run flutter_launcher_icons
+# Sources in assets/icon/ are padded for each platform's safe area.
 flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
   android: "ic_launcher"
-  ios: true
-  image_path: "assets/images/logo.png"
   min_sdk_android: 21
+  # Android 8+: launchers crop to their own shape; the B stays in the safe zone.
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  # The source images are already padded to the safe zone: no extra inset.
+  adaptive_icon_foreground_inset: 0
+  # Android 13+ themed icons.
+  adaptive_icon_monochrome: "assets/icon/app_icon_monochrome.png"
+  ios: true
+  # App Store icons must be opaque.
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#FD6B04"
+  windows:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/icon/app_icon_macos.png"
 
 
 flutter:

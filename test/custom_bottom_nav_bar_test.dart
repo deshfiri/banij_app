@@ -42,4 +42,18 @@ void main() {
     expect(find.text('operations'.tr), findsNothing);
     expect(find.byIcon(Icons.local_shipping_outlined), findsNothing);
   });
+
+  testWidgets('user bar: settings icon in the center, tap reports index 2', (tester) async {
+    int? tapped;
+    await pumpBar(tester, isSupplier: false, index: 0, onTap: (i) => tapped = i);
+    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.settings_rounded));
+    expect(tapped, 2);
+  });
+
+  testWidgets('supplier bar keeps the "+" artwork in the center', (tester) async {
+    await pumpBar(tester, isSupplier: true, index: 0);
+    expect(find.byIcon(Icons.settings_rounded), findsNothing);
+    expect(find.bySemanticsLabel('Quick action'), findsOneWidget);
+  });
 }

@@ -22,7 +22,8 @@ class _NavTab {
 
 /// App bottom bar in the dashboard style: rounded card surface, orange
 /// gradient pill behind the active tab's icon, and a raised orange gradient
-/// "+" quick-action button in the center (index 2).
+/// button in the center (index 2): a settings icon for users (opens
+/// Security), "+" quick action for suppliers.
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -100,7 +101,13 @@ class CustomBottomNavBar extends StatelessWidget {
           child: Row(
             children: [
               ..._leftTabs.map(tab),
-              Expanded(child: _QuickActionButton(onTap: () => onTap(quickActionIndex))),
+              Expanded(
+                child: _QuickActionButton(
+                  icon: isSupplier ? null : Icons.settings_rounded,
+                  semanticLabel: (isSupplier ? 'Quick action' : 'security').tr,
+                  onTap: () => onTap(quickActionIndex),
+                ),
+              ),
               tab(isSupplier ? _operationsTab : _businessTab),
               tab(_accountTab),
             ],
@@ -193,11 +200,14 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// Raised circular "+" button with the brand gradient and a soft glow.
+/// Raised circular center button with the brand gradient and a soft glow:
+/// [icon] when given, else the "+" artwork.
 class _QuickActionButton extends StatelessWidget {
   final VoidCallback onTap;
+  final IconData? icon;
+  final String semanticLabel;
 
-  const _QuickActionButton({required this.onTap});
+  const _QuickActionButton({required this.onTap, this.icon, required this.semanticLabel});
 
   @override
   Widget build(BuildContext context) {
@@ -224,13 +234,15 @@ class _QuickActionButton extends StatelessWidget {
                 BoxShadow(color: primaryOrange.withValues(alpha: 0.45), blurRadius: 16.r, offset: const Offset(0, 6)),
               ],
             ),
-            child: Image.asset(
-              navPlusIcon,
-              width: 20.w,
-              height: 20.w,
-              color: Colors.white,
-              semanticLabel: 'Quick action'.tr,
-            ),
+            child: icon != null
+                ? Icon(icon, size: 24.w, color: Colors.white, semanticLabel: semanticLabel)
+                : Image.asset(
+                    navPlusIcon,
+                    width: 20.w,
+                    height: 20.w,
+                    color: Colors.white,
+                    semanticLabel: semanticLabel,
+                  ),
           ),
         ),
       ),

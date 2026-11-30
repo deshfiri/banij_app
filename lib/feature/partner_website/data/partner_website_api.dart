@@ -1,0 +1,184 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
+import '../../../networks/dio/dio.dart';
+import '../model/partner_website_models.dart';
+import 'partner_website_endpoints.dart';
+
+/// A refused partner-website call, with a message ready to show.
+class PartnerWebsiteException implements Exception {
+  final String message;
+  final int? statusCode;
+
+  const PartnerWebsiteException(this.message, {this.statusCode});
+
+  @override
+  String toString() => message;
+}
+
+/// Partner website requests: website detail and its wallet payments,
+/// maintenance and sync; product selections; categories; and the
+/// dropshipping catalogue to choose products from. Screens take an
+/// optional instance (tests pass a fake that implements this class).
+class PartnerWebsiteApi {
+  static final PartnerWebsiteApi _singleton = PartnerWebsiteApi._internal();
+  PartnerWebsiteApi._internal();
+  static PartnerWebsiteApi get instance => _singleton;
+
+  // ── Website (step 3) ──────────────────────────────────────────────────
+
+  Future<WebsiteDetail> detail(String website) async =>
+      WebsiteDetail.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.detail(website))));
+
+  /// Pays one charge from the wallet; the server decides the amount.
+  Future<WebsiteDetail> payCharge(WebsiteDetail website, String charge) async => WebsiteDetail.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.payCharge(website.id, charge))),
+        previous: website,
+      );
+
+  Future<WebsiteDetail> renewDomain(WebsiteDetail website, String domain) async => WebsiteDetail.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.renewDomain(website.id, domain))),
+        previous: website,
+      );
+
+  Future<WebsiteDetail> renewHosting(WebsiteDetail website, String hosting) async => WebsiteDetail.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.renewHosting(website.id, hosting))),
+        previous: website,
+      );
+
+  Future<WebsiteDetail> setMaintenance(WebsiteDetail website, {required bool enabled, String? message}) async =>
+      WebsiteDetail.fromJson(
+        await _send(() => putHttp(PartnerWebsiteEndPoints.maintenance(website.id), {
+              'enabled': enabled,
+              if (enabled && message != null && message.trim().isNotEmpty) 'message': message.trim(),
+            })),
+        previous: website,
+      );
+
+  /// Pushes the catalogue and stock to the storefront (once a minute).
+  Future<WebsiteDetail> sync(WebsiteDetail website) async => WebsiteDetail.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.sync(website.id))),
+        previous: website,
+      );
+
+  // ── Products (step 6A) ────────────────────────────────────────────────
+
+  Future<WebsiteProductsPage> products(String website, {String? search, String? status, String? category, int page = 1}) async {
+    final query = <String, String>{
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (status != null && status.isNotEmpty) 'status': status,
+      if (category != null && category.isNotEmpty) 'category': category,
+      if (page > 1) 'page': '$page',
+    };
+    return WebsiteProductsPage.fromJson(
+      await _send(() => getHttp(_withQuery(PartnerWebsiteEndPoints.products(website), query))),
+    );
+  }
+
+  /// Chooses a catalogue product ([publicId]) for the website: `selected`,
+  /// not yet on sale.
+  Future<WebsiteProduct> selectProduct(String website, String publicId) async => WebsiteProduct.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.products(website), {'product': publicId})),
+      );
+
+  /// Sends only the keys that changed ([changes]).
+  Future<WebsiteProduct> updateProduct(String website, String selection, Map<String, dynamic> changes) async =>
+      WebsiteProduct.fromJson(
+        await _send(() => patchHttp(PartnerWebsiteEndPoints.product(website, selection), changes)),
+      );
+
+  Future<WebsiteProduct> setPublished(String website, String selection, {required bool published}) async =>
+      WebsiteProduct.fromJson(
+        await _send(() => putHttp(PartnerWebsiteEndPoints.publication(website, selection), {'published': published})),
+      );
+
+  /// Stops selling it here (`204`); the catalogue product is untouched.
+  Future<void> removeProduct(String website, String selection) =>
+      _send(() => deleteHttp(PartnerWebsiteEndPoints.product(website, selection)));
+
+  // ── Categories (step 5) ───────────────────────────────────────────────
+
+  Future<List<WebsiteCategory>> categories(String website) async =>
+      WebsiteCategory.listFrom(await _send(() => getHttp(PartnerWebsiteEndPoints.categories(website))));
+
+  Future<WebsiteCategory> addCategory(String website, String name) async => WebsiteCategory.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.categories(website), {'name': name.trim()})),
+      );
+
+  Future<WebsiteCategory> updateCategory(String website, String category, {String? name, bool? isActive}) async =>
+      WebsiteCategory.fromJson(
+        await _send(() => patchHttp(PartnerWebsiteEndPoints.category(website, category), {
+              'name': ?name?.trim(),
+              'is_active': ?isActive,
+            })),
+      );
+
+  /// Saves the whole arrangement: every category id, in display order.
+  Future<List<WebsiteCategory>> reorderCategories(String website, List<String> order) async =>
+      WebsiteCategory.listFrom(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.categoryOrder(website), {'order': order})),
+      );
+
+  /// `204`; its products only lose their category.
+  Future<void> removeCategory(String website, String category) =>
+      _send(() => deleteHttp(PartnerWebsiteEndPoints.category(website, category)));
+
+  // ── Dropshipping catalogue ────────────────────────────────────────────
+
+  Future<DropshippingPage> dropshipping({String? search, int page = 1}) async {
+    final query = <String, String>{
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (page > 1) 'page': '$page',
+    };
+    return DropshippingPage.fromJson(await _send(() => getHttp(_withQuery(PartnerWebsiteEndPoints.dropshipping(), query))));
+  }
+
+  Future<DropshippingDetail> dropshippingDetail(String slug) async =>
+      DropshippingDetail.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.dropshippingProduct(slug))));
+
+  // ── Plumbing ──────────────────────────────────────────────────────────
+
+  static String _withQuery(String path, Map<String, String> query) =>
+      query.isEmpty ? path : '$path?${Uri(queryParameters: query).query}';
+
+  /// Runs the request; returns its JSON object (empty for `204`) or throws a
+  /// [PartnerWebsiteException] with a readable message.
+  static Future<Map<String, dynamic>> _send(Future<Response> Function() request) async {
+    try {
+      final response = await request();
+      final code = response.statusCode ?? 0;
+      if (code == 204) return const {};
+      if (code >= 200 && code < 300) {
+        final data = response.data is String && (response.data as String).isNotEmpty
+            ? json.decode(response.data as String)
+            : response.data;
+        return data is Map ? Map<String, dynamic>.from(data) : const {};
+      }
+      throw PartnerWebsiteException(messageFor(code, response.data), statusCode: code);
+    } on DioException catch (e) {
+      throw PartnerWebsiteException(messageFor(e.response?.statusCode, e.response?.data), statusCode: e.response?.statusCode);
+    }
+  }
+
+  /// The first field error (`422 errors.<field>`), then `message`, then a
+  /// line for the status code.
+  static String messageFor(int? statusCode, Object? data) {
+    if (data is Map) {
+      final errors = data['errors'];
+      if (errors is Map && errors.isNotEmpty) {
+        final first = errors.values.first;
+        final text = first is List && first.isNotEmpty ? first.first.toString() : first?.toString();
+        if (text != null && text.isNotEmpty) return text;
+      }
+      final message = data['message']?.toString();
+      if (message != null && message.isNotEmpty) return message;
+    }
+    return switch (statusCode) {
+      403 => 'You do not have permission to do this.',
+      404 => 'This item was not found. It may have been removed.',
+      null => 'Could not reach the server. Check your connection and try again.',
+      _ => 'Something went wrong. Please try again.',
+    };
+  }
+}

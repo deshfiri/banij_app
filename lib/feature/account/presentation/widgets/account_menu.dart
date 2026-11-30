@@ -187,12 +187,20 @@ class AccountSectionScreen extends StatelessWidget {
   final Listenable refresh;
   final WidgetBuilder builder;
 
+  /// Header's left button: back by default; set for e.g. a Home button.
+  final IconData? leadingIcon;
+  final String? leadingTooltip;
+  final VoidCallback? onLeading;
+
   const AccountSectionScreen({
     super.key,
     required this.title,
     required this.refresh,
     required this.builder,
     this.subtitle,
+    this.leadingIcon,
+    this.leadingTooltip,
+    this.onLeading,
   });
 
   static Future<void> open(
@@ -218,7 +226,13 @@ class AccountSectionScreen extends StatelessWidget {
         backgroundColor: AppColorsTheme.background(context),
         body: Column(
           children: [
-            HeroPageHeader(title: title, subtitle: subtitle),
+            HeroPageHeader(
+              title: title,
+              subtitle: subtitle,
+              leadingIcon: leadingIcon,
+              leadingTooltip: leadingTooltip,
+              onBack: onLeading,
+            ),
             Expanded(
               child: SafeArea(
                 top: false,

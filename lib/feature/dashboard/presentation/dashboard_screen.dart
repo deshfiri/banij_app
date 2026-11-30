@@ -166,8 +166,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           currentIndex: dashboardProvider.currentIndex == 2 ? 0 : dashboardProvider.currentIndex,
           onTap: (index) {
             if (index == 2) {
-              // Center (+) Button action
-              _showSnackBar(context, 'quick_action_clicked'.tr);
+              // Center (settings) button: account security.
+              Navigator.pushNamed(context, Routes.securityScreen);
               return;
             }
             dashboardProvider.setBottomNavIndex(index);

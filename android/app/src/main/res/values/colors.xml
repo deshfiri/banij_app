@@ -3,4 +3,5 @@
     <!-- App page colour in dark mode (darkBackground in lib/constants/color.dart).
          Used for the launch screen when the phone is in dark mode. -->
     <color name="splash_dark">#FF1A1B2D</color>
+	<color name="ic_launcher_background">#FFFFFF</color>
 </resources>

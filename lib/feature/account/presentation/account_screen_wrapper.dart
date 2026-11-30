@@ -24,6 +24,11 @@ class AccountScreen extends StatelessWidget {
         onTap: (index) {
           if (index == 4) return;
           if (index == 2) {
+            // Users: the center (settings) button opens Security.
+            if (initialTab != 'supplier') {
+              Navigator.pushNamed(context, Routes.securityScreen);
+              return;
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('quick_action_clicked'.tr),

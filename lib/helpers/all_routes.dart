@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'auth_routing.dart';
 import '../feature/account/presentation/account_screen_wrapper.dart';
 import '../feature/account/presentation/change_password_screen.dart';
+import '../feature/account/presentation/security_screen.dart';
 import '../feature/account/presentation/delete_account_screen.dart';
 import '../feature/auth/presentation/forgot_password_screen/forgot_password_screen.dart';
 import '../feature/auth/presentation/two_factor_challenge_screen.dart';
@@ -53,6 +54,7 @@ final class Routes {
   static const String activationCheckoutScreen = '/activationCheckoutScreen';
   static const String accountScreen = '/accountScreen';
   static const String changePasswordScreen = '/changePasswordScreen';
+  static const String securityScreen = '/securityScreen';
   static const String deleteAccountScreen = '/deleteAccountScreen';
   static const String dashboardScreen = '/dashboardScreen';
   static const String productDetailScreen = '/productDetailScreen';
@@ -155,6 +157,10 @@ final class RouteGenerator {
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(widget: AccountScreen(initialTab: initialTab), settings: settings)
             : CupertinoPageRoute(builder: (context) => AccountScreen(initialTab: initialTab), settings: settings);
+      case Routes.securityScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(widget: const SecurityScreen(), settings: settings)
+            : CupertinoPageRoute(builder: (context) => const SecurityScreen(), settings: settings);
       case Routes.changePasswordScreen:
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(widget: const ChangePasswordScreen(), settings: settings)
