@@ -98,4 +98,38 @@ final class KycApi {
       rethrow;
     }
   }
+
+  /// Sends the completed round to the review team (`POST /kyc/submit`).
+  /// [confirm]: the applicant confirmed what they gave is theirs and
+  /// complete (required on a batch round). A round with something missing
+  /// is a `422` whose message says what.
+  Future<Response> submitForReview({bool confirm = true}) async {
+    try {
+      final response = await postHttp(EndPoints.submitKycForReview(), {'confirm': confirm});
+      if (response.statusCode == 200 || response.statusCode == 201) return response;
+      throw DataSource.DEFAULT.getFailure();
+    } on DioException catch (dioError) {
+      final data = dioError.response?.data;
+      if (data is Map) {
+        final errors = data['errors'];
+        if (errors is Map && errors.isNotEmpty) {
+          final first = errors.values.first;
+          throw Exception(first is List && first.isNotEmpty ? first.first.toString() : first.toString());
+        }
+        if (data.containsKey('message')) throw Exception(data['message'].toString());
+        if (data.containsKey('error')) throw Exception(data['error'].toString());
+      }
+      rethrow;
+    }
+  }
+
+  /// `GET /kyc`: the account's KYC round (draft, with a reviewer, or sent
+  /// back) — used to tell whether KYC has already been handed in.
+  Future<KycResponseModel> fetchRound() async {
+    final response = await getHttp(EndPoints.kycForm());
+    final data = response.data;
+    if (data is Map<String, dynamic>) return KycResponseModel.fromJson(data);
+    if (data is String && data.isNotEmpty) return KycResponseModel.fromRawJson(data);
+    return KycResponseModel();
+  }
 }

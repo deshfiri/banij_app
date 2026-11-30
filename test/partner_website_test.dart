@@ -90,6 +90,9 @@ class FakeApi implements PartnerWebsiteApi {
   bool alreadySelected = false;
   final calls = <String>[];
 
+  /// `GET` of the website's products, counted.
+  int productsCalls = 0;
+
   @override
   Future<WebsiteDetail> detail(String id) async => WebsiteDetail.fromJson({
         'data': website,
@@ -111,8 +114,9 @@ class FakeApi implements PartnerWebsiteApi {
   }
 
   @override
-  Future<WebsiteProductsPage> products(String w, {String? search, String? status, String? category, int page = 1}) async =>
-      WebsiteProductsPage.fromJson({
+  Future<WebsiteProductsPage> products(String w, {String? search, String? status, String? category, int page = 1}) async {
+    productsCalls++;
+    return WebsiteProductsPage.fromJson({
         'data': productItems,
         'publishing': {'limit': publishLimit, 'used': productItems.where((p) => p['status'] == 'published').length, 'remaining': publishLimit == null ? null : publishLimit! - 1},
         'statuses': [
@@ -122,6 +126,7 @@ class FakeApi implements PartnerWebsiteApi {
         ],
         'meta': {'current_page': 1, 'last_page': 1, 'total': productItems.length},
       });
+  }
 
   @override
   Future<WebsiteProduct> setPublished(String w, String selection, {required bool published}) async {
@@ -424,4 +429,26 @@ void main() {
       expect(find.textContaining('1 of 200 published'), findsOneWidget);
     });
   }
+
+  testWidgets('adding products (POST) re-fetches the list (GET)', (tester) async {
+    final api = FakeApi();
+    await pumpScreen(tester, WebsiteProductsScreen(websiteId: 'W1', websiteName: 'Adil BD Mart', api: api));
+    expect(api.productsCalls, 1);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(api.calls, contains('select:PUB-lamp'));
+
+    await tester.tap(find.textContaining('Done'));
+    await tester.pumpAndSettle();
+    expect(api.productsCalls, 2);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Publish'), findsNWidgets(2)); // S9 (new, selected) and S2
+
+    // Let the "added" toast run out.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  });
 }

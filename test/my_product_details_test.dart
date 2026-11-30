@@ -62,13 +62,14 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    testWidgets('My Products details: no ordering, purchase and stock shown (${dark ? 'dark' : 'light'})', (tester) async {
+    testWidgets('My Products details: purchase, stock, Order again and Add to my website (${dark ? 'dark' : 'light'})', (tester) async {
       await pumpPhone(tester, ProductDetailScreen(product: owned, isOwned: true), dark: dark, width: 320);
       expect(tester.takeException(), isNull);
-      expect(find.text('Add to cart'), findsNothing);
-      expect(find.text('Order now'), findsNothing);
-      expect(find.text('View cart'), findsNothing);
-      expect(find.byIcon(Icons.shopping_bag_outlined), findsWidgets); // section icon, not the cart button
+      expect(find.text('Order again'), findsOneWidget);
+      expect(find.text('Order now'), findsOneWidget);
+      expect(find.text('Add to cart'), findsOneWidget);
+      expect(find.text('Sell on your website'), findsOneWidget);
+      expect(find.text('Add to my website'), findsOneWidget);
       expect(find.text('Your purchase'), findsOneWidget);
       expect(find.text('৳8,400.00'), findsOneWidget);
       expect(find.text('Your stock'), findsOneWidget);
@@ -78,6 +79,15 @@ void main() {
       expect(find.text('View invoice'), findsOneWidget);
     });
   }
+
+  testWidgets('My Products details: not buyable wholesale now, so no Order again', (tester) async {
+    final notBuyable = ProductItemModel.fromJson({'slug': 'old-item', 'name': 'Old item', 'purchased': '2'});
+    await pumpPhone(tester, ProductDetailScreen(product: notBuyable, isOwned: true), width: 320);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Order again'), findsNothing);
+    expect(find.text('This product can not be ordered right now.'), findsOneWidget);
+    expect(find.text('Add to my website'), findsOneWidget);
+  });
 
   testWidgets('My Products card: owned units and View details instead of Add to cart', (tester) async {
     final card = ProductCardData.from(owned)!;

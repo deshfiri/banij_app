@@ -109,7 +109,7 @@ void main() {
       expect(r.isSupplier, isFalse);
       expect(r.supplier, isNull);
       expect(
-        AuthRouting.homeRoute(isSupplier: r.isSupplier, isActivated: r.user!.businessAccount!.isActivated ?? true),
+        AuthRouting.homeRoute(isSupplier: r.isSupplier),
         Routes.dashboardScreen,
       );
     });
@@ -126,11 +126,9 @@ void main() {
   group('AuthRouting.homeRoute', () {
     test('supplier → supplier dashboard', () {
       expect(AuthRouting.homeRoute(isSupplier: true), Routes.supplierDashboardScreen);
-      expect(AuthRouting.homeRoute(isSupplier: true, isActivated: false), Routes.supplierDashboardScreen);
     });
-    test('user → dashboard, or KYC when not activated', () {
+    test('user → dashboard (it shows Account setup until activated)', () {
       expect(AuthRouting.homeRoute(isSupplier: false), Routes.dashboardScreen);
-      expect(AuthRouting.homeRoute(isSupplier: false, isActivated: false), Routes.kycVerificationScreen);
     });
   });
 }

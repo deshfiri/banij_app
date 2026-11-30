@@ -6,6 +6,8 @@ import '../../../common_widget/hero_page_header.dart';
 
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
+import '../../../helpers/error_message.dart';
+import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
 import '../../../networks/api_access.dart';
 import '../model/website_model.dart';
@@ -36,6 +38,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
   String _selectedStatusFilter = _everyStatus;
   bool _isLoading = true;
   MyWebsitesResponseModel? _responseModel;
+  final GlobalKey<RefreshIndicatorState> _refreshKey = GlobalKey<RefreshIndicatorState>();
 
   @override
   void initState() {
@@ -43,20 +46,37 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
     _fetchWebsites();
   }
 
+  /// `GET /websites`. The shimmer shows only on the first load; later
+  /// reloads (after a new website is requested, back from Manage, pull to
+  /// refresh) keep the list on screen and swap in the answer. A failed
+  /// reload keeps what is shown.
   Future<void> _fetchWebsites() async {
-    setState(() {
-      _isLoading = true;
-    });
+    final firstLoad = _responseModel == null;
+    if (firstLoad && !_isLoading) setState(() => _isLoading = true);
     try {
-      _responseModel = await websiteRxObj.fetchWebsites();
-    } catch (_) {
-      _responseModel = MyWebsitesResponseModel(data: [], allocations: []);
+      final response = await websiteRxObj.fetchWebsites();
+      if (mounted) setState(() => _responseModel = response);
+    } catch (e) {
+      if (!mounted) return;
+      if (firstLoad) setState(() => _responseModel = MyWebsitesResponseModel(data: [], allocations: []));
+      final message = e.apiErrorMessage;
+      ToastUtil.showErrorMessage(message.isEmpty ? 'Could not load your websites.' : message);
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      if (mounted && _isLoading) setState(() => _isLoading = false);
+    }
+  }
+
+  /// "New website": the request screen answers `true` once the website was
+  /// requested (`POST /websites`); the list then reloads (`GET /websites`)
+  /// with the refresh spinner showing, so the new website appears.
+  Future<void> _openAddWebsite() async {
+    final created = await Navigator.pushNamed(context, Routes.addWebsiteScreen);
+    if (created != true || !mounted) return;
+    final indicator = _refreshKey.currentState;
+    if (indicator != null) {
+      await indicator.show();
+    } else {
+      await _fetchWebsites();
     }
   }
 
@@ -73,7 +93,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
       trailing: HeroActionButton(
         icon: Icons.add_rounded,
         label: 'New website',
-        onTap: () => Navigator.pushNamed(context, Routes.addWebsiteScreen),
+        onTap: _openAddWebsite,
       ),
     );
   }
@@ -105,15 +125,30 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
                     itemCount: 4,
                     itemBuilder: (_, _) => const WebsiteCardShimmer(),
                   )
-                : combinedList.isEmpty
-                    ? const _NoWebsites()
-                    : filteredList.isEmpty
-                        ? const _NoMatchingWebsites()
+                : RefreshIndicator(
+                    key: _refreshKey,
+                    color: primaryOrange,
+                    onRefresh: _fetchWebsites,
+                    child: filteredList.isEmpty
+                        // Empty states in a scrollable so pull to refresh works.
+                        ? LayoutBuilder(
+                            builder: (context, constraints) => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: SizedBox(
+                                height: constraints.maxHeight,
+                                child: combinedList.isEmpty ? const _NoWebsites() : const _NoMatchingWebsites(),
+                              ),
+                            ),
+                          )
                         : ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
                             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
                             itemCount: filteredList.length,
-                            itemBuilder: (_, index) => WebsiteCard(item: filteredList[index]),
+                            // Back from Manage: reload quietly (payments,
+                            // renewals and syncing change the website).
+                            itemBuilder: (_, index) => WebsiteCard(item: filteredList[index], onReturn: _fetchWebsites),
                           ),
+                  ),
           ),
         ],
       ),

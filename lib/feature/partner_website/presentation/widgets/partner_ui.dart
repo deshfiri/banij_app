@@ -124,13 +124,26 @@ class PartnerStatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon ?? Icons.circle, size: icon == null ? 6.sp : 11.sp, color: color),
-          UIHelper.horizontalSpace(4.w),
-          Text(label, style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w700, color: color)),
-        ],
+      // In a narrow spot (a Wrap beside a price) the label shortens with
+      // "…"; where the width is unbounded (a title row's trailing slot) it
+      // keeps its natural size.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final text = Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w700, color: color),
+          );
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon ?? Icons.circle, size: icon == null ? 6.sp : 11.sp, color: color),
+              UIHelper.horizontalSpace(4.w),
+              if (constraints.hasBoundedWidth) Flexible(child: text) else text,
+            ],
+          );
+        },
       ),
     );
   }

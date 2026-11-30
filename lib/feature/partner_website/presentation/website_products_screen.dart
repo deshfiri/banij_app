@@ -92,12 +92,15 @@ class _ProductsViewState extends State<_ProductsView> {
     return '${widget.websiteName} · $count';
   }
 
+  /// Products added on Choose products (`POST`) show at once, then the list
+  /// reloads from the server (`GET`) so counts, filters and order are right.
   Future<void> _chooseProducts() async {
     final added = await ChooseProductsScreen.open(context, websiteId: widget.websiteId, api: _controller.api);
-    if (!mounted) return;
+    if (!mounted || added.isEmpty) return;
     for (final selection in added) {
       _controller.addSelection(selection);
     }
+    await _controller.refresh();
   }
 
   Future<void> _togglePublished(WebsiteProduct product) async {

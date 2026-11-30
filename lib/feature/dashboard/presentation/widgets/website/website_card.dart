@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
+import '../../../../../helpers/toast.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../model/website_model.dart';
 import '../order/sheet_parts.dart';
@@ -17,7 +18,12 @@ class WebsiteListItem {
   final String name;
   final String host;
   final String account;
+
+  /// Status as shown (the server's label).
   final String status;
+
+  /// The server's status value (e.g. `setup_pending`, `active`), for logic.
+  final String statusKey;
   final String connection;
   final String lastSynced;
 
@@ -27,9 +33,37 @@ class WebsiteListItem {
     required this.host,
     required this.account,
     required this.status,
+    this.statusKey = '',
     required this.connection,
     required this.lastSynced,
   });
+
+  /// Statuses before the platform approves the website: requested and in
+  /// setup (`setup_pending` → `deposit_pending` → `development` →
+  /// `api_connection_pending`, then `active`).
+  static const Set<String> _awaitingApprovalStatuses = {
+    'pending',
+    'requested',
+    'waiting',
+    'setup_pending',
+    'deposit_pending',
+    'development',
+    'in_development',
+    'api_connection_pending',
+    'connection_pending',
+    'pending_approval',
+    'awaiting_approval',
+    'under_review',
+  };
+
+  /// The admin has not approved the website yet, so Manage stays closed.
+  /// Statuses after approval — renewals due, grace period, maintenance,
+  /// suspended… — keep Manage open (renewals and payments are made there).
+  bool get awaitingApproval {
+    final key = (statusKey.isNotEmpty ? statusKey : status).trim().toLowerCase().replaceAll(RegExp(r'[\s-]+'), '_');
+    if (key.isEmpty) return false;
+    return _awaitingApprovalStatuses.contains(key) || key.contains('approval');
+  }
 
   static const String _defaultHost = 'feriwala.shop';
   static const String _notConnected = 'Not connected yet';
@@ -45,6 +79,7 @@ class WebsiteListItem {
           host: item.host ?? _defaultHost,
           account: item.name ?? 'Partner Account',
           status: item.statusLabel ?? item.status ?? 'Active',
+          statusKey: item.status ?? '',
           connection: item.connectionHealth ?? _notConnected,
           lastSynced: item.lastSyncedAt ?? _never,
         ),
@@ -55,6 +90,7 @@ class WebsiteListItem {
           host: alloc.domainName ?? alloc.website?.host ?? _defaultHost,
           account: alloc.partnerName ?? alloc.name ?? 'Partner Account',
           status: alloc.statusLabel ?? alloc.status ?? 'Setup pending',
+          statusKey: alloc.status ?? '',
           connection: _notConnected,
           lastSynced: _never,
         ),
@@ -73,7 +109,11 @@ class WebsiteListItem {
 class WebsiteCard extends StatelessWidget {
   final WebsiteListItem item;
 
-  const WebsiteCard({super.key, required this.item});
+  /// Called after the person comes back from Manage, where payments, renewals
+  /// or syncing may have changed the website (the list reloads).
+  final VoidCallback? onReturn;
+
+  const WebsiteCard({super.key, required this.item, this.onReturn});
 
   @override
   Widget build(BuildContext context) {
@@ -227,12 +267,26 @@ class WebsiteCard extends StatelessWidget {
                     ),
                     UIHelper.horizontalSpace(8.w),
                     ElevatedButton.icon(
-                      // Opens the website (charges, domain, products…);
-                      // a slot without a website yet has nothing to manage.
+                      // Opens the website (charges, domain, products…) once
+                      // the admin has approved it; until then a toast says
+                      // so. A slot without a website yet has nothing to manage.
                       onPressed: item.id == null || item.id!.isEmpty
                           ? null
-                          : () => WebsiteDetailScreen.open(context, websiteId: item.id!, name: item.name, host: item.host),
-                      icon: Icon(Icons.arrow_forward_rounded, size: 14.sp, color: Colors.white),
+                          : () async {
+                              if (item.awaitingApproval) {
+                                ToastUtil.showErrorMessage(
+                                  'Admin has not approved your website yet. You can manage it once it is approved.'.tr,
+                                );
+                                return;
+                              }
+                              await WebsiteDetailScreen.open(context, websiteId: item.id!, name: item.name, host: item.host);
+                              onReturn?.call();
+                            },
+                      icon: Icon(
+                        item.awaitingApproval ? Icons.lock_clock_rounded : Icons.arrow_forward_rounded,
+                        size: 14.sp,
+                        color: Colors.white,
+                      ),
                       label: Text(
                         'Manage'.tr,
                         style: TextStyle(

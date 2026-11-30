@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../helpers/error_message.dart';
 import '../feature/account/model/account_model.dart';
@@ -13,14 +16,15 @@ import '../feature/dashboard/model/order_model.dart';
 import '../feature/dashboard/model/wholesale_checkout_model.dart';
 import '../feature/dashboard/model/wholesale_order_payment_model.dart';
 import '../feature/package/model/package_model.dart';
+import '../constants/app_constants.dart';
+import '../helpers/di.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 import '../networks/endpoints.dart';
 
 class DashboardProvider extends ChangeNotifier {
   int _currentIndex = 0;
-  int _currentStep = 3; // Step 3: KYC, Step 4: Package, Step 5: Approval
-  bool _isKycSubmitted = false;
+  int _currentStep = AccountSetupStep.kyc;
   int _selectedPackageIndex = 0;
   DashboardModel? _dashboardModel;
   PackageResponseModel? packageResponse;
@@ -63,29 +67,16 @@ class DashboardProvider extends ChangeNotifier {
   int get orderQuantity => _orderQuantity;
 
   int get currentIndex => _currentIndex;
+  /// Account setup step shown until the account is activated
+  /// ([AccountSetupStep]: 3 KYC, 4 package, 5 approval).
   int get currentStep => _currentStep;
-  bool get isKycSubmitted => _isKycSubmitted;
   int get selectedPackageIndex => _selectedPackageIndex;
   DashboardModel? get dashboardModel => _dashboardModel;
 
-  bool get isAccountSetupCompleted {
-    if (_dashboardModel?.data?.standing != null) {
-      final standing = _dashboardModel!.data!.standing!;
-      if (standing.needsAttention == false ||
-          standing.status?.toLowerCase() == 'active' ||
-          standing.status?.toLowerCase() == 'approved') {
-        return true;
-      }
-    }
-    return _isKycSubmitted;
-  }
-
   DashboardProvider() {
-    fetchDashboard();
+    refreshAccountSetup(); // also loads the profile
     fetchPackages();
-    fetchProfile();
     fetchMyProducts();
-    fetchOnboardingStatus();
   }
 
   bool _isLoadingProducts = false;
@@ -111,8 +102,7 @@ class DashboardProvider extends ChangeNotifier {
     }
   }
 
-  /// Loads the wholesale cart checkout: the quote (`GET /wholesale/checkout`)
-  /// and the saved addresses. The package activation quote is separate —
+
   /// see [fetchActivationCheckout].
   Future<void> fetchCheckoutState() async {
     _isLoadingCheckout = true;
@@ -155,9 +145,7 @@ class DashboardProvider extends ChangeNotifier {
     }
   }
 
-  /// Keeps the address the checkout already uses instead of jumping back to
-  /// the default on every refresh: the server's shipping address first, then
-  /// the one picked in the app, then the default, then the first.
+
   AddressItemModel? _resolveSelectedAddress(List<AddressItemModel> addresses) {
     if (addresses.isEmpty) return null;
     AddressItemModel? byId(String? id) {
@@ -408,8 +396,15 @@ class DashboardProvider extends ChangeNotifier {
     _checkoutCouponCode = null;
     checkoutResponseModel = null;
     latestPayment = null;
+    // Paid: never back to package selection — wait for approval.
+    _activationPaid = true;
+    if (_currentStep < AccountSetupStep.approval) _currentStep = AccountSetupStep.approval;
+    _currentIndex = 0;
     notifyListeners();
-    await Future.wait([fetchDashboard(), fetchOnboardingStatus(), fetchProfile()]);
+    // A reload started before the payment went through can't know about it:
+    // let it finish, then load what the payment unlocked.
+    await _setupRefresh;
+    await refreshAccountSetup();
   }
 
   /// Latest activation payment attempt (`GET /checkout/payment`), loaded with
@@ -672,22 +667,13 @@ class DashboardProvider extends ChangeNotifier {
     }
   }
 
+  /// `GET /dashboard`. It answers activated accounts only, so an answer also
+  /// tells [isActivated] when `/onboarding` could not be loaded.
   Future<void> fetchDashboard() async {
     try {
       _dashboardModel = await dashboardRxObj.fetchDashboardStats();
-      if (_dashboardModel?.data?.standing?.status != null) {
-        final status = _dashboardModel!.data!.standing!.status!.toLowerCase();
-        if (status.contains('kyc')) {
-          _currentStep = 3;
-        } else if (status.contains('package')) {
-          _currentStep = 4;
-        } else if (status.contains('approval') ||
-            status.contains('approved') ||
-            status.contains('active')) {
-          _currentStep = 5;
-          _isKycSubmitted = true;
-        }
-      }
+      _dashboardAnswered = _dashboardModel?.data != null;
+      _noteActivation();
       notifyListeners();
     } catch (e) {
       debugPrint('DashboardProvider.fetchDashboard failed: $e');
@@ -714,12 +700,6 @@ class DashboardProvider extends ChangeNotifier {
   Future<void> fetchProfile() async {
     try {
       accountModel = await accountRxObj.fetchProfile();
-      if (accountModel?.data != null) {
-        if (accountModel!.data!.emailVerified == true &&
-            accountModel!.data!.mobileVerified == true) {
-          if (_currentStep < 3) _currentStep = 3;
-        }
-      }
       notifyListeners();
     } catch (e) {
       debugPrint('DashboardProvider.fetchProfile failed: $e');
@@ -732,47 +712,276 @@ class DashboardProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setStep(int step) {
-    _currentStep = step;
-    notifyListeners();
-  }
-
   void setSelectedPackage(int index) {
     _selectedPackageIndex = index;
     notifyListeners();
   }
 
-  void submitKYC() {
-    _currentStep = 4; // Advance to Package selection (Step 4)
-    notifyListeners();
+  // ── Account setup (until the account is activated) ─────────────────────
+
+  bool _dashboardAnswered = false;
+  bool _setupLoaded = false;
+  bool _wasWaitingForActivation = false;
+  bool _isChoosingPackage = false;
+  bool _isResendingEmail = false;
+  bool _isSkippingEmail = false;
+
+  /// The person tapped "Skip for now" on the email verification step
+  /// (remembered for this account on this device).
+  bool _emailVerificationSkipped = false;
+
+  /// KYC has been handed in for review (`POST /kyc/submit` in this session,
+  /// or `GET /kyc`). Needed while the server still sits on the optional
+  /// mobile verification, when its own steps can't tell.
+  bool _kycHandedIn = false;
+
+  /// The package's activation payment went through (`onActivationPaid` in
+  /// this session, or `GET /checkout/payment`): never back to the package
+  /// step, even before the server's steps catch up.
+  bool _activationPaid = false;
+  Future<void>? _setupRefresh;
+  String? _sessionToken;
+
+  /// The business account is activated (approved and paid), which alone
+  /// unlocks the dashboard: `GET /onboarding` `is_complete`, or — only when
+  /// that could not be loaded — a `GET /dashboard` that answered (it
+  /// answers activated accounts only).
+  bool get isActivated {
+    final data = onboardingModel?.data;
+    return data != null ? data.isComplete : _dashboardAnswered;
   }
 
-  void completePackageSelection() {
-    _currentStep = 5; // Advance to Approval (Step 5)
+  /// Where the account is is known for this session (activated, or
+  /// `GET /onboarding` answered).
+  bool get isSetupLoaded => _setupLoaded || isActivated;
+
+  bool get isRefreshingSetup => _setupRefresh != null;
+  bool get isChoosingPackage => _isChoosingPackage;
+  bool get isResendingEmail => _isResendingEmail;
+  bool get isSkippingEmail => _isSkippingEmail;
+  bool get isEmailVerificationSkipped => _emailVerificationSkipped;
+
+  /// Email verification was skipped and the profile still says the address
+  /// is not verified: later steps remind the person (the server may hold
+  /// approval until it is).
+  bool get needsEmailReminder => _emailVerificationSkipped && accountModel?.data?.emailVerified != true;
+
+  /// Reloads where the account is: `/onboarding`, `/dashboard` and the
+  /// profile (email verified), then works out the step. Starts clean when
+  /// another account signed in since the last load, so one account's
+  /// unlocked dashboard never shows for the next. Calls made while a reload
+  /// runs share it.
+  Future<void> refreshAccountSetup() {
+    _resetIfNewSession();
+    final running = _setupRefresh;
+    if (running != null) return running;
+    final refresh = _loadSetup().whenComplete(() {
+      _setupRefresh = null;
+      notifyListeners();
+    });
+    _setupRefresh = refresh;
     notifyListeners();
+    return refresh;
   }
 
-  void unlockDashboard() {
-    _isKycSubmitted = true;
-    notifyListeners();
+  Future<void> _loadSetup() async {
+    await Future.wait([_loadOnboarding(), fetchDashboard(), fetchProfile()]);
+    final data = onboardingModel?.data;
+    if (data != null) {
+      _setupLoaded = true;
+      // The server still sits on the optional mobile verification, so its
+      // steps can't say whether KYC was handed in: ask the KYC round.
+      if (!_kycHandedIn &&
+          data.waitsOnSkippedStep(emailSkipped: _emailVerificationSkipped) &&
+          _resolveStep(data) == AccountSetupStep.kyc) {
+        _kycHandedIn = await _isKycHandedIn();
+      }
+      // About to show the package step: if its activation is already paid
+      // (the server's steps lag behind), wait for approval instead.
+      if (!_activationPaid && !data.asksToChoosePackage && _resolveStep(data) == AccountSetupStep.package) {
+        _activationPaid = (await fetchCheckoutPaymentStatus())?.isPaid == true;
+      }
+      _currentStep = _resolveStep(data);
+    }
+    _noteActivation();
   }
 
-  Future<void> fetchOnboardingStatus() async {
+  int _resolveStep(OnboardingDataModel data) => data.resolveStep(
+        emailVerified: accountModel?.data?.emailVerified == true,
+        kycHandedIn: _kycHandedIn,
+        emailSkipped: _emailVerificationSkipped,
+        activationPaid: _activationPaid,
+      );
+
+  /// Quick check while waiting for approval (`GET /onboarding` only), run
+  /// every few seconds by the approval step. A full reload once the account
+  /// is activated — the dashboard then opens by itself — or moved on.
+  Future<void> checkApprovalStatus() async {
+    if (_setupRefresh != null || isActivated) return;
+    final before = _currentStep;
+    await _loadOnboarding();
+    final data = onboardingModel?.data;
+    if (data == null) return;
+    if (data.isComplete || _resolveStep(data) != before) {
+      await refreshAccountSetup();
+    } else {
+      notifyListeners(); // the review status or message may have changed
+    }
+  }
+
+  Future<void> _loadOnboarding() async {
     try {
       onboardingModel = await onboardingRxObj.fetchOnboardingStatus();
-      if (onboardingModel?.data != null) {
-        final data = onboardingModel!.data!;
-        if (data.currentStep == 'approval' || data.isApproved) {
-          _currentStep = 5;
-        } else if (data.currentStep == 'package' || data.currentStep == 'payment') {
-          _currentStep = 4;
-        } else if (data.currentStep == 'kyc') {
-          _currentStep = 3;
-        }
-      }
-      notifyListeners();
     } catch (e) {
       debugPrint('DashboardProvider.fetchOnboardingStatus failed: $e');
     }
+  }
+
+  Future<bool> _isKycHandedIn() async {
+    try {
+      final round = await kycRxObj.fetchRound();
+      return round.data?.submission?.isHandedIn ?? false;
+    } catch (e) {
+      debugPrint('DashboardProvider.kycRound failed: $e');
+      return false;
+    }
+  }
+
+  /// KYC was handed in: on to the package step straight away (never back
+  /// from a later one), then the server's own view of where the account is.
+  Future<void> onKycSubmitted() async {
+    _kycHandedIn = true;
+    if (_currentStep < AccountSetupStep.package) _currentStep = AccountSetupStep.package;
+    _currentIndex = 0;
+    notifyListeners();
+    await _setupRefresh; // one started before the submit can't know about it
+    await Future.wait([refreshAccountSetup(), fetchPackages()]);
+  }
+
+  /// "Skip for now" on the email verification step: on to the next step —
+  /// the package once KYC is handed in, otherwise KYC. Remembered for this
+  /// account, so the step doesn't come back on the next app start.
+  Future<void> skipEmailVerification() async {
+    if (_isSkippingEmail) return;
+    _isSkippingEmail = true;
+    _emailVerificationSkipped = true;
+    _rememberEmailSkip();
+    notifyListeners();
+    try {
+      final data = onboardingModel?.data;
+      if (data == null) return;
+      // Whether KYC is already with the reviewer, before choosing the step,
+      // so the screen doesn't flash KYC first.
+      if (!_kycHandedIn && _resolveStep(data) == AccountSetupStep.kyc) _kycHandedIn = await _isKycHandedIn();
+      _currentStep = _resolveStep(data);
+      if (_currentStep == AccountSetupStep.package && packageResponse?.data == null) unawaited(fetchPackages());
+    } finally {
+      _isSkippingEmail = false;
+      notifyListeners();
+    }
+  }
+
+  String? get _emailSkipKey {
+    try {
+      final id = appData.read(KkID)?.toString();
+      return id == null || id.isEmpty ? null : '${kKeyEmailVerificationSkipped}_$id';
+    } catch (_) {
+      return null; // Storage not ready (tests).
+    }
+  }
+
+  void _rememberEmailSkip() {
+    final key = _emailSkipKey;
+    if (key != null) unawaited(appData.write(key, true));
+  }
+
+  bool _loadEmailSkip() {
+    final key = _emailSkipKey;
+    if (key == null) return false;
+    try {
+      return appData.read(key) == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sends a fresh verification link (`POST /verification/email/resend`).
+  /// Null when sent, or a message to show; an address that turns out to be
+  /// verified already reloads the setup instead.
+  Future<String?> resendVerificationEmail() async {
+    if (_isResendingEmail) return null;
+    _isResendingEmail = true;
+    notifyListeners();
+    try {
+      final sent = await onboardingRxObj.resendVerificationEmail();
+      if (!sent) {
+        await refreshAccountSetup();
+        return 'Your email address is already verified.'.tr;
+      }
+      return null;
+    } catch (e) {
+      final message = e.apiErrorMessage;
+      return message.isEmpty ? 'Could not send the email. Please try again.'.tr : message;
+    } finally {
+      _isResendingEmail = false;
+      notifyListeners();
+    }
+  }
+
+  /// Account setup step 4: chooses [slug] (`POST /packages/{slug}/select`,
+  /// skipped when it is already the chosen, unpaid package) and loads its
+  /// activation payment. Null when done — open the payment when
+  /// [hasPayableActivation] — or a message to show.
+  Future<String?> choosePackage(String slug) async {
+    if (_isChoosingPackage) return null;
+    _isChoosingPackage = true;
+    notifyListeners();
+    try {
+      if (packageResponse?.selectedSlug != slug) await packageRxObj.selectPackage(slug);
+      await fetchActivationCheckout();
+      unawaited(fetchPackages());
+      return null;
+    } catch (e) {
+      final message = e.apiErrorMessage;
+      return message.isEmpty ? 'Could not choose this package.' : message;
+    } finally {
+      _isChoosingPackage = false;
+      notifyListeners();
+    }
+  }
+
+  /// Tells the person once when the account they were setting up becomes
+  /// active, and opens the unlocked dashboard on Home.
+  void _noteActivation() {
+    if (!isActivated) {
+      if (_setupLoaded) _wasWaitingForActivation = true;
+      return;
+    }
+    if (!_wasWaitingForActivation) return;
+    _wasWaitingForActivation = false;
+    _currentIndex = 0;
+    ToastUtil.showSuccessMessage('account_activated_toast'.tr);
+  }
+
+  void _resetIfNewSession() {
+    String? token;
+    try {
+      token = appData.read(kKeyAccessToken)?.toString();
+    } catch (_) {
+      return; // Storage not ready (tests).
+    }
+    if (token == _sessionToken) return;
+    _sessionToken = token;
+    onboardingModel = null;
+    _dashboardModel = null;
+    accountModel = null;
+    _dashboardAnswered = false;
+    _setupLoaded = false;
+    _wasWaitingForActivation = false;
+    _kycHandedIn = false;
+    _activationPaid = false;
+    _emailVerificationSkipped = _loadEmailSkip();
+    _currentStep = AccountSetupStep.kyc;
+    _currentIndex = 0;
   }
 }

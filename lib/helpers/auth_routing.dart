@@ -5,12 +5,12 @@ import 'di.dart';
 
 /// Where a signed-in account lands — one rule for login, 2FA and app start.
 abstract final class AuthRouting {
-  /// Supplier → supplier dashboard; user → dashboard, or KYC while the
-  /// business account is not activated yet.
-  static String homeRoute({required bool isSupplier, bool isActivated = true}) {
-    if (isSupplier) return Routes.supplierDashboardScreen;
-    return isActivated ? Routes.dashboardScreen : Routes.kycVerificationScreen;
-  }
+  /// Supplier → supplier dashboard; user → dashboard. Until the business
+  /// account is activated the dashboard shows Account setup on the step the
+  /// server reports (KYC, package, or waiting for approval), so a returning
+  /// applicant is never sent back to upload KYC they already submitted.
+  static String homeRoute({required bool isSupplier}) =>
+      isSupplier ? Routes.supplierDashboardScreen : Routes.dashboardScreen;
 
   /// Remembers the account type so a restart opens the right dashboard.
   static Future<void> saveAccountType({required bool isSupplier}) => appData.write(kKeyIsSupplier, isSupplier);

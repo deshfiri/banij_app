@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../helpers/error_message.dart';
@@ -102,12 +103,19 @@ class KycVerificationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> submitVerification(BuildContext context) async {
-    if (!_isConfirmed || _isSubmitting || _isSubmitted) return;
+  /// Uploads the documents (`POST /kyc/documents`) and submits them for
+  /// review (`POST /kyc/submit`). True when both succeeded; the screen then
+  /// decides where to go (this provider never navigates).
+  Future<bool> submitVerification() async {
+    if (_isSubmitting || _isSubmitted) return false;
+    if (!_isConfirmed) {
+      ToastUtil.showErrorMessage('confirm_genuine'.tr);
+      return false;
+    }
 
     if (uploadedRequiredCount < 3) {
       ToastUtil.showErrorMessage('Please upload all required KYC documents');
-      return;
+      return false;
     }
 
     _isSubmitting = true;
@@ -142,18 +150,21 @@ class KycVerificationProvider extends ChangeNotifier {
         );
       }
 
+      // Uploading only attaches the files to the draft; this hands them to
+      // the review team, which is what moves the account on to packages.
+      await kycRxObj.submitForReview(confirm: _isConfirmed);
+
       _isSubmitting = false;
       _isSubmitted = true;
       notifyListeners();
       ToastUtil.showSuccessMessage('KYC documents submitted successfully!');
-      if (context.mounted) {
-        Navigator.pop(context);
-      }
+      return true;
     } catch (e) {
       _isSubmitting = false;
       notifyListeners();
       String errorMsg = e.apiErrorMessage;
       ToastUtil.showErrorMessage(errorMsg.isNotEmpty ? errorMsg : 'Failed to submit KYC documents');
+      return false;
     }
   }
 

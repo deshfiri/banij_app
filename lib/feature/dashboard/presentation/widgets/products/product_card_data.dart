@@ -133,14 +133,3 @@ class ProductCardData {
           formatted: price.formatted,
         );
 }
-
-/// A category option from either API shape (value is sent, label is shown).
-class ProductCategoryOption {
-  final String value;
-  final String label;
-
-  const ProductCategoryOption({required this.value, required this.label});
-
-  /// "Parent › Child" labels show only the last part on chips.
-  String get shortLabel => label.contains('›') ? label.split('›').last.trim() : label;
-}

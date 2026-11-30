@@ -10,7 +10,9 @@ import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../helpers/toast.dart';
 import '../../../providers/cart_provider.dart';
+import '../../../providers/dashboard_provider.dart';
 import '../model/my_product_model.dart';
+import 'widgets/commerce/add_to_website_sheet.dart';
 import 'widgets/commerce/my_product_ownership_card.dart';
 import 'widgets/commerce/product_detail_widgets.dart';
 
@@ -32,12 +34,14 @@ class ProductDetailArgs {
 }
 
 /// A product's details. From the catalog: prices, stock and ordering (add to
-/// cart / order now). From My Products ([isOwned]): read-only — what was
-/// bought and at what price, the stock held and reselling prices.
+/// cart / order now). From My Products ([isOwned]): what was bought and at
+/// what price, the stock held and reselling prices, then Order again and
+/// Add to my website.
 class ProductDetailScreen extends StatefulWidget {
   final ProductItemModel? product;
 
-  /// Opened from My Products: no ordering, ownership details instead.
+  /// Opened from My Products: ownership details, Order again and Add to my
+  /// website.
   final bool isOwned;
 
   const ProductDetailScreen({super.key, this.product, this.isOwned = false});
@@ -49,6 +53,10 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late final TextEditingController _quantityController;
   bool _isFavorite = false;
+
+  /// The product shown; replaced by the fresh copy from `GET /my-products`
+  /// after it was put on or taken off a website.
+  late ProductItemModel? _product = widget.product;
 
   int get _minimumQuantity {
     final minimum = widget.product?.wholesale?.minOrderQuantity ?? 1;
@@ -113,7 +121,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final product = widget.product;
+    final product = _product;
     final productName = _nonEmpty(product?.name);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -181,7 +189,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final displayName = productName ?? 'Product name unavailable'.tr;
     final description = _nonEmpty(product.shortDescription);
     final summary = _productSummary(context, product, displayName, description);
-    final purchase = widget.isOwned ? MyProductOwnershipCard(product: product) : _purchaseDetails(context, product);
+    final purchase = widget.isOwned ? _ownedDetails(context, product) : _purchaseDetails(context, product);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -350,31 +358,86 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       children: [
         ProductPriceStockCard(product: product),
         SizedBox(height: 16.h),
-        ProductOrderCard(
-          quantityController: _quantityController,
-          minOrderQuantity: product.wholesale?.minOrderQuantity,
-          maxOrderQuantity: product.wholesale?.maxOrderQuantity,
-          onDecrement: _decrementQuantity,
-          onIncrement: _incrementQuantity,
-          onQuantitySubmitted: _normalizeQuantity,
-          onOrderNow: () {
-            _normalizeQuantity();
-            Navigator.pushNamed(
-              context,
-              Routes.orderNowScreen,
-              arguments: product,
-            );
-          },
-          onAddToCart: () {
-            _normalizeQuantity();
-            context.read<CartProvider>().addToCart(
-              product,
-              quantity: _selectedQuantity,
-            );
-          },
-          onViewCart: () => Navigator.pushNamed(context, Routes.cartScreen),
+        _orderCard(context, product),
+      ],
+    );
+  }
+
+  /// My Products: what is owned, then Order again (while it can still be
+  /// bought wholesale) and Sell on your website.
+  Widget _ownedDetails(BuildContext context, ProductItemModel product) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MyProductOwnershipCard(product: product),
+        SizedBox(height: 16.h),
+        if (product.wholesale != null)
+          _orderCard(context, product, title: 'Order again'.tr)
+        else
+          ProductSectionCard(
+            child: Text(
+              'This product can not be ordered right now.'.tr,
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: AppColorsTheme.textMutedColor(context),
+              ),
+            ),
+          ),
+        SizedBox(height: 16.h),
+        SellOnWebsiteCard(
+          onAdd: () => AddToWebsiteSheet.show(
+            context,
+            product: product,
+            onChanged: _reloadOwned,
+          ),
         ),
       ],
+    );
+  }
+
+  /// After a website change: reload My Products (`GET /my-products`) and
+  /// show this product's fresh "on sale at" details.
+  Future<void> _reloadOwned() async {
+    final dashboard = context.read<DashboardProvider>();
+    await dashboard.fetchMyProducts();
+    if (!mounted) return;
+    final slug = _product?.slug;
+    final fresh = dashboard.myProductResponse?.data
+        ?.where((p) => p.slug == slug)
+        .firstOrNull;
+    if (fresh != null) setState(() => _product = fresh);
+  }
+
+  /// Quantity, Order now and Add to cart (`POST /wholesale/cart/items`).
+  Widget _orderCard(
+    BuildContext context,
+    ProductItemModel product, {
+    String? title,
+  }) {
+    return ProductOrderCard(
+      title: title,
+      quantityController: _quantityController,
+      minOrderQuantity: product.wholesale?.minOrderQuantity,
+      maxOrderQuantity: product.wholesale?.maxOrderQuantity,
+      onDecrement: _decrementQuantity,
+      onIncrement: _incrementQuantity,
+      onQuantitySubmitted: _normalizeQuantity,
+      onOrderNow: () {
+        _normalizeQuantity();
+        Navigator.pushNamed(
+          context,
+          Routes.orderNowScreen,
+          arguments: product,
+        );
+      },
+      onAddToCart: () {
+        _normalizeQuantity();
+        context.read<CartProvider>().addToCart(
+          product,
+          quantity: _selectedQuantity,
+        );
+      },
+      onViewCart: () => Navigator.pushNamed(context, Routes.cartScreen),
     );
   }
 

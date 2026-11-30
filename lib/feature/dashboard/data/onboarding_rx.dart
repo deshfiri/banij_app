@@ -15,6 +15,10 @@ final class OnboardingRx extends RxResponseInt<OnboardingResponseModel> {
 
   ValueStream<OnboardingResponseModel> get getOnboardingData => dataFetcher.stream;
 
+  /// True when a new verification email was sent, false when the address
+  /// is already verified.
+  Future<bool> resendVerificationEmail() => _api.resendVerificationEmail();
+
   Future<OnboardingResponseModel> fetchOnboardingStatus() async {
     try {
       OnboardingResponseModel data = await _api.getOnboardingStatus();

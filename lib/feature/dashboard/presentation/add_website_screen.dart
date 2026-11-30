@@ -7,7 +7,6 @@ import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../../../networks/api_access.dart';
 import '../data/website_api.dart';
 
 class AddWebsiteScreen extends StatefulWidget {
@@ -71,11 +70,9 @@ class _AddWebsiteScreenState extends State<AddWebsiteScreen> {
       await WebsiteApi.instance.postWebsite(body);
 
       ToastUtil.showSuccessMessage('Website requested successfully!');
-      websiteRxObj.fetchWebsites();
-
-      if (mounted) {
-        Navigator.pop(context);
-      }
+      // `true` tells the website list it was created: it reloads
+      // (`GET /websites`) and shows it.
+      if (mounted) Navigator.pop(context, true);
     } catch (e) {
       String err = e.toString().replaceAll('Exception: ', '');
       ToastUtil.showErrorMessage(err.isNotEmpty ? err : 'Failed to request website');

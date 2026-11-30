@@ -99,7 +99,7 @@ class AuthProvider extends ChangeNotifier {
 
   /// Saves the session (token, user details, account type) and opens the
   /// account's home: the supplier dashboard for suppliers, otherwise the
-  /// user dashboard (or KYC while the business account is not activated).
+  /// user dashboard (Account setup until the business account is activated).
   /// Used by password login and by the 2FA challenge.
   Future<void> completeSignIn({
     required String token,
@@ -119,10 +119,7 @@ class AuthProvider extends ChangeNotifier {
     await AuthRouting.saveAccountType(isSupplier: isSupplier || (user?.isSupplier ?? false));
 
     NavigationService.navigateToReplacementUntil(
-      AuthRouting.homeRoute(
-        isSupplier: isSupplier || (user?.isSupplier ?? false),
-        isActivated: user?.businessAccount?.isActivated ?? true,
-      ),
+      AuthRouting.homeRoute(isSupplier: isSupplier || (user?.isSupplier ?? false)),
     );
   }
 

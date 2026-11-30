@@ -6,14 +6,17 @@ import 'package:get/get.dart';
 import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../common_widget/hero_search_field.dart';
+import '../../../common_widget/tab_hero_header.dart';
 import '../../../constants/color.dart';
+import '../../../helpers/home_navigation.dart';
 import '../../../helpers/ui_helpers.dart';
 import 'widgets/all_modules/module_config.dart';
 import 'widgets/all_modules/module_filter_chips.dart';
 import 'widgets/quick_access_section_widget.dart';
 
-/// "See All" destination: every module, searchable and filterable by category,
-/// styled like the dashboard (hero header, chips, dashboard cards).
+/// "See All": every module, searchable and filterable by category. Same
+/// header size as the Finance, Business and Account tabs; the search box sits
+/// just below it.
 class AllModulesScreen extends StatefulWidget {
   const AllModulesScreen({super.key});
 
@@ -57,19 +60,26 @@ class _AllModulesScreenState extends State<AllModulesScreen> {
         backgroundColor: AppColorsTheme.background(context),
         body: Column(
           children: [
-            HeroPageHeader(
+            TabHeroHeader(
               title: 'All Modules & Features'.tr,
               subtitle: 'Everything you need to run your business in one place.'.tr,
+              icon: Icons.apps_rounded,
               trailing: HeroCountPill(
                 label: '@count modules'.trParams({'count': '${ModuleConfig.modules.length}'}),
               ),
-              bottom: HeroSearchField(
+              onBack: () => Navigator.maybePop(context),
+              onProfile: () => HomeNavigation.goToAccountTab(context),
+            ),
+            UIHelper.verticalSpace(14.h),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: HeroSearchField(
                 controller: _searchController,
                 hintText: 'Search modules'.tr,
                 onChanged: (value) => setState(() => _query = value),
               ),
             ),
-            UIHelper.verticalSpace(14.h),
+            UIHelper.verticalSpace(12.h),
             ModuleFilterChips(
               selected: _category,
               onChanged: (category) => setState(() => _category = category),

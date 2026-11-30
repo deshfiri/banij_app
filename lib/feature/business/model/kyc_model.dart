@@ -66,9 +66,31 @@ class KycSubmissionModel {
         status: json["status"]?.toString(),
         statusLabel: json["status_label"]?.toString(),
         statusTone: json["status_tone"]?.toString(),
-        isEditable: json["is_editable"] as bool?,
+        isEditable: _boolOrNull(json["is_editable"]),
         deadlineAt: json["deadline_at"]?.toString(),
       );
+
+  /// Handed in for review: with a reviewer (not editable) or already
+  /// approved. A draft, or a round sent back for corrections, is not.
+  bool get isHandedIn {
+    final s = status?.toLowerCase() ?? '';
+    const notYet = ['draft', 'correction', 'return', 'reject', 'sent_back', 'resubmit'];
+    if (notYet.any(s.contains)) return false;
+    if (isEditable == false) return true;
+    const handedIn = ['submit', 'review', 'approv', 'verified', 'accept'];
+    return handedIn.any(s.contains);
+  }
+
+  /// `true` / `false`, also sent as `1` / `0` or text.
+  static bool? _boolOrNull(Object? value) {
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    final text = value.toString().trim().toLowerCase();
+    if (text == 'true' || text == '1') return true;
+    if (text == 'false' || text == '0') return false;
+    return null;
+  }
 
   Map<String, dynamic> toJson() => {
         "id": id,

@@ -90,16 +90,22 @@ class TabHeroHeader extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: titleSize,
-                          height: 1.25,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.2,
-                          color: Colors.white,
+                      // A long title (e.g. "All Modules & Features" on a small
+                      // phone) shrinks to fit instead of being cut off; short
+                      // ones keep their size.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            height: 1.25,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.2,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       if (subtitle != null && subtitle!.trim().isNotEmpty) ...[

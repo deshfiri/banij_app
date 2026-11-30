@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../constants/color.dart';
 import 'product_list_type.dart';
 
-/// Product-specific segmented tabs; category chips remain independently scrollable.
+/// All Products / My Products: two equal segments.
 class ProductTypeTabBar extends StatelessWidget {
   final ProductListType selectedType;
   final ValueChanged<ProductListType> onSelected;
@@ -27,22 +27,17 @@ class ProductTypeTabBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColorsTheme.borderColor(context)),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12.r),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final type in ProductListType.values)
-                _ProductTypeTab(
-                  type: type,
-                  isSelected: type == selectedType,
-                  onTap: () => onSelected(type),
-                ),
-            ],
-          ),
-        ),
+      child: Row(
+        children: [
+          for (final type in ProductListType.values)
+            Expanded(
+              child: _ProductTypeTab(
+                type: type,
+                isSelected: type == selectedType,
+                onTap: () => onSelected(type),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -72,6 +67,7 @@ class _ProductTypeTab extends StatelessWidget {
       label: type.labelKey.tr,
       child: GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
@@ -91,7 +87,7 @@ class _ProductTypeTab extends StatelessWidget {
                 : null,
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 type.icon,
@@ -101,14 +97,16 @@ class _ProductTypeTab extends StatelessWidget {
                     : AppColorsTheme.textMutedColor(context),
               ),
               SizedBox(width: 6.w),
-              Text(
-                type.labelKey.tr,
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: 11.5.sp,
-                  fontWeight: FontWeight.w700,
-                  color: foreground,
+              Flexible(
+                child: Text(
+                  type.labelKey.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: foreground,
+                  ),
                 ),
               ),
             ],

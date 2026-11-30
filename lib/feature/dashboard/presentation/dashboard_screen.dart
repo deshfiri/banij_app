@@ -1,24 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common_widget/side_menu.dart';
-import '../../../common_widget/gradient_button.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
-import '../../../helpers/ui_helpers.dart';
 import '../../../providers/dashboard_provider.dart';
 import '../../account/presentation/account_screen.dart';
 import '../../business/presentation/business_screen.dart';
 import '../../business/presentation/widgets/supplier_drawer_widget.dart';
 import '../../finance/presentation/finance_screen.dart';
-import 'widgets/approval_status_card_widget.dart';
 import 'widgets/custom_bottom_nav_bar.dart';
+import 'widgets/account_setup/account_setup_view.dart';
 import 'widgets/dashboard_hub_widget.dart';
-import 'widgets/account_setup/account_setup_header.dart';
-import 'widgets/package_selection_widget.dart';
-import 'widgets/status_card_widget.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -27,101 +20,44 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
   final GlobalKey<SideMenuState> _sideMenuKey = GlobalKey<SideMenuState>();
 
   void _openDrawer() => _sideMenuKey.currentState?.open();
 
   void _closeDrawer() => _sideMenuKey.currentState?.close();
 
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: primaryOrange,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Where this account is now (it may have been approved since, or
+    // another account may have signed in).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<DashboardProvider>().refreshAccountSetup();
+    });
   }
 
-  String _onboardingTitle(int step, bool isApproved) {
-    if (step == 4) return 'Select Subscription Package'.tr;
-    if (step >= 5) return isApproved ? 'Account Approved & Active'.tr : 'Account Under Review'.tr;
-    return 'setting_up_account'.tr;
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
-  Widget _buildDashboardTab(BuildContext context, DashboardProvider dashboardProvider) {
-    final onboardingData = dashboardProvider.onboardingModel?.data;
-    final onboardingStatus = onboardingData?.status?.value?.toLowerCase();
-    final isApproved =
-        onboardingData?.isApproved == true || onboardingStatus == 'active' || onboardingStatus == 'approved';
-
-    final standingStatus = dashboardProvider.dashboardModel?.data?.standing?.status?.toLowerCase();
-    final isStandingActive = standingStatus == 'active' || standingStatus == 'approved';
-
-    if (isApproved || isStandingActive || dashboardProvider.isAccountSetupCompleted || dashboardProvider.isKycSubmitted) {
-      return DashboardHubWidget(onOpenDrawer: _openDrawer);
-    }
-
-    final step = dashboardProvider.currentStep;
-
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AccountSetupHeader(title: _onboardingTitle(step, isApproved), currentStep: step, isApproved: isApproved),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 28.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Step 3: KYC documents pending
-                if (step == 3) ...[
-                  StatusCardWidget(),
-                  UIHelper.verticalSpace(24.h),
-                  GradientButton(
-                    label: 'submit_kyc'.tr,
-                    trailingIcon: Icons.upload_file_rounded,
-                    onPressed: () {
-                      dashboardProvider.submitKYC();
-                      Navigator.pushNamed(context, Routes.kycVerificationScreen);
-                    },
-                  ),
-                ],
-
-                // Step 4: package selection
-                if (step == 4)
-                  PackageSelectionWidget(
-                    onContinue: () {
-                      dashboardProvider.completePackageSelection();
-                      _showSnackBar(context, 'Package selected successfully!'.tr);
-                    },
-                  ),
-
-                // Step 5: approval pending & unlock workspace
-                if (step >= 5) ...[
-                  ApprovalStatusCardWidget(
-                    badgeLabel: onboardingData?.status?.label ?? onboardingData?.approvalStatus ?? 'active'.tr,
-                    message: onboardingData?.message ??
-                        'Package confirmed! Your account is undergoing final workspace verification.'.tr,
-                  ),
-                  UIHelper.verticalSpace(24.h),
-                  GradientButton(
-                    label: 'Unlock Workspace Dashboard'.tr,
-                    trailingIcon: Icons.lock_open_rounded,
-                    onPressed: () {
-                      dashboardProvider.unlockDashboard();
-                      _showSnackBar(context, 'Welcome to your Product Dashboard!'.tr);
-                    },
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+  /// Approval usually happens while the app is in the background: check
+  /// again on return so the dashboard unlocks without a restart.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    final provider = context.read<DashboardProvider>();
+    if (!provider.isActivated) provider.refreshAccountSetup();
   }
+
+  /// Home tab: the dashboard once the account is activated (approved and
+  /// paid); Account setup (KYC → package → approval) until then.
+  Widget _buildDashboardTab(DashboardProvider dashboardProvider) => dashboardProvider.isActivated
+      ? DashboardHubWidget(onOpenDrawer: _openDrawer)
+      : const AccountSetupView();
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             index: dashboardProvider.currentIndex,
             children: [
               // Index 0: Dashboard Tab
-              _buildDashboardTab(context, dashboardProvider),
+              _buildDashboardTab(dashboardProvider),
 
               // Index 1: Finance Tab
               FinanceScreenBody(onOpenDrawer: _openDrawer),

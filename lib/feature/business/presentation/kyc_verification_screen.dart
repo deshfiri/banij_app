@@ -8,6 +8,7 @@ import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../providers/dashboard_provider.dart';
+import '../../../providers/kyc_verification_provider.dart';
 import '../../auth/presentation/widgets/auth_bottom_navigation_bar.dart';
 import 'widgets/kyc_verification/kyc_sections.dart';
 
@@ -35,9 +36,30 @@ class KycVerificationScreen extends StatelessWidget {
     }
     dashboard
       ?..setBottomNavIndex(0)
-      ..fetchOnboardingStatus()
-      ..fetchDashboard();
+      ..refreshAccountSetup();
     navigator.pushNamedAndRemoveUntil(Routes.dashboardScreen, (route) => false);
+  }
+
+  /// After the documents are submitted for review: on to package selection
+  /// (Account setup step 4). Back to the screen that opened KYC when there
+  /// is one (the dashboard then shows the package step; Verification history
+  /// stays as it was); when KYC is the only screen — right after sign-up —
+  /// the dashboard opens on it instead of leaving a blank screen. The
+  /// dashboard stays locked until the account is approved.
+  static void goToPackageSelection(BuildContext context) {
+    try {
+      // Package step now, then the server's view of the account (and the
+      // packages for this account — the list may predate sign-in).
+      context.read<DashboardProvider>().onKycSubmitted();
+    } on ProviderNotFoundException {
+      // Not registered (tests): just navigate.
+    }
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      navigator.pushNamedAndRemoveUntil(Routes.dashboardScreen, (route) => false);
+    }
   }
 
   @override
@@ -51,21 +73,21 @@ class KycVerificationScreen extends StatelessWidget {
     );
   }
 
+  /// Submits the documents (bottom bar and card button alike), then on to
+  /// package selection.
+  static Future<void> _submit(BuildContext context) async {
+    final submitted = await context.read<KycVerificationProvider>().submitVerification();
+    if (submitted && context.mounted) goToPackageSelection(context);
+  }
+
   Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColorsTheme.background(context),
       bottomNavigationBar: AuthBottomNavigationBar(
         continueLabel: 'submit_kyc'.tr,
+        isLoading: context.select<KycVerificationProvider, bool>((p) => p.isSubmitting),
         onBack: () => goBack(context),
-        onContinue: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('kyc_submitted_success'.tr),
-              backgroundColor: primaryOrange,
-              duration: const Duration(seconds: 2),
-            ),
-          );
-        },
+        onContinue: () => _submit(context),
       ),
       body: Column(
         children: [
@@ -99,7 +121,7 @@ class KycVerificationScreen extends StatelessWidget {
                             SizedBox(height: 18.h),
                             const KycDocumentsCard(),
                             SizedBox(height: 20.h),
-                            const KycSubmitCard(),
+                            KycSubmitCard(onSubmitted: () => goToPackageSelection(context)),
                           ],
                         ),
                       ),

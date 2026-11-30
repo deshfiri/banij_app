@@ -291,7 +291,10 @@ class _TinField extends StatelessWidget {
 /// Submit card: still-needed checklist (or all-provided banner), confirmation
 /// checkbox and the submit button.
 class KycSubmitCard extends StatelessWidget {
-  const KycSubmitCard({super.key});
+  /// Called after the documents were submitted successfully.
+  final VoidCallback onSubmitted;
+
+  const KycSubmitCard({super.key, required this.onSubmitted});
 
   @override
   Widget build(BuildContext context) {
@@ -355,7 +358,9 @@ class KycSubmitCard extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: (kycProvider.isConfirmed && !kycProvider.isSubmitting && !kycProvider.isSubmitted)
-                  ? () => kycProvider.submitVerification(context)
+                  ? () async {
+                      if (await kycProvider.submitVerification()) onSubmitted();
+                    }
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryOrange,

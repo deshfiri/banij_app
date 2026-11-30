@@ -35,6 +35,18 @@ final class KycRx extends RxResponseInt<Response> {
     }
   }
 
+  /// `POST /kyc/submit`: hands the uploaded documents to the review team.
+  Future<Response> submitForReview({bool confirm = true}) async {
+    try {
+      return handleSuccessWithReturn(await _api.submitForReview(confirm: confirm));
+    } catch (error) {
+      return handleErrorWithReturn(error);
+    }
+  }
+
+  /// `GET /kyc`: the account's current KYC round.
+  Future<KycResponseModel> fetchRound() => _api.fetchRound();
+
   Future<KycResponseModel> fetchKycRequirements() async {
     try {
       KycResponseModel data = await _api.getKycRequirements();

@@ -699,7 +699,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
           _buildQuickAccessSection(context),
 
           _buildFeaturedModulesList(context),
-          UIHelper.verticalSpace(90.h),
+          UIHelper.verticalSpace(20.h),
         ],
       ),
     );

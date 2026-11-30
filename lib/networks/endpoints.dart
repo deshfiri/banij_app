@@ -41,6 +41,9 @@ final class EndPoints {
   static String dashborad() => "/dashboard";
   static String currentUser() => "/auth/me";
   static String submitDocKyc() => "/kyc/documents";
+  static String submitKycForReview() => "/kyc/submit";
+  static String kycForm() => "/kyc";
+  static String resendVerificationEmail() => "/verification/email/resend";
   static String notification() => "/notifications";
   static String withdrawals() => "/withdrawals";
   static String locationDivisions() => "/locations/divisions";
@@ -55,6 +58,8 @@ final class EndPoints {
   static String locationChild(String type, String sourceId) =>
       "/locations/$type/$sourceId/children";
   static String myProduct() => "/my-products";
+  static String myProductWebsite(String product, String website) =>
+      "/my-products/${Uri.encodeComponent(product)}/websites/${Uri.encodeComponent(website)}";
   static String websites() => "/websites";
   static String payments() => "/payout-methods";
   static String address() => "/addresses";

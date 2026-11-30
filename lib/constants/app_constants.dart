@@ -29,6 +29,10 @@ const String KkUserPhoto="KkUserPhoto";
 const String KkUserEmail="KkUserEmail";
 const String KkName="Kkname";
 const String KkID="KkID";
+
+/// Prefix of the per-account flag set when the person tapped "Skip for now"
+/// on the Account setup email verification step (`<prefix>_<account id>`).
+const String kKeyEmailVerificationSkipped = "kKeyEmailVerificationSkipped";
 const String kKeyEnglish = 'en';
 const String kKeyFrench = 'fr';
 

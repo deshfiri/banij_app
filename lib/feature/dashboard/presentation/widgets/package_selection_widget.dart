@@ -6,23 +6,59 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../common_widget/gradient_button.dart';
 import '../../../../constants/color.dart';
+import '../../../../helpers/all_routes.dart';
+import '../../../../helpers/toast.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/dashboard_provider.dart';
+import '../../../package/model/package_model.dart';
+import '../../model/onboarding_model.dart';
 import 'dashboard_card_decoration.dart';
 
-/// Account setup step 4: pick a package, then continue to approval.
+/// Account setup step 4: pick a package, then pay its activation. Continue
+/// chooses it on the server (`POST /packages/{slug}/select`) and opens the
+/// activation payment; once paid the account waits for approval (step 5).
+/// The dashboard unlocks only when the account is approved.
 class PackageSelectionWidget extends StatelessWidget {
-  final VoidCallback onContinue;
+  const PackageSelectionWidget({super.key});
 
-  const PackageSelectionWidget({
-    super.key,
-    required this.onContinue,
-  });
+  static Future<void> _continue(BuildContext context, List<PackageItemModel> packages) async {
+    final provider = context.read<DashboardProvider>();
+    if (packages.isEmpty || provider.isChoosingPackage) return;
+    final pkg = packages[provider.selectedPackageIndex.clamp(0, packages.length - 1)];
+    final slug = pkg.slug;
+    if (slug == null || slug.isEmpty) return;
+    if (pkg.canSelect == false) {
+      ToastUtil.showErrorMessage(pkg.blockedReason ?? 'This package is not available right now.'.tr);
+      return;
+    }
+
+    final error = await provider.choosePackage(slug);
+    if (!context.mounted) return;
+    if (error != null) {
+      ToastUtil.showErrorMessage(error);
+      return;
+    }
+    if (provider.hasPayableActivation) {
+      await Navigator.pushNamed(context, Routes.activationCheckoutScreen);
+      // Paid: the checkout reopened the dashboard and this screen is gone.
+      if (!context.mounted) return;
+    }
+    // Where the account is now (approval after paying or a free package).
+    await provider.refreshAccountSetup();
+    if (!context.mounted) return;
+    final stillHere = !provider.isActivated && provider.currentStep == AccountSetupStep.package;
+    if (stillHere && !provider.hasPayableActivation && provider.activationError != null) {
+      ToastUtil.showErrorMessage(provider.activationError!);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final dashboardProvider = context.watch<DashboardProvider>();
-    final apiPackages = dashboardProvider.packageResponse?.data ?? [];
+    final response = dashboardProvider.packageResponse;
+    final apiPackages = response?.data ?? const <PackageItemModel>[];
+    final chosenSlug = response?.selectedSlug;
+    final busy = dashboardProvider.isChoosingPackage;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,8 +79,17 @@ class PackageSelectionWidget extends StatelessWidget {
           style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w500, color: AppColorsTheme.textMutedColor(context)),
         ),
         UIHelper.verticalSpace(18.h),
-        if (apiPackages.isEmpty)
+        if (response == null)
           _buildPackageShimmer(context)
+        else if (apiPackages.isEmpty)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 24.h),
+            child: Text(
+              'No packages are available right now. Pull down to refresh.'.tr,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.sp, color: AppColorsTheme.textMutedColor(context)),
+            ),
+          )
         else
           for (int index = 0; index < apiPackages.length; index++)
             Builder(builder: (context) {
@@ -54,23 +99,27 @@ class PackageSelectionWidget extends StatelessWidget {
                 priceText: pkg.fee?.formatted ?? (pkg.fee?.amount != null ? '৳ ${pkg.fee!.amount} / mo' : 'Free'.tr),
                 description: pkg.shortDescription,
                 features: pkg.features ?? const [],
+                payableText: pkg.payableNow?.formatted ?? pkg.activationTotal?.formatted,
+                note: pkg.canSelect == false
+                    ? pkg.blockedReason ?? 'This package is not available right now.'.tr
+                    : (pkg.slug != null && pkg.slug == chosenSlug ? 'Chosen — payment pending'.tr : null),
                 isSelected: dashboardProvider.selectedPackageIndex == index,
                 isPopular: pkg.slug?.toLowerCase().contains('professional') == true || index == 1,
-                onTap: () => dashboardProvider.setSelectedPackage(index),
+                onTap: busy ? null : () => dashboardProvider.setSelectedPackage(index),
               );
             }),
         UIHelper.verticalSpace(8.h),
         GradientButton(
-          label: 'Continue to Approval'.tr,
+          label: 'Continue to payment'.tr,
           trailingIcon: Icons.arrow_forward_rounded,
-          onPressed: onContinue,
+          isLoading: busy,
+          onPressed: () => _continue(context, apiPackages),
         ),
       ],
     );
   }
 
   Widget _buildPackageShimmer(BuildContext context) {
-
     return Shimmer.fromColors(
       baseColor: AppColorsTheme.shimmerBase(context),
       highlightColor: AppColorsTheme.shimmerHighlight(context),
@@ -94,15 +143,24 @@ class _PackageCard extends StatelessWidget {
   final String priceText;
   final String? description;
   final List<String> features;
+
+  /// What activation costs today (server-formatted), when sent.
+  final String? payableText;
+
+  /// Short line under the price: why it can't be chosen, or that it is the
+  /// chosen package awaiting payment.
+  final String? note;
   final bool isSelected;
   final bool isPopular;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _PackageCard({
     required this.name,
     required this.priceText,
     required this.description,
     required this.features,
+    this.payableText,
+    this.note,
     required this.isSelected,
     required this.isPopular,
     required this.onTap,
@@ -182,6 +240,20 @@ class _PackageCard extends StatelessWidget {
                   ),
                   UIHelper.verticalSpace(10.h),
                   Text(priceText, style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w900, color: primaryOrange)),
+                  if (payableText != null) ...[
+                    UIHelper.verticalSpace(2.h),
+                    Text(
+                      'Activation today: @amount'.trParams({'amount': payableText!}),
+                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700, color: AppColorsTheme.textMainColor(context)),
+                    ),
+                  ],
+                  if (note != null) ...[
+                    UIHelper.verticalSpace(4.h),
+                    Text(
+                      note!,
+                      style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: warningYellow),
+                    ),
+                  ],
                   if (description != null && description!.isNotEmpty) ...[
                     UIHelper.verticalSpace(4.h),
                     Text(

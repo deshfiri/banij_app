@@ -334,8 +334,12 @@ class ProductOrderCard extends StatelessWidget {
   final VoidCallback onAddToCart;
   final VoidCallback onViewCart;
 
+  /// Card title; "Order this product" when null.
+  final String? title;
+
   const ProductOrderCard({
     super.key,
+    this.title,
     required this.quantityController,
     required this.minOrderQuantity,
     required this.maxOrderQuantity,
@@ -366,7 +370,7 @@ class ProductOrderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Order this product'.tr,
+            title ?? 'Order this product'.tr,
             style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w900, color: mainColor),
           ),
           UIHelper.verticalSpace(12.h),
