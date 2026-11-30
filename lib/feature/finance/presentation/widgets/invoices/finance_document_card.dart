@@ -103,31 +103,32 @@ class FinanceDocumentCard extends StatelessWidget {
     );
   }
 
+  /// Icon, number (shortened with "…" when long) and the status badge.
   Widget _buildHeader(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(5.w),
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Icon(icon, color: iconColor, size: 16.sp),
-            ),
-            UIHelper.horizontalSpace(6.w),
-            Text(
-              number,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w900,
-                color: AppColorsTheme.textMainColor(context),
-              ),
-            ),
-          ],
+        Container(
+          padding: EdgeInsets.all(5.w),
+          decoration: BoxDecoration(
+            color: iconColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Icon(icon, color: iconColor, size: 16.sp),
         ),
+        UIHelper.horizontalSpace(6.w),
+        Expanded(
+          child: Text(
+            number,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w900,
+              color: AppColorsTheme.textMainColor(context),
+            ),
+          ),
+        ),
+        UIHelper.horizontalSpace(8.w),
         Container(
           padding: EdgeInsets.symmetric(
             horizontal: badgeHorizontalPadding.w,
@@ -140,6 +141,7 @@ class FinanceDocumentCard extends StatelessWidget {
           ),
           child: Text(
             status,
+            maxLines: 1,
             style: TextStyle(
               fontSize: 8.5.sp,
               fontWeight: FontWeight.w900,
@@ -180,32 +182,43 @@ class FinanceDocumentCard extends StatelessWidget {
     );
   }
 
+  /// Amount on the left (scales down instead of overflowing), button on
+  /// the right.
   Widget _buildFooter(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              amountLabel,
-              style: TextStyle(
-                fontSize: amountLabelSize.sp,
-                color: AppColorsTheme.textMutedColor(context),
-                fontWeight: FontWeight.w600,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                amountLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: amountLabelSize.sp,
+                  color: AppColorsTheme.textMutedColor(context),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            UIHelper.verticalSpace(1.h),
-            Text(
-              amount,
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w900,
-                color: amountColor,
+              UIHelper.verticalSpace(1.h),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  amount,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w900,
+                    color: amountColor,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        UIHelper.horizontalSpace(8.w),
         SizedBox(
           height: 32.h,
           child: ElevatedButton.icon(
@@ -237,6 +250,8 @@ class FinanceDocumentCard extends StatelessWidget {
 }
 
 /// Small icon + text pair used in a card's meta row (e.g. "Issued: …").
+/// Put it in a [Wrap] (or give it a bounded width): the text shortens with
+/// "…" when there is no room.
 class FinanceMetaItem extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -260,12 +275,16 @@ class FinanceMetaItem extends StatelessWidget {
       children: [
         Icon(icon, size: 10.sp, color: iconColor),
         UIHelper.horizontalSpace(4.w),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 9.5.sp,
-            fontWeight: weight,
-            color: textColor,
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 9.5.sp,
+              fontWeight: weight,
+              color: textColor,
+            ),
           ),
         ),
       ],

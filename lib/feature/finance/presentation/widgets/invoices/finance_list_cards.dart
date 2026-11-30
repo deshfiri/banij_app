@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../constants/color.dart';
-import '../../../../../helpers/ui_helpers.dart';
 import '../../../model/invoice_list_model.dart';
 import '../../../model/receipt_list_model.dart';
 import '../../invoice_details_screen.dart';
@@ -51,7 +50,10 @@ class InvoiceListCard extends StatelessWidget {
       shadowOffsetY: 2,
       detailTitle: invoice.displayPurpose,
       detailGap: 2,
-      detailMeta: Row(
+      // Wraps: a long payment reference moves to its own line.
+      detailMeta: Wrap(
+        spacing: 10.w,
+        runSpacing: 3.h,
         children: [
           FinanceMetaItem(
             icon: Icons.calendar_today_rounded,
@@ -60,8 +62,7 @@ class InvoiceListCard extends StatelessWidget {
             weight: FontWeight.w500,
             textColor: muted,
           ),
-          if (paymentMeta != null) ...[
-            UIHelper.horizontalSpace(8.w),
+          if (paymentMeta != null)
             FinanceMetaItem(
               icon: Icons.payments_outlined,
               iconColor: statusColor,
@@ -69,7 +70,6 @@ class InvoiceListCard extends StatelessWidget {
               weight: FontWeight.w700,
               textColor: statusColor,
             ),
-          ],
         ],
       ),
       amountLabel: 'Total Amount',
@@ -106,7 +106,7 @@ class ReceiptListCard extends StatelessWidget {
       shadowOffsetY: 3,
       detailTitle: receipt.displayGateway,
       detailGap: 3,
-      detailMeta: Row(
+      detailMeta: Wrap(
         children: [
           FinanceMetaItem(
             icon: Icons.access_time_rounded,
