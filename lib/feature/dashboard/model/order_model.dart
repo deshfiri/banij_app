@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'payment_status.dart';
+
 class OrderResponseModel {
   final bool? success;
   final String? message;
@@ -67,6 +69,10 @@ class OrderItemModel {
   final List<OrderTimelineModel>? timeline;
   final OrderInvoiceModel? invoice;
 
+  /// `can.pay` of `GET /wholesale/orders/{order}`: the order still waits for
+  /// payment and may be paid. Null when the answer did not say.
+  final bool? canPay;
+
   OrderItemModel({
     this.id,
     this.orderNumber,
@@ -83,6 +89,7 @@ class OrderItemModel {
     this.addresses,
     this.timeline,
     this.invoice,
+    this.canPay,
   });
 
   factory OrderItemModel.fromJson(dynamic json) {
@@ -116,7 +123,18 @@ class OrderItemModel {
       addresses: json['addresses'] != null ? OrderAddressesModel.fromJson(json['addresses']) : null,
       timeline: timelineItems,
       invoice: json['invoice'] != null ? OrderInvoiceModel.fromJson(json['invoice']) : null,
+      canPay: json['can'] is Map ? (json['can'] as Map)['pay'] == true : null,
     );
+  }
+
+  /// Show "Continue payment": the server says it can be paid, or (when it
+  /// did not say) the payment has not gone through yet.
+  bool get canContinuePayment {
+    if (canPay != null) return canPay!;
+    return switch (PaymentStatus.fromBackend(paymentState)) {
+      PaymentStatus.unpaid || PaymentStatus.pending || PaymentStatus.initiated || PaymentStatus.failed => true,
+      _ => false,
+    };
   }
 }
 

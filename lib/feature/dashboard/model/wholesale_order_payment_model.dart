@@ -50,6 +50,19 @@ class WholesaleOrderPayment {
 
   bool get isPaid => PaymentStatus.fromBackend(paymentState) == PaymentStatus.paid;
 
+  /// This answer with [id] as its order when the answer did not name one
+  /// (the caller already knows which order it paid).
+  WholesaleOrderPayment withOrderId(String id) => orderId != null
+      ? this
+      : WholesaleOrderPayment(
+          orderId: id,
+          reference: reference,
+          redirectUrl: redirectUrl,
+          message: message,
+          paymentState: paymentState,
+          canPay: canPay,
+        );
+
   /// [redirectUrl] is a web page that can be opened in the payment view.
   bool get hasGatewayPage {
     final uri = Uri.tryParse(redirectUrl ?? '');

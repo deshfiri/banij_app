@@ -54,7 +54,12 @@ final class OrderApi {
     try {
       Response response = await getHttp('/wholesale/orders/$orderId');
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data is Map ? (response.data['data'] ?? response.data) : response.data;
+        final body = response.data;
+        final data = body is Map ? (body['data'] ?? body) : body;
+        // `can` (pay / cancel) sits next to `data`; keep it with the order.
+        if (data is Map<String, dynamic> && body is Map && body['can'] is Map && !data.containsKey('can')) {
+          return OrderItemModel.fromJson({...data, 'can': body['can']});
+        }
         return OrderItemModel.fromJson(data);
       } else {
         throw DataSource.DEFAULT.getFailure();
