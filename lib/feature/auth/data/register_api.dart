@@ -32,6 +32,13 @@ final class RegisterApi {
     } on DioException catch (dioError) {
       if (dioError.response?.data != null) {
         final data = dioError.response?.data;
+        // A rejected field (422) first: "The email has already been taken."
+        final errors = data is Map ? data['errors'] : null;
+        if (errors is Map && errors.isNotEmpty) {
+          final first = errors.values.first;
+          final text = first is List && first.isNotEmpty ? first.first.toString() : first?.toString();
+          if (text != null && text.isNotEmpty) throw Exception(text);
+        }
         if (data is Map && data.containsKey('message')) {
           throw Exception(data['message'].toString());
         } else if (data is Map && data.containsKey('error')) {

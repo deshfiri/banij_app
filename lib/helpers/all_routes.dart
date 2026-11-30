@@ -168,10 +168,11 @@ final class RouteGenerator {
             ? _LightningFastTransitionRoute(widget: const DashboardScreen(), settings: settings)
             : CupertinoPageRoute(builder: (context) => const DashboardScreen(), settings: settings);
       case Routes.productDetailScreen:
-        final product = settings.arguments as ProductItemModel?;
+        final args = ProductDetailArgs.from(settings.arguments);
+        final screen = ProductDetailScreen(product: args?.product, isOwned: args?.isOwned ?? false);
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: ProductDetailScreen(product: product), settings: settings)
-            : CupertinoPageRoute(builder: (context) => ProductDetailScreen(product: product), settings: settings);
+            ? _LightningFastTransitionRoute(widget: screen, settings: settings)
+            : CupertinoPageRoute(builder: (context) => screen, settings: settings);
       case Routes.cartScreen:
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(widget: const CartScreen(), settings: settings)

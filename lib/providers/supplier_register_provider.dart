@@ -66,12 +66,12 @@ class SupplierRegisterProvider extends ChangeNotifier {
 
   /// The mobile API has no supplier sign-up endpoint (suppliers can only
   /// sign in on `/supplier/auth/login`), so nothing can be registered here.
-  /// Instead of pretending — and opening the supplier dashboard without an
-  /// account or session — explain it and go back to sign in with the
-  /// Supplier switch on and the email filled in.
+  /// Instead of pretending, explain it. The person stays on this screen
+  /// with what they typed; only "Go to sign in" leaves (to sign in with the
+  /// Supplier switch on and the email filled in).
   Future<void> submitRegistration(BuildContext context) async {
     final email = emailController.text.trim();
-    await showDialog<void>(
+    final goToSignIn = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColorsTheme.cardBg(context),
@@ -94,20 +94,29 @@ class SupplierRegisterProvider extends ChangeNotifier {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => Navigator.pop(dialogContext),
+              onPressed: () => Navigator.pop(dialogContext, false),
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryOrange,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: Text('Back to sign in'.tr),
+              child: Text('OK'.tr),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: TextButton.styleFrom(foregroundColor: primaryOrange),
+              child: Text('Go to sign in'.tr),
             ),
           ),
         ],
       ),
     );
-    if (!context.mounted) return;
+    // OK (or tapping outside): stay on the register screen.
+    if (goToSignIn != true || !context.mounted) return;
 
     resetSupplierForm();
     notifyListeners();

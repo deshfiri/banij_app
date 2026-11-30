@@ -11,12 +11,36 @@ import '../../../helpers/all_routes.dart';
 import '../../../helpers/toast.dart';
 import '../../../providers/cart_provider.dart';
 import '../model/my_product_model.dart';
+import 'widgets/commerce/my_product_ownership_card.dart';
 import 'widgets/commerce/product_detail_widgets.dart';
 
+/// Route arguments for [ProductDetailScreen] when the product is one the
+/// account owns (opened from My Products). A plain [ProductItemModel] still
+/// opens the catalog view.
+class ProductDetailArgs {
+  final ProductItemModel product;
+  final bool isOwned;
+
+  const ProductDetailArgs(this.product, {this.isOwned = false});
+
+  /// Reads either argument shape.
+  static ProductDetailArgs? from(Object? arguments) => switch (arguments) {
+        ProductDetailArgs args => args,
+        ProductItemModel product => ProductDetailArgs(product),
+        _ => null,
+      };
+}
+
+/// A product's details. From the catalog: prices, stock and ordering (add to
+/// cart / order now). From My Products ([isOwned]): read-only — what was
+/// bought and at what price, the stock held and reselling prices.
 class ProductDetailScreen extends StatefulWidget {
   final ProductItemModel? product;
 
-  const ProductDetailScreen({super.key, this.product});
+  /// Opened from My Products: no ordering, ownership details instead.
+  final bool isOwned;
+
+  const ProductDetailScreen({super.key, this.product, this.isOwned = false});
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -101,7 +125,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             HeroPageHeader(
               title: 'Product Details'.tr,
               subtitle: productName,
-              trailing: product == null ? null : _headerActions(),
+              trailing: product == null || widget.isOwned ? null : _headerActions(),
             ),
             Expanded(
               child: SafeArea(
@@ -157,7 +181,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final displayName = productName ?? 'Product name unavailable'.tr;
     final description = _nonEmpty(product.shortDescription);
     final summary = _productSummary(context, product, displayName, description);
-    final purchase = _purchaseDetails(context, product);
+    final purchase = widget.isOwned ? MyProductOwnershipCard(product: product) : _purchaseDetails(context, product);
 
     return LayoutBuilder(
       builder: (context, constraints) {

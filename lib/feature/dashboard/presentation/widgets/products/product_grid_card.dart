@@ -9,21 +9,29 @@ import '../../../../../helpers/all_routes.dart';
 import '../../../../../helpers/toast.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../../../providers/cart_provider.dart';
+import '../../product_detail_screen.dart';
 import '../dashboard_card_decoration.dart';
 import 'product_card_data.dart';
 
 /// Grid card in the dashboard card style: image, featured badge, name,
-/// category, price, min quantity and an add-to-cart button.
+/// category, price, min quantity and an add-to-cart button. A product the
+/// account owns ([isOwned], My Products) shows the units owned and a
+/// "View details" button instead — nothing to order.
 class ProductGridCard extends StatelessWidget {
   final ProductCardData product;
+  final bool isOwned;
 
-  const ProductGridCard({super.key, required this.product});
+  const ProductGridCard({super.key, required this.product, this.isOwned = false});
 
   /// Height the grid should give each card.
   static double get extent => 260.h;
 
   void _openDetail(BuildContext context) {
-    Navigator.pushNamed(context, Routes.productDetailScreen, arguments: product.model);
+    Navigator.pushNamed(
+      context,
+      Routes.productDetailScreen,
+      arguments: ProductDetailArgs(product.model, isOwned: isOwned),
+    );
   }
 
   @override
@@ -85,7 +93,9 @@ class ProductGridCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8.r),
                             ),
                             child: Text(
-                              'Min: @qty'.trParams({'qty': '${product.minQty}'}),
+                              isOwned
+                                  ? 'Owned: @qty'.trParams({'qty': '${product.model.ownedUnits ?? '—'}'})
+                                  : 'Min: @qty'.trParams({'qty': '${product.minQty}'}),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -98,7 +108,10 @@ class ProductGridCard extends StatelessWidget {
                         ],
                       ),
                       UIHelper.verticalSpace(8.h),
-                      _AddToCartButton(product: product),
+                      if (isOwned)
+                        _ViewDetailsButton(onTap: () => _openDetail(context))
+                      else
+                        _AddToCartButton(product: product),
                     ],
                   ),
                 ),
@@ -167,6 +180,31 @@ class _ProductImage extends StatelessWidget {
 }
 
 /// Orange gradient button that turns green with a check for a moment after adding.
+/// Outlined card button for owned products (same height as Add to cart).
+class _ViewDetailsButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _ViewDetailsButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 38.h,
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryOrange,
+          side: BorderSide(color: primaryOrange.withValues(alpha: 0.6)),
+          padding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+        ),
+        child: Text('View details'.tr, style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800)),
+      ),
+    );
+  }
+}
+
 class _AddToCartButton extends StatefulWidget {
   final ProductCardData product;
 

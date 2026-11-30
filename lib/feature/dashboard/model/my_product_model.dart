@@ -141,6 +141,10 @@ class ProductItemModel {
     this.partnerSelling,
   });
 
+  /// Units this account has bought (`ownership.totals.purchased`, else
+  /// `purchased`). Null when unknown.
+  int? get ownedUnits => ownershipDetails?.totals?.purchased ?? int.tryParse(purchased?.trim() ?? '');
+
   factory ProductItemModel.fromRawJson(String str) =>
       ProductItemModel.fromJson(json.decode(str));
 
