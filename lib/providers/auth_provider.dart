@@ -11,7 +11,6 @@ import '../constants/app_constants.dart';
 import '../feature/auth/model/response_model.dart';
 import '../helpers/all_routes.dart';
 import '../helpers/di.dart';
-import '../helpers/loading_helper.dart';
 import '../helpers/navigation_service.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
@@ -134,9 +133,8 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
     required bool supplier,
-  }) async =>
-      await loginRxObj.userLogin(email: email, password: password, isSupplier: supplier).waitingForSucess()
-          as LoginResponse;
+  }) =>
+      loginRxObj.userLogin(email: email, password: password, isSupplier: supplier);
 
   /// Validates the form, signs in, and only starts a session when the
   /// response passes every check of [loginResponseProblem]. Otherwise the

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../helpers/error_message.dart';
-import '../helpers/loading_helper.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 
@@ -120,27 +119,27 @@ class KycVerificationProvider extends ChangeNotifier {
           documentType: 'national_id',
           fileBytesOrPath: _nationalIdFilePath,
           fileName: _nationalIdFileName,
-        ).waitingForSucess();
+        );
       }
       if (_proofOfAddressFileName != null) {
         await kycRxObj.submitDoc(
           documentType: 'proof_of_address',
           fileBytesOrPath: _proofOfAddressFilePath,
           fileName: _proofOfAddressFileName,
-        ).waitingForSucess();
+        );
       }
       if (_tradeLicenceFileName != null) {
         await kycRxObj.submitDoc(
           documentType: 'trade_licence',
           fileBytesOrPath: _tradeLicenceFilePath,
           fileName: _tradeLicenceFileName,
-        ).waitingForSucess();
+        );
       }
       if (tinController.text.trim().isNotEmpty) {
         await kycRxObj.submitDoc(
           documentType: 'tin',
           value: tinController.text.trim(),
-        ).waitingForSucess();
+        );
       }
 
       _isSubmitting = false;

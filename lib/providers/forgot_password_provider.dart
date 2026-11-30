@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../helpers/error_message.dart';
 import '../feature/auth/model/response_model.dart';
-import '../helpers/loading_helper.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 
@@ -36,7 +35,7 @@ class ForgotPasswordProvider extends ChangeNotifier {
     try {
       ForgotPasswordResponse response = await forgotPasswordRxObj.sendForgotPassword(
         email: emailController.text.trim(),
-      ).waitingForSucess();
+      );
 
       _isLoading = false;
       notifyListeners();

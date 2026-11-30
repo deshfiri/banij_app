@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../helpers/error_message.dart';
 import '../feature/account/data/account_api.dart';
 import '../helpers/all_routes.dart';
-import '../helpers/loading_helper.dart';
 import '../helpers/navigation_service.dart';
 import '../helpers/toast.dart';
 
@@ -36,7 +35,7 @@ class DeleteAccountProvider extends ChangeNotifier {
       await AccountApi.instance.deleteAccount(
         currentPassword: currentPasswordController.text,
         reason: reasonController.text.trim(),
-      ).waitingForSucess();
+      );
 
       _isLoading = false;
       notifyListeners();

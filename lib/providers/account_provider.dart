@@ -9,7 +9,6 @@ import '../helpers/di.dart';
 import '../helpers/navigation_service.dart';
 
 import '../feature/account/model/account_model.dart';
-import '../helpers/loading_helper.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 
@@ -89,7 +88,7 @@ class AccountProvider extends ChangeNotifier {
         "email": emailController.text.trim(),
       };
 
-      final accountModel = await accountRxObj.saveProfile(updateData).waitingForSucess();
+      final accountModel = await accountRxObj.saveProfile(updateData);
 
       if (accountModel.data != null) {
         if (accountModel.data!.name != null) {
@@ -123,7 +122,7 @@ class AccountProvider extends ChangeNotifier {
 
   Future<void> logout(BuildContext context) async {
     try {
-      await logoutRxObj.userLogout().waitingForSucess();
+      await logoutRxObj.userLogout();
     } catch (e) {
       debugPrint('AccountProvider.logout failed: $e');
     }

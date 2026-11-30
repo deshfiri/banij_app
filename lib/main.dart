@@ -21,6 +21,7 @@ import 'helpers/register_provider.dart';
 import 'loading.dart';
 import 'networks/dio/dio.dart';
 import 'providers/theme_provider.dart';
+import 'common_widget/keyboard_dismiss_on_tap.dart';
 
 // Future<void> backgroundHandler(RemoteMessage message) async {}
 
@@ -272,7 +273,10 @@ class UtillScreenMobile extends StatelessWidget {
           theme: _buildTheme(Brightness.light),
           darkTheme: _buildTheme(Brightness.dark),
           builder: (context, widget) {
-            return MediaQuery(data: MediaQuery.of(context), child: widget!);
+            return MediaQuery(
+              data: MediaQuery.of(context),
+              child: KeyboardDismissOnTap(child: widget!),
+            );
           },
           navigatorKey: NavigationService.navigatorKey,
           onGenerateRoute: RouteGenerator.generateRoute,

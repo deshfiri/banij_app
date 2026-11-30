@@ -4,7 +4,6 @@ import '../helpers/error_message.dart';
 import '../constants/app_constants.dart';
 import '../feature/auth/model/response_model.dart';
 import '../helpers/di.dart';
-import '../helpers/loading_helper.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 import '../networks/dio/dio.dart';
@@ -164,7 +163,7 @@ class SignUpProvider extends ChangeNotifier {
 
       RegisterResponse response = await registerRxObj.userRegister(
         registrationData: registrationData,
-      ).waitingForSucess();
+      );
 
       _isLoading = false;
       notifyListeners();

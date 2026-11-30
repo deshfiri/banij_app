@@ -112,6 +112,8 @@ class AuthScrollBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      // Scrolling the form also closes the keyboard.
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 28.h),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
