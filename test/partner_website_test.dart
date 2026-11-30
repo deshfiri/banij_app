@@ -79,7 +79,7 @@ Map<String, dynamic> productJson(String id, {String status = 'selected', String 
 /// In-memory API for controllers and screens.
 class FakeApi implements PartnerWebsiteApi {
   Map<String, dynamic> website = websiteJson();
-  final List<Map<String, dynamic>> products = [productJson('S1', status: 'published'), productJson('S2')];
+  final List<Map<String, dynamic>> productItems = [productJson('S1', status: 'published'), productJson('S2')];
   List<WebsiteCategory> categoryList = const [
     WebsiteCategory(id: 'K1', name: 'Gadgets', productsCount: 2),
     WebsiteCategory(id: 'K2', name: 'Kitchen'),
@@ -113,36 +113,36 @@ class FakeApi implements PartnerWebsiteApi {
   @override
   Future<WebsiteProductsPage> products(String w, {String? search, String? status, String? category, int page = 1}) async =>
       WebsiteProductsPage.fromJson({
-        'data': products,
-        'publishing': {'limit': publishLimit, 'used': products.where((p) => p['status'] == 'published').length, 'remaining': publishLimit == null ? null : publishLimit! - 1},
+        'data': productItems,
+        'publishing': {'limit': publishLimit, 'used': productItems.where((p) => p['status'] == 'published').length, 'remaining': publishLimit == null ? null : publishLimit! - 1},
         'statuses': [
           {'value': 'selected', 'label': 'Selected'},
           {'value': 'published', 'label': 'Published'},
           {'value': 'unpublished', 'label': 'Unpublished'},
         ],
-        'meta': {'current_page': 1, 'last_page': 1, 'total': products.length},
+        'meta': {'current_page': 1, 'last_page': 1, 'total': productItems.length},
       });
 
   @override
   Future<WebsiteProduct> setPublished(String w, String selection, {required bool published}) async {
     calls.add('publish:$selection:$published');
-    final i = products.indexWhere((p) => p['id'] == selection);
-    products[i] = {...products[i], 'status': published ? 'published' : 'unpublished', 'status_label': published ? 'Published' : 'Unpublished'};
-    return WebsiteProduct.fromJson(products[i]);
+    final i = productItems.indexWhere((p) => p['id'] == selection);
+    productItems[i] = {...productItems[i], 'status': published ? 'published' : 'unpublished', 'status_label': published ? 'Published' : 'Unpublished'};
+    return WebsiteProduct.fromJson(productItems[i]);
   }
 
   @override
   Future<WebsiteProduct> updateProduct(String w, String selection, Map<String, dynamic> changes) async {
     calls.add('update:$selection:${changes.keys.join(',')}');
-    final i = products.indexWhere((p) => p['id'] == selection);
-    products[i] = {...products[i], if (changes['price'] != null) 'price': money(changes['price'] as String)};
-    return WebsiteProduct.fromJson(products[i]);
+    final i = productItems.indexWhere((p) => p['id'] == selection);
+    productItems[i] = {...productItems[i], if (changes['price'] != null) 'price': money(changes['price'] as String)};
+    return WebsiteProduct.fromJson(productItems[i]);
   }
 
   @override
   Future<void> removeProduct(String w, String selection) async {
     calls.add('remove:$selection');
-    products.removeWhere((p) => p['id'] == selection);
+    productItems.removeWhere((p) => p['id'] == selection);
   }
 
   @override
@@ -178,7 +178,7 @@ class FakeApi implements PartnerWebsiteApi {
   Future<WebsiteProduct> selectProduct(String w, String publicId) async {
     calls.add('select:$publicId');
     final row = productJson('S9');
-    products.insert(0, row);
+    productItems.insert(0, row);
     return WebsiteProduct.fromJson(row);
   }
 
@@ -365,7 +365,7 @@ void main() {
 
       // Limit reached: publishing is refused before any request.
       c.publishing = const PublishingAllowance(limit: 1, used: 1, remaining: 0);
-      api.products.add(productJson('S3'));
+      api.productItems.add(productJson('S3'));
       await c.refresh();
       c.publishing = const PublishingAllowance(limit: 1, used: 1, remaining: 0);
       final calls = api.calls.length;

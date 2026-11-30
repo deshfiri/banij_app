@@ -11,9 +11,7 @@ import 'drawer/drawer_menu_tile.dart';
 import 'drawer/drawer_profile_header.dart';
 import 'drawer/logout_confirmation_dialog.dart';
 
-/// Supplier navigation drawer, styled like the dashboard (hero header,
-/// orange accents, theme-aware surfaces). Shown as the standard drawer of
-/// `SideMenu` (user and supplier dashboards).
+/// Navigation drawer with full primary orange gradient background theme.
 class SupplierDrawerWidget extends StatelessWidget {
   final String activeDrawerItem;
   final ValueChanged<String> onItemSelect;
@@ -41,49 +39,60 @@ class SupplierDrawerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Drawer(
-      // Card surface (one step lighter than the page) so the drawer stands
-      // out from the dimmed screen behind it.
-      backgroundColor: AppColorsTheme.cardBg(context),
       elevation: 0,
       width: math.min(300.0, MediaQuery.sizeOf(context).width * 0.82),
-      // Rounded outer edge, since the drawer slides over the screen.
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.horizontal(right: Radius.circular(24.r))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(24.r)),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const DrawerProfileHeader(),
-              UIHelper.verticalSpace(20.h),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    for (final section in DrawerMenuConfig.sections) ...[
-                      DrawerSectionLabel(title: section.titleKey.tr),
-                      for (final item in section.items)
-                        DrawerMenuTile(
-                          icon: item.icon,
-                          title: item.titleKey.tr,
-                          isSelected: item.id == activeDrawerItem,
-                          onTap: () => _onItemTap(context, item),
-                        ),
-                      UIHelper.verticalSpace(14.h),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: isDark
+                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                : [primaryOrange, secondaryOrange],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const DrawerProfileHeader(),
+                UIHelper.verticalSpace(20.h),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (final section in DrawerMenuConfig.sections) ...[
+                        DrawerSectionLabel(title: section.titleKey.tr),
+                        for (final item in section.items)
+                          DrawerMenuTile(
+                            icon: item.icon,
+                            title: item.titleKey.tr,
+                            isSelected: item.id == activeDrawerItem,
+                            onTap: () => _onItemTap(context, item),
+                          ),
+                        UIHelper.verticalSpace(14.h),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Divider(color: AppColorsTheme.borderColor(context), height: 20.h),
-              DrawerMenuTile(
-                icon: Icons.logout_rounded,
-                title: 'logout'.tr,
-                style: DrawerTileStyle.danger,
-                onTap: () => _onLogoutTap(context),
-              ),
-            ],
+                Divider(color: Colors.white.withValues(alpha: 0.25), height: 20.h),
+                DrawerMenuTile(
+                  icon: Icons.logout_rounded,
+                  title: 'logout'.tr,
+                  style: DrawerTileStyle.danger,
+                  onTap: () => _onLogoutTap(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),

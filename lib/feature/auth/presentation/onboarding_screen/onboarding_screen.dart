@@ -188,8 +188,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  /// Phones sideways: posters on the left, headline, dots and actions on
-  /// the right, so neither has to shrink to fit the short height.
+
   Widget _buildLandscape(BoxConstraints constraints) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 24, 8),

@@ -9,15 +9,12 @@ import '../../../../../helpers/ui_helpers.dart';
 import '../../../../../networks/api_access.dart';
 import '../../../../dashboard/model/current_user_model.dart';
 
-/// Hero-style header: logo, business avatar, business name, email and status.
-/// Reads the signed-in user from the shared current-user stream.
+/// Hero profile header for the orange gradient drawer.
 class DrawerProfileHeader extends StatelessWidget {
   const DrawerProfileHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return StreamBuilder(
       stream: currentUserRxObj.getCurrentUserData,
       builder: (context, snapshot) {
@@ -31,17 +28,14 @@ class DrawerProfileHeader extends StatelessWidget {
           width: double.infinity,
           padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 18.h),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: AppColorsTheme.heroGradient(context),
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: Colors.white.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
             boxShadow: [
               BoxShadow(
-                color: isDark ? Colors.black.withValues(alpha: 0.3) : primaryOrange.withValues(alpha: 0.25),
-                blurRadius: 16.r,
-                offset: const Offset(0, 6),
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 12.r,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -75,7 +69,7 @@ class DrawerProfileHeader extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10.5.sp,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white.withValues(alpha: 0.85),
+                              color: Colors.white.withValues(alpha: 0.88),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -105,7 +99,7 @@ class DrawerProfileHeader extends StatelessWidget {
   }
 }
 
-/// White circle with the business initial (or a shop icon when unknown).
+/// White circle avatar with initial or storefront icon.
 class _BusinessAvatar extends StatelessWidget {
   final String? name;
 

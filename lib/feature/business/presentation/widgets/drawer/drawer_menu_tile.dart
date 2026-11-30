@@ -20,7 +20,7 @@ class DrawerSectionLabel extends StatelessWidget {
           fontSize: 10.5.sp,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.2,
-          color: AppColorsTheme.textMutedColor(context),
+          color: Colors.white.withValues(alpha: 0.85),
         ),
       ),
     );
@@ -29,9 +29,7 @@ class DrawerSectionLabel extends StatelessWidget {
 
 enum DrawerTileStyle { normal, danger }
 
-/// Drawer row. Selected: orange gradient pill with white content.
-/// Normal: tinted icon box like the dashboard's quick access tiles.
-/// Danger: red tint (logout).
+/// Drawer row styled for orange gradient drawer.
 class DrawerMenuTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -50,22 +48,29 @@ class DrawerMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDanger = style == DrawerTileStyle.danger;
-    final accent = isDanger ? errorRed : primaryOrange;
     final radius = BorderRadius.circular(14.r);
 
     final Color textColor;
     final Color iconColor;
     final Color iconBoxColor;
+    final Color tileBgColor;
+
     if (isSelected) {
+      textColor = primaryOrange;
+      iconColor = primaryOrange;
+      iconBoxColor = primaryOrange.withValues(alpha: 0.12);
+      tileBgColor = Colors.white;
+    } else if (isDanger) {
+      textColor = Colors.white;
+      iconColor = Colors.white;
+      iconBoxColor = Colors.redAccent.withValues(alpha: 0.4);
+      tileBgColor = Colors.redAccent.withValues(alpha: 0.25);
+    } else {
       textColor = Colors.white;
       iconColor = Colors.white;
       iconBoxColor = Colors.white.withValues(alpha: 0.2);
-    } else {
-      textColor = isDanger ? errorRed : AppColorsTheme.textMainColor(context);
-      iconColor = accent;
-      iconBoxColor = accent.withValues(alpha: isDark ? 0.16 : 0.1);
+      tileBgColor = Colors.transparent;
     }
 
     return Padding(
@@ -79,12 +84,11 @@ class DrawerMenuTile extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 9.h),
             decoration: BoxDecoration(
               borderRadius: radius,
-              gradient: isSelected ? const LinearGradient(colors: [primaryOrange, secondaryOrange]) : null,
-              color: isSelected ? null : (isDanger ? errorRed.withValues(alpha: isDark ? 0.1 : 0.06) : null),
+              color: tileBgColor,
               boxShadow: isSelected
                   ? [
                       BoxShadow(
-                        color: primaryOrange.withValues(alpha: 0.3),
+                        color: Colors.black.withValues(alpha: 0.15),
                         blurRadius: 10.r,
                         offset: const Offset(0, 4),
                       ),
@@ -96,7 +100,10 @@ class DrawerMenuTile extends StatelessWidget {
                 Container(
                   width: 34.w,
                   height: 34.w,
-                  decoration: BoxDecoration(color: iconBoxColor, borderRadius: BorderRadius.circular(10.r)),
+                  decoration: BoxDecoration(
+                    color: iconBoxColor,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
                   child: Icon(icon, size: 18.sp, color: iconColor),
                 ),
                 UIHelper.horizontalSpace(12.w),
@@ -107,7 +114,7 @@ class DrawerMenuTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13.5.sp,
-                      fontWeight: isSelected || isDanger ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: isSelected || isDanger ? FontWeight.w900 : FontWeight.w600,
                       color: textColor,
                     ),
                   ),
@@ -116,7 +123,7 @@ class DrawerMenuTile extends StatelessWidget {
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 18.sp,
-                    color: isSelected ? Colors.white : AppColorsTheme.textMutedColor(context),
+                    color: isSelected ? primaryOrange : Colors.white.withValues(alpha: 0.8),
                   ),
               ],
             ),
