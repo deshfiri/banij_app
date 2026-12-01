@@ -77,6 +77,8 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
                 onOpenApplication: () => _open(Routes.kycVerificationScreen),
                 onOpenHistory: () => _open(Routes.verificationHistoryScreen),
                 onOpenAccount: widget.onOpenAccount,
+                onOpenOperations: () => provider.setBottomNavIndex(3),
+                onOpenFinance: () => provider.setBottomNavIndex(1),
               ),
             ),
           ],

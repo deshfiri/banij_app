@@ -11,7 +11,8 @@ import 'dashboard_card_decoration.dart';
 import '../orders_screen.dart';
 import '../products_screen.dart';
 
-/// "Quick Access" header plus the Products / Order / Finance shortcut tiles.
+/// "Quick Access" header plus the Products / Order / Finance shortcut tiles
+/// wrapped inside a clean dashboard card container.
 class QuickAccessSectionWidget extends StatelessWidget {
   const QuickAccessSectionWidget({super.key});
 
@@ -48,17 +49,14 @@ class QuickAccessSectionWidget extends StatelessWidget {
             onAction: () => AllModulesScreen.open(context),
           ),
           UIHelper.verticalSpace(10.h),
-          SizedBox(
-            height: 114.h,
+          Container(
+            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 6.w),
+            decoration: DashboardCardDecoration.of(context, radius: 22),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final tile in tiles)
                   Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4.w),
-                      child: tile,
-                    ),
+                    child: tile,
                   ),
               ],
             ),
@@ -155,75 +153,52 @@ class QuickAccessTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = 22.r;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        child: Ink(
+        borderRadius: BorderRadius.circular(16.r),
+        child: Padding(
           padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
-          decoration: DashboardCardDecoration.of(context, radius: 22),
-          child: Stack(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  padding: EdgeInsets.all(4.w),
-                  decoration: BoxDecoration(
-                    color: primaryOrange.withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    color: primaryOrange,
-                    size: 14.sp,
-                  ),
-                ),
-              ),
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(9.w),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColorsTheme.innerCardBg(context)
-                            : lightBackground,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: primaryOrange.withValues(
-                              alpha: isDark ? 0.2 : 0.12,
-                            ),
-                            blurRadius: 8.r,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+              Container(
+                padding: EdgeInsets.all(10.w),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColorsTheme.innerCardBg(context)
+                      : primaryOrange.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: primaryOrange.withValues(
+                        alpha: isDark ? 0.2 : 0.08,
                       ),
-                      child: Image.asset(
-                        iconAsset,
-                        width: 24.w,
-                        height: 24.w,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    UIHelper.verticalSpace(6.h),
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColorsTheme.textMainColor(context),
-                      ),
+                      blurRadius: 8.r,
+                      offset: const Offset(0, 3),
                     ),
                   ],
+                ),
+                child: Image.asset(
+                  iconAsset,
+                  width: 24.w,
+                  height: 24.w,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              UIHelper.verticalSpace(6.h),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColorsTheme.textMainColor(context),
                 ),
               ),
             ],
@@ -234,9 +209,7 @@ class QuickAccessTile extends StatelessWidget {
   }
 }
 
-/// Grid of [QuickAccessTile]s with the same columns, size and spacing as the
-/// dashboard Quick Access row and the All Modules screen. For use inside a
-/// scroll view (shrink-wraps, does not scroll itself).
+/// Grid of [QuickAccessTile]s housed inside a single brand card container.
 class QuickAccessGrid extends StatelessWidget {
   final List<QuickAccessTile> tiles;
 
@@ -244,18 +217,21 @@ class QuickAccessGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      shrinkWrap: true,
-      padding: EdgeInsets.symmetric(horizontal: 4.w),
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 8.w,
-        mainAxisSpacing: 10.h,
-        mainAxisExtent: 114.h,
+    return Container(
+      padding: EdgeInsets.all(8.w),
+      decoration: DashboardCardDecoration.of(context, radius: 22),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 8.w,
+          mainAxisSpacing: 8.h,
+          mainAxisExtent: 88.h,
+        ),
+        itemCount: tiles.length,
+        itemBuilder: (_, index) => tiles[index],
       ),
-      itemCount: tiles.length,
-      itemBuilder: (_, index) => tiles[index],
     );
   }
 }

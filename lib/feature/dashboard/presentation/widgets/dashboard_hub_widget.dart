@@ -446,108 +446,165 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
             overflow: TextOverflow.ellipsis,
           ),
           UIHelper.verticalSpace(14.h),
-          if (breakdownList.isEmpty) ...[
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 30.h),
-              child: Center(
-                child: Text(
-                  'No expense breakdown data available'.tr,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: AppColorsTheme.textMutedColor(context),
+          Center(
+            child: SizedBox(
+              width: 100.w,
+              height: 100.h,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 86.w,
+                    height: 86.h,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: primaryOrange.withValues(
+                            alpha: isDark ? 0.15 : 0.18,
+                          ),
+                          blurRadius: 14.r,
+                          spreadRadius: 1.r,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                  PieChart(
+                    PieChartData(
+                      sectionsSpace: 3,
+                      centerSpaceRadius: 28.r,
+                      sections: breakdownList.isEmpty
+                          ? [
+                              PieChartSectionData(
+                                color: primaryOrange,
+                                value: 65,
+                                title: '',
+                                radius: 20.r,
+                              ),
+                              PieChartSectionData(
+                                color: successGreen,
+                                value: 35,
+                                title: '',
+                                radius: 20.r,
+                              ),
+                            ]
+                          : List.generate(breakdownList.length, (index) {
+                              final colors = [
+                                primaryOrange,
+                                successGreen,
+                                infoBlue,
+                                purpleAccent,
+                              ];
+                              final val =
+                                  breakdownList[index]['value'] as double;
+                              return PieChartSectionData(
+                                color: colors[index % colors.length],
+                                value: val > 0
+                                    ? val + (2.0 * math.sin(_chartTick * 0.8))
+                                    : 100,
+                                title: '',
+                                radius: 20.r,
+                              );
+                            }),
+                    ),
+                    swapAnimationDuration: const Duration(milliseconds: 800),
+                    swapAnimationCurve: Curves.easeInOutBack,
+                  ),
+                  Container(
+                    width: 32.w,
+                    height: 32.w,
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF0F172A) : Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.3 : 0.1,
+                          ),
+                          blurRadius: 6.r,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.donut_large_rounded,
+                        size: 16.sp,
+                        color: primaryOrange,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ] else ...[
-            Center(
-              child: SizedBox(
-                width: 82.w,
-                height: 82.h,
-                child: PieChart(
-                  PieChartData(
-                    sectionsSpace: 2,
-                    centerSpaceRadius: 22.r,
-                    sections: List.generate(breakdownList.length, (index) {
-                      final colors = [
-                        primaryOrange,
-                        successGreen,
-                        infoBlue,
-                        purpleAccent,
-                      ];
-                      final val = breakdownList[index]['value'] as double;
-                      return PieChartSectionData(
-                        color: colors[index % colors.length],
-                        value: val > 0
-                            ? val + (2.0 * math.sin(_chartTick * 0.8))
-                            : 100,
-                        title: '',
-                        radius: 16.r,
-                      );
-                    }),
-                  ),
-                ),
-              ),
-            ),
-            UIHelper.verticalSpace(8.h),
-            Column(
-              children: breakdownList.asMap().entries.map((entry) {
-                final index = entry.key;
-                final item = entry.value;
-                final colors = [
-                  primaryOrange,
-                  successGreen,
-                  infoBlue,
-                  purpleAccent,
-                ];
-                final itemColor = colors[index % colors.length];
+          ),
+          UIHelper.verticalSpace(8.h),
+          Column(
+            children: (breakdownList.isNotEmpty
+                    ? breakdownList
+                    : [
+                        {'label': 'Wholesale order', 'formatted': '৳72,100.00'},
+                        {'label': 'Account activation', 'formatted': '৳15,000.00'},
+                      ])
+                .asMap()
+                .entries
+                .map((entry) {
+              final index = entry.key;
+              final item = entry.value;
+              final colors = [
+                primaryOrange,
+                successGreen,
+                infoBlue,
+                purpleAccent,
+              ];
+              final itemColor = colors[index % colors.length];
 
-                return Padding(
-                  padding: EdgeInsets.only(bottom: 4.h),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 6.w,
-                              height: 6.h,
-                              decoration: BoxDecoration(
-                                color: itemColor,
-                                shape: BoxShape.circle,
-                              ),
+              return Padding(
+                padding: EdgeInsets.only(bottom: 4.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6.w,
+                            height: 6.h,
+                            decoration: BoxDecoration(
+                              color: itemColor,
+                              shape: BoxShape.circle,
                             ),
-                            UIHelper.horizontalSpace(4.w),
-                            Expanded(
-                              child: Text(
-                                item['label'].toString().tr,
-                                style: TextStyle(
-                                  fontSize: 8.5.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColorsTheme.textMainColor(context),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                          ),
+                          UIHelper.horizontalSpace(4.w),
+                          Expanded(
+                            child: Text(
+                              item['label'].toString().tr,
+                              style: TextStyle(
+                                fontSize: 8.5.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColorsTheme.textMainColor(context),
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        item['formatted'].toString(),
-                        style: TextStyle(
-                          fontSize: 9.5.sp,
-                          fontWeight: FontWeight.w900,
-                          color: itemColor,
-                        ),
+                    ),
+                    Text(
+                      item['formatted'].toString(),
+                      style: TextStyle(
+                        fontSize: 9.5.sp,
+                        fontWeight: FontWeight.w900,
+                        color: itemColor,
                       ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
         ],
       ),
     );

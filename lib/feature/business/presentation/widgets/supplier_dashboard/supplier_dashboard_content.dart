@@ -9,6 +9,7 @@ import 'supplier_approval_card.dart';
 import 'supplier_dashboard_states.dart';
 import 'supplier_earnings_card.dart';
 import 'supplier_overview_stats.dart';
+import 'supplier_quick_actions.dart';
 import 'supplier_recent_activity_card.dart';
 
 /// Body of the supplier dashboard below the hero.
@@ -23,6 +24,12 @@ class SupplierDashboardContent extends StatelessWidget {
   final VoidCallback onOpenHistory;
   final VoidCallback onOpenAccount;
 
+  /// The Operations tab (listings, stock, fulfilment).
+  final VoidCallback? onOpenOperations;
+
+  /// The Finance tab (wallet, statement, withdrawals).
+  final VoidCallback? onOpenFinance;
+
   const SupplierDashboardContent({
     super.key,
     required this.data,
@@ -32,6 +39,8 @@ class SupplierDashboardContent extends StatelessWidget {
     required this.onOpenApplication,
     required this.onOpenHistory,
     required this.onOpenAccount,
+    this.onOpenOperations,
+    this.onOpenFinance,
   });
 
   @override
@@ -49,31 +58,53 @@ class SupplierDashboardContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Application status
+        // 1. Application status (a slim strip once approved)
         SupplierApprovalCard(
           state: SupplierApprovalState.of(profile.status),
           statusLabel: profile.statusLabel,
           onOpenApplication: onOpenApplication,
           onViewHistory: onOpenHistory,
         ),
-        UIHelper.verticalSpace(24.h),
+        UIHelper.verticalSpace(16.h),
 
-        // 2. Active listings, approved offers, stock available
-        DashboardSectionHeader(title: 'supplier_business_overview'.tr),
-        UIHelper.verticalSpace(12.h),
-        SupplierOverviewStats(counts: data.counts),
-        UIHelper.verticalSpace(24.h),
-
-        // 3. Earnings
-        DashboardSectionHeader(title: 'supplier_earnings'.tr),
+        // 2. Earnings near the top for quick financial visibility.
+        DashboardSectionHeader(
+          title: 'supplier_earnings'.tr,
+          actionLabel: onOpenFinance == null ? null : 'supplier_view_wallet'.tr,
+          onAction: onOpenFinance,
+        ),
         UIHelper.verticalSpace(12.h),
         SupplierEarningsCard(wallet: wallet, onRetry: onRetry),
+        UIHelper.verticalSpace(24.h),
 
-        // 4. Recent activity (shares the wallet request; the earnings card
-        // already offers a retry when it failed)
+        // 3. Shortcuts
+        SupplierQuickActions(
+          onOperations: onOpenOperations ?? onOpenAccount,
+          onWallet: onOpenFinance ?? onOpenAccount,
+          onApplication: onOpenApplication,
+          onHistory: onOpenHistory,
+        ),
+        UIHelper.verticalSpace(24.h),
+
+        // 4. Active listings, approved offers, stock available
+        DashboardSectionHeader(title: 'supplier_business_overview'.tr),
+        UIHelper.verticalSpace(12.h),
+        SupplierOverviewStats(
+          counts: data.counts,
+          isOperational: profile.isOperational,
+        ),
+        UIHelper.verticalSpace(24.h),
+
+        // 5. Recent activity shares the wallet request.
         if (wallet != null) ...[
           UIHelper.verticalSpace(24.h),
-          DashboardSectionHeader(title: 'supplier_recent_activity'.tr),
+          DashboardSectionHeader(
+            title: 'supplier_recent_activity'.tr,
+            actionLabel: onOpenFinance == null || wallet.recentEntries.isEmpty
+                ? null
+                : 'supplier_view_all'.tr,
+            onAction: onOpenFinance,
+          ),
           UIHelper.verticalSpace(12.h),
           SupplierRecentActivityCard(entries: wallet.recentEntries),
         ],

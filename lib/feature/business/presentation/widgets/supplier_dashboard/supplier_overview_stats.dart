@@ -9,149 +9,188 @@ import '../../../../../helpers/ui_helpers.dart';
 import '../../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 import '../../../model/supplier_dashboard_model.dart';
 
-/// The supplier's three headline figures as compact cards: active listings
-/// (with how many await review), approved offers and units in stock (with
-/// pending availability updates). "—" when a figure could not be loaded.
+/// The supplier's three headline figures in one card: active listings,
+/// approved offers and units in stock, side by side ("—" when a figure
+/// could not be loaded). Below them, what needs attention (listings in
+/// review, stock updates awaiting review) or, before approval, why the
+/// figures are still empty.
 class SupplierOverviewStats extends StatelessWidget {
   final SupplierActivityCounts counts;
 
-  const SupplierOverviewStats({super.key, required this.counts});
+  /// Approved and not suspended: listings, offers and stock are open.
+  final bool isOperational;
+
+  const SupplierOverviewStats({super.key, required this.counts, this.isOperational = true});
 
   @override
   Widget build(BuildContext context) {
-    final inReview = counts.listingsInReview;
+    final inReview = counts.listingsInReview ?? 0;
     final stock = counts.stock;
+    final pendingStock = stock?.pendingUpdates ?? 0;
+    final border = AppColorsTheme.borderColor(context);
 
-    return Column(
-      children: [
-        _MetricCard(
-          icon: Icons.assignment_outlined,
-          color: primaryOrange,
-          title: 'supplier_active_listings'.tr,
-          value: counts.activeListings,
-          caption: inReview == null ? null : 'supplier_listings_in_review'.trParams({'count': '$inReview'}),
-          captionNeedsAttention: (inReview ?? 0) > 0,
-        ),
-        UIHelper.verticalSpace(10.h),
-        _MetricCard(
-          icon: Icons.local_offer_outlined,
-          color: infoBlue,
-          title: 'supplier_approved_offers'.tr,
-          value: counts.offers,
-          caption: 'supplier_offers_hint'.tr,
-        ),
-        UIHelper.verticalSpace(10.h),
-        _MetricCard(
-          icon: Icons.inventory_2_outlined,
-          color: successGreen,
-          title: 'supplier_stock_available'.tr,
-          value: stock?.units,
-          caption: stock == null
-              ? null
-              : stock.pendingUpdates > 0
-                  ? 'supplier_stock_pending'.trParams({'count': '${stock.pendingUpdates}'})
-                  : 'supplier_stock_hint'.trParams({'count': '${stock.offers}'}),
-          captionNeedsAttention: (stock?.pendingUpdates ?? 0) > 0,
-        ),
-      ],
+    final attention = <String>[
+      if (inReview > 0) 'supplier_listings_in_review'.trParams({'count': '$inReview'}),
+      if (pendingStock > 0) 'supplier_stock_pending'.trParams({'count': '$pendingStock'}),
+    ];
+
+    return Container(
+      decoration: DashboardCardDecoration.of(context, radius: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 16.h),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _Figure(
+                      icon: Icons.assignment_outlined,
+                      color: primaryOrange,
+                      value: counts.activeListings,
+                      label: 'supplier_active_listings'.tr,
+                      dimmed: !isOperational,
+                    ),
+                  ),
+                  VerticalDivider(width: 1, thickness: 1, color: border),
+                  Expanded(
+                    child: _Figure(
+                      icon: Icons.local_offer_outlined,
+                      color: infoBlue,
+                      value: counts.offers,
+                      label: 'supplier_approved_offers'.tr,
+                      dimmed: !isOperational,
+                    ),
+                  ),
+                  VerticalDivider(width: 1, thickness: 1, color: border),
+                  Expanded(
+                    child: _Figure(
+                      icon: Icons.inventory_2_outlined,
+                      color: successGreen,
+                      value: stock?.units,
+                      label: 'supplier_stock_available'.tr,
+                      dimmed: !isOperational,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (!isOperational)
+            _Footer(
+              icon: Icons.lock_outline_rounded,
+              color: AppColorsTheme.textMutedColor(context),
+              lines: ['supplier_overview_locked'.tr],
+            )
+          else if (attention.isNotEmpty)
+            _Footer(icon: Icons.notifications_active_outlined, color: ToneBadge.styleFor('warning').$1, lines: attention)
+          else if (stock != null && stock.offers > 0)
+            _Footer(
+              icon: Icons.check_circle_outline_rounded,
+              color: successGreen,
+              lines: ['supplier_stock_hint'.trParams({'count': '${stock.offers}'})],
+            ),
+        ],
+      ),
     );
   }
 }
 
-/// Icon tile, title over a caption, and the figure on the right.
-class _MetricCard extends StatelessWidget {
+/// Icon, figure and label, centred in a column.
+class _Figure extends StatelessWidget {
   final IconData icon;
   final Color color;
-  final String title;
   final int? value;
-  final String? caption;
+  final String label;
+  final bool dimmed;
 
-  /// Caption in the warning colour with a dot (something awaits review).
-  final bool captionNeedsAttention;
-
-  const _MetricCard({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.value,
-    this.caption,
-    this.captionNeedsAttention = false,
-  });
+  const _Figure({required this.icon, required this.color, required this.value, required this.label, this.dimmed = false});
 
   @override
   Widget build(BuildContext context) {
-    final (attention, _) = ToneBadge.styleFor('warning');
-    final caption = this.caption;
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-      decoration: DashboardCardDecoration.of(context, radius: 18),
-      child: Row(
+    final main = AppColorsTheme.textMainColor(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 6.w),
+      child: Column(
         children: [
           Container(
-            width: 44.w,
-            height: 44.w,
+            width: 38.w,
+            height: 38.w,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(13.r),
+              color: color.withValues(alpha: dimmed ? 0.07 : 0.12),
+              borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(icon, color: color, size: 22.sp),
+            child: Icon(icon, color: dimmed ? color.withValues(alpha: 0.5) : color, size: 19.sp),
           ),
-          UIHelper.horizontalSpace(12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.5.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorsTheme.textMainColor(context),
-                  ),
-                ),
-                if (caption != null && caption.isNotEmpty) ...[
-                  UIHelper.verticalSpace(3.h),
-                  Row(
-                    children: [
-                      if (captionNeedsAttention) ...[
-                        Container(
-                          width: 6.w,
-                          height: 6.w,
-                          decoration: BoxDecoration(color: attention, shape: BoxShape.circle),
-                        ),
-                        UIHelper.horizontalSpace(5.w),
-                      ],
-                      Flexible(
-                        child: Text(
-                          caption,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.5.sp,
-                            fontWeight: captionNeedsAttention ? FontWeight.w700 : FontWeight.w500,
-                            color: captionNeedsAttention ? attention : AppColorsTheme.textMutedColor(context),
-                          ),
-                        ),
-                      ),
-                    ],
+          UIHelper.verticalSpace(8.h),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value == null ? '—' : NumberFormat.decimalPattern().format(value),
+              style: TextStyle(
+                fontSize: 21.sp,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
+                color: dimmed ? main.withValues(alpha: 0.45) : main,
+              ),
+            ),
+          ),
+          UIHelper.verticalSpace(2.h),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.sp,
+              height: 1.25,
+              fontWeight: FontWeight.w600,
+              color: AppColorsTheme.textMutedColor(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A tinted strip at the bottom of the card with one line per item.
+class _Footer extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final List<String> lines;
+
+  const _Footer({required this.icon, required this.color, required this.lines});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        border: Border(top: BorderSide(color: AppColorsTheme.borderColor(context))),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(18.r)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < lines.length; i++)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 4.h),
+              child: Row(
+                children: [
+                  Icon(icon, size: 14.sp, color: color),
+                  UIHelper.horizontalSpace(6.w),
+                  Expanded(
+                    child: Text(
+                      lines[i],
+                      style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: color),
+                    ),
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
-          UIHelper.horizontalSpace(10.w),
-          Text(
-            value == null ? '—' : NumberFormat.decimalPattern().format(value),
-            style: TextStyle(
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.4,
-              color: AppColorsTheme.textMainColor(context),
-            ),
-          ),
         ],
       ),
     );
