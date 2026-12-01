@@ -7,21 +7,25 @@ import 'package:provider/provider.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../common_widget/hero_shell.dart';
 import '../../../constants/color.dart';
-import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../../finance/presentation/widgets/wallet/wallet_top_up_sheet.dart';
+import '../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../data/partner_website_api.dart';
 import '../model/partner_website_models.dart';
 import 'controllers/website_detail_controller.dart';
-import 'website_categories_screen.dart';
-import 'website_products_screen.dart';
+import 'website_detail_actions.dart';
 import 'widgets/partner_ui.dart';
-import 'widgets/website_detail_sections.dart';
+import 'widgets/website_detail/website_billing_card.dart';
+import 'widgets/website_detail/website_manage_actions.dart';
+import 'widgets/website_detail/website_overview_card.dart';
+import 'widgets/website_detail/website_storefront_card.dart';
+import 'widgets/website_detail/website_term_card.dart';
 
-/// One partner website (step 3 of the partner websites guide): status,
-/// manage (products, categories), charges paid from the wallet, domain and
-/// hosting renewals, connection with Sync now, maintenance mode and
-/// history. Writes show the website they return straight away.
+/// One partner website (step 3 of the partner websites guide), in sections:
+/// overview, Manage store (products, categories), Billing (wallet and
+/// charges), Domain & hosting (renewals), Storefront (connection, Sync now,
+/// maintenance) and Activity. State lives in [WebsiteDetailController]; what
+/// the buttons do in [WebsiteDetailActions]. Writes show the website they
+/// return straight away.
 class WebsiteDetailScreen extends StatelessWidget {
   final String websiteId;
 
@@ -89,169 +93,81 @@ class _WebsiteDetailView extends StatelessWidget {
       return PartnerErrorView(message: controller.error!, onRetry: controller.load);
     }
 
-    final gap = UIHelper.verticalSpace(14.h);
+    final actions = WebsiteDetailActions(context, controller);
+    final canManage = website.can.manage;
+
     return RefreshIndicator(
       color: primaryOrange,
       onRefresh: controller.load,
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
         children: [
+          WebsiteOverviewCard(website: website),
           WebsiteNoticeBanner(website: website),
-          if (website.can.manage) ...[
-            WebsiteManageGrid(
-              onProducts: () => WebsiteProductsScreen.open(context, website: website, api: controller.api),
-              onCategories: () => WebsiteCategoriesScreen.open(context, websiteId: website.id, websiteName: website.name, api: controller.api),
+          if (canManage) ...[
+            _Section(title: 'Manage store'.tr),
+            WebsiteManageActions(
+              onProducts: () => actions.openProducts(website),
+              onCategories: () => actions.openCategories(website),
             ),
-            gap,
           ],
-          WebsiteChargesCard(
+          _Section(title: 'Billing'.tr),
+          WebsiteBillingCard(
             website: website,
             isBusy: controller.isBusy,
-            onPay: (charge) => _payCharge(context, controller, charge),
-            onTopUp: () => WalletTopUpSheet.show(context, onToppedUp: controller.load),
+            onPay: actions.payCharge,
+            onTopUp: actions.topUp,
           ),
-          gap,
-          WebsiteDomainsCard(
-            website: website,
+          _Section(title: 'Domain & hosting'.tr),
+          WebsiteTermCard(
+            title: 'Domain'.tr,
+            icon: Icons.language_rounded,
+            terms: [for (final d in website.domains) WebsiteTerm.domain(d)],
+            emptyText: 'No domain term yet.'.tr,
+            canRenew: website.can.pay,
             isBusy: controller.isBusy,
-            onRenew: (domain) => _confirmAndRun(
-              context,
-              title: 'Renew domain?'.tr,
-              message: '${'Renew'.tr} ${domain.domain}${domain.fee == null ? '' : ' · ${domain.fee!.display}'}. ${'Paid from your wallet.'.tr}',
-              confirmLabel: 'Renew'.tr,
-              success: 'Domain renewed.'.tr,
-              action: () => controller.renewDomain(domain),
-            ),
+            onRenew: actions.renewDomain,
           ),
-          gap,
-          WebsiteHostingsCard(
-            website: website,
+          UIHelper.verticalSpace(12.h),
+          WebsiteTermCard(
+            title: 'Hosting'.tr,
+            icon: Icons.dns_rounded,
+            terms: [for (final h in website.hostings) WebsiteTerm.hosting(h)],
+            emptyText: 'No hosting term has started yet.'.tr,
+            canRenew: website.can.pay,
             isBusy: controller.isBusy,
-            onRenew: (hosting) => _confirmAndRun(
-              context,
-              title: 'Renew hosting?'.tr,
-              message: '${'Renew'.tr} ${hosting.plan}${hosting.fee == null ? '' : ' · ${hosting.fee!.display}'}. ${'Paid from your wallet.'.tr}',
-              confirmLabel: 'Renew'.tr,
-              success: 'Hosting renewed.'.tr,
-              action: () => controller.renewHosting(hosting),
-            ),
+            onRenew: actions.renewHosting,
           ),
-          gap,
-          WebsiteConnectionCard(
+          _Section(title: 'Storefront'.tr),
+          WebsiteStorefrontCard(
             website: website,
             syncing: controller.isBusy('sync'),
-            onSync: website.can.manage ? () => _report(controller.sync(), success: 'Sync started. Your storefront will update shortly.'.tr) : null,
+            maintenanceBusy: controller.isBusy('maintenance'),
+            onSync: canManage ? actions.sync : null,
+            onMaintenanceChanged: canManage ? actions.setMaintenance : null,
           ),
-          if (website.can.manage) ...[
-            gap,
-            WebsiteMaintenanceCard(
-              website: website,
-              busy: controller.isBusy('maintenance'),
-              onChanged: (enabled) => _setMaintenance(context, controller, enabled),
-            ),
+          if (website.history.isNotEmpty) ...[
+            _Section(title: 'Activity'.tr),
+            WebsiteActivityCard(website: website),
           ],
-          if (website.history.isNotEmpty) ...[gap, WebsiteHistoryCard(website: website)],
         ],
       ),
     );
   }
+}
 
-  Future<void> _payCharge(BuildContext context, WebsiteDetailController controller, WebsiteCharge charge) async {
-    final wallet = controller.detail?.walletAvailable?.display;
-    await _confirmAndRun(
-      context,
-      title: 'Pay this charge?'.tr,
-      message: '${charge.typeLabel} · ${charge.amount?.display ?? ''}\n'
-          '${'Paid from your wallet.'.tr}${wallet == null ? '' : ' ${'Available'.tr}: $wallet'}',
-      confirmLabel: 'Pay'.tr,
-      success: 'Charge paid.'.tr,
-      action: () => controller.payCharge(charge),
-      onError: () => _offerTopUp(context, controller),
+/// The app's section header (orange bar + title), with room above it.
+class _Section extends StatelessWidget {
+  final String title;
+
+  const _Section({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(top: 24.h, bottom: 12.h),
+      child: DashboardSectionHeader(title: title),
     );
-  }
-
-  /// After a refused payment (usually a short wallet), offer a top-up.
-  void _offerTopUp(BuildContext context, WebsiteDetailController controller) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text('Not enough in your wallet? Top up, then pay again.'.tr),
-        action: SnackBarAction(
-          label: 'Top up'.tr,
-          textColor: secondaryOrange,
-          onPressed: () => WalletTopUpSheet.show(context, onToppedUp: controller.load),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _setMaintenance(BuildContext context, WebsiteDetailController controller, bool enabled) async {
-    if (!enabled) {
-      await _confirmAndRun(
-        context,
-        title: 'Turn off maintenance?'.tr,
-        message: 'Your storefront will be open to visitors again.'.tr,
-        confirmLabel: 'Turn off'.tr,
-        success: 'Maintenance mode is off.'.tr,
-        action: () => controller.setMaintenance(false),
-      );
-      return;
-    }
-    final message = await _askMaintenanceMessage(context);
-    if (message == null) return; // cancelled
-    await _report(controller.setMaintenance(true, message: message), success: 'Maintenance mode is on.'.tr);
-  }
-
-  /// Optional message for visitors; null when cancelled.
-  Future<String?> _askMaintenanceMessage(BuildContext context) {
-    final input = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColorsTheme.cardBg(context),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
-        title: Text('Turn on maintenance?'.tr, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800)),
-        content: TextField(
-          controller: input,
-          maxLines: 3,
-          maxLength: 255,
-          decoration: InputDecoration(hintText: 'Message for visitors (optional)'.tr),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text('Cancel'.tr)),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, input.text),
-            style: TextButton.styleFrom(foregroundColor: primaryOrange),
-            child: Text('Turn on'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ],
-      ),
-    ).whenComplete(input.dispose);
-  }
-
-  Future<void> _confirmAndRun(
-    BuildContext context, {
-    required String title,
-    required String message,
-    required String confirmLabel,
-    required String success,
-    required Future<String?> Function() action,
-    VoidCallback? onError,
-  }) async {
-    final ok = await PartnerUi.confirm(context, title: title, message: message, confirmLabel: confirmLabel);
-    if (!ok) return;
-    final failed = await _report(action(), success: success);
-    if (failed) onError?.call();
-  }
-
-  /// Shows the outcome; true when the action failed.
-  Future<bool> _report(Future<String?> result, {required String success}) async {
-    final error = await result;
-    if (error == null) {
-      ToastUtil.showSuccessMessage(success);
-      return false;
-    }
-    ToastUtil.showErrorMessage(error);
-    return true;
   }
 }

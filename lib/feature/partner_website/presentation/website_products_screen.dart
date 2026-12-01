@@ -30,12 +30,27 @@ class WebsiteProductsScreen extends StatelessWidget {
   /// The API to use (the app's by default).
   final PartnerWebsiteApi? api;
 
-  const WebsiteProductsScreen({super.key, required this.websiteId, required this.websiteName, this.api});
+  const WebsiteProductsScreen({
+    super.key,
+    required this.websiteId,
+    required this.websiteName,
+    this.api,
+  });
 
-  static Future<void> open(BuildContext context, {required WebsiteDetail website, PartnerWebsiteApi? api}) => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => WebsiteProductsScreen(websiteId: website.id, websiteName: website.name, api: api)),
-      );
+  static Future<void> open(
+    BuildContext context, {
+    required WebsiteDetail website,
+    PartnerWebsiteApi? api,
+  }) => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => WebsiteProductsScreen(
+        websiteId: website.id,
+        websiteName: website.name,
+        api: api,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -61,13 +76,15 @@ class _ProductsViewState extends State<_ProductsView> {
   final _search = TextEditingController();
   Timer? _debounce;
 
-  WebsiteProductsController get _controller => context.read<WebsiteProductsController>();
+  WebsiteProductsController get _controller =>
+      context.read<WebsiteProductsController>();
 
   @override
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _controller.loadMore();
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300)
+        _controller.loadMore();
     });
   }
 
@@ -81,7 +98,10 @@ class _ProductsViewState extends State<_ProductsView> {
 
   void _onSearch(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), () => _controller.setSearch(value));
+    _debounce = Timer(
+      const Duration(milliseconds: 400),
+      () => _controller.setSearch(value),
+    );
   }
 
   String _subtitle(WebsiteProductsController c) {
@@ -95,7 +115,11 @@ class _ProductsViewState extends State<_ProductsView> {
   /// Products added on Choose products (`POST`) show at once, then the list
   /// reloads from the server (`GET`) so counts, filters and order are right.
   Future<void> _chooseProducts() async {
-    final added = await ChooseProductsScreen.open(context, websiteId: widget.websiteId, api: _controller.api);
+    final added = await ChooseProductsScreen.open(
+      context,
+      websiteId: widget.websiteId,
+      api: _controller.api,
+    );
     if (!mounted || added.isEmpty) return;
     for (final selection in added) {
       _controller.addSelection(selection);
@@ -108,7 +132,9 @@ class _ProductsViewState extends State<_ProductsView> {
     if (error != null) {
       ToastUtil.showErrorMessage(error.tr);
     } else {
-      ToastUtil.showSuccessMessage((product.isPublished ? 'Taken off sale.' : 'Now on sale.').tr);
+      ToastUtil.showSuccessMessage(
+        (product.isPublished ? 'Taken off sale.' : 'Now on sale.').tr,
+      );
     }
   }
 
@@ -128,7 +154,8 @@ class _ProductsViewState extends State<_ProductsView> {
     final ok = await PartnerUi.confirm(
       context,
       title: 'Stop selling this product?'.tr,
-      message: '${product.name}\n${'It is removed from this website only. The catalogue product is not changed.'.tr}',
+      message:
+          '${product.name}\n${'It is removed from this website only. The catalogue product is not changed.'.tr}',
       confirmLabel: 'Stop selling'.tr,
       destructive: true,
     );
@@ -154,7 +181,10 @@ class _ProductsViewState extends State<_ProductsView> {
           backgroundColor: primaryOrange,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded),
-          label: Text('Choose products'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+          label: Text(
+            'Choose products'.tr,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
         ),
         body: Column(
           children: [
@@ -165,7 +195,12 @@ class _ProductsViewState extends State<_ProductsView> {
                 icon: Icons.category_outlined,
                 tooltip: 'Categories'.tr,
                 onTap: () async {
-                  await WebsiteCategoriesScreen.open(context, websiteId: widget.websiteId, websiteName: widget.websiteName, api: _controller.api);
+                  await WebsiteCategoriesScreen.open(
+                    context,
+                    websiteId: widget.websiteId,
+                    websiteName: widget.websiteName,
+                    api: _controller.api,
+                  );
                   if (mounted) _controller.loadCategories(force: true);
                 },
               ),
@@ -180,9 +215,12 @@ class _ProductsViewState extends State<_ProductsView> {
 
   Widget _list(WebsiteProductsController c) {
     if (c.isLoading && c.products.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: primaryOrange));
+      return const Center(
+        child: CircularProgressIndicator(color: primaryOrange),
+      );
     }
-    if (c.error != null && c.products.isEmpty) return PartnerErrorView(message: c.error!, onRetry: c.refresh);
+    if (c.error != null && c.products.isEmpty)
+      return PartnerErrorView(message: c.error!, onRetry: c.refresh);
 
     return RefreshIndicator(
       color: primaryOrange,
@@ -194,34 +232,76 @@ class _ProductsViewState extends State<_ProductsView> {
                 UIHelper.verticalSpace(80.h),
                 EmptyStateWidget(
                   icon: Icons.inventory_2_outlined,
-                  message: (c.search.isNotEmpty || c.status != null ? 'No products match' : 'No products yet').tr,
-                  subtitle: 'Choose products from the catalogue, set their price and publish them.'.tr,
+                  message:
+                      (c.search.isNotEmpty || c.status != null
+                              ? 'No products match'
+                              : 'No products yet')
+                          .tr,
+                  subtitle: 'Choose products from the catalogue, set their price and publish them.'
+                      .tr,
                 ),
               ],
             )
-          : ListView.builder(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 96.h),
-              itemCount: c.products.length + (c.hasMore ? 1 : 0),
-              itemBuilder: (_, index) {
-                if (index >= c.products.length) {
-                  return Padding(
-                    padding: EdgeInsets.all(16.w),
-                    child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: primaryOrange)),
-                  );
-                }
-                final product = c.products[index];
-                return WebsiteProductCard(
-                  product: product,
-                  busy: c.isBusy(product.id),
-                  publishBlocked: c.publishing.isFull,
-                  onTogglePublished: () => _togglePublished(product),
-                  onEdit: () => _edit(product),
-                  onRemove: () => _remove(product),
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 720;
+                final contentWidth = constraints.maxWidth > 1200
+                    ? 1200.0
+                    : constraints.maxWidth;
+                return Center(
+                  child: SizedBox(
+                    width: contentWidth,
+                    child: wide
+                        ? GridView.builder(
+                            controller: _scroll,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 96.h),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: constraints.maxWidth >= 1080
+                                      ? 3
+                                      : 2,
+                                  crossAxisSpacing: 12.w,
+                                  mainAxisSpacing: 12.h,
+                                  mainAxisExtent: 224.h,
+                                ),
+                            itemCount: c.products.length + (c.hasMore ? 1 : 0),
+                            itemBuilder: (_, index) => _gridItem(c, index),
+                          )
+                        : ListView.builder(
+                            controller: _scroll,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 96.h),
+                            itemCount: c.products.length + (c.hasMore ? 1 : 0),
+                            itemBuilder: (_, index) => _gridItem(c, index),
+                          ),
+                  ),
                 );
               },
             ),
+    );
+  }
+
+  Widget _gridItem(WebsiteProductsController c, int index) {
+    if (index >= c.products.length) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: primaryOrange,
+          ),
+        ),
+      );
+    }
+    final product = c.products[index];
+    return WebsiteProductCard(
+      product: product,
+      busy: c.isBusy(product.id),
+      publishBlocked: c.publishing.isFull,
+      onTogglePublished: () => _togglePublished(product),
+      onEdit: () => _edit(product),
+      onRemove: () => _remove(product),
     );
   }
 }
@@ -232,13 +312,21 @@ class _Filters extends StatelessWidget {
   final TextEditingController search;
   final ValueChanged<String> onSearch;
 
-  const _Filters({required this.controller, required this.search, required this.onSearch});
+  const _Filters({
+    required this.controller,
+    required this.search,
+    required this.onSearch,
+  });
 
   @override
   Widget build(BuildContext context) {
     final statuses = controller.statuses.isNotEmpty
         ? controller.statuses
-        : const [FilterOption('selected', 'Selected'), FilterOption('published', 'Published'), FilterOption('unpublished', 'Unpublished')];
+        : const [
+            FilterOption('selected', 'Selected'),
+            FilterOption('published', 'Published'),
+            FilterOption('unpublished', 'Unpublished'),
+          ];
 
     Widget chip(String label, String? value) {
       final selected = controller.status == value;
@@ -250,49 +338,86 @@ class _Filters extends StatelessWidget {
           showCheckmark: false,
           selectedColor: primaryOrange,
           backgroundColor: AppColorsTheme.cardBg(context),
-          side: BorderSide(color: selected ? primaryOrange : AppColorsTheme.borderColor(context)),
+          side: BorderSide(
+            color: selected
+                ? primaryOrange
+                : AppColorsTheme.borderColor(context),
+          ),
           labelStyle: TextStyle(
             fontSize: 12.sp,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : AppColorsTheme.textMainColor(context),
+            color: selected
+                ? Colors.white
+                : AppColorsTheme.textMainColor(context),
           ),
           onSelected: (_) => controller.setStatus(value),
         ),
       );
     }
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
-      child: Column(
-        children: [
-          TextField(
-            controller: search,
-            onChanged: onSearch,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: 'Search by product name or SKU'.tr,
-              prefixIcon: const Icon(Icons.search_rounded),
-              filled: true,
-              fillColor: AppColorsTheme.cardBg(context),
-              isDense: true,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: BorderSide(color: AppColorsTheme.borderColor(context))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: BorderSide(color: AppColorsTheme.borderColor(context))),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: const BorderSide(color: primaryOrange)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth > 1200
+            ? 1200.0
+            : constraints.maxWidth;
+        return Center(
+          child: SizedBox(
+            width: width,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
+              child: Container(
+                padding: EdgeInsets.all(10.w),
+                decoration: BoxDecoration(
+                  color: AppColorsTheme.cardBg(context),
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(
+                    color: AppColorsTheme.borderColor(context),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: search,
+                      onChanged: onSearch,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: 'Search by product name or SKU'.tr,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        filled: true,
+                        fillColor: AppColorsTheme.innerCardBg(context),
+                        isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          borderSide: const BorderSide(color: primaryOrange),
+                        ),
+                      ),
+                    ),
+                    UIHelper.verticalSpace(8.h),
+                    SizedBox(
+                      height: 36.h,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          chip('All'.tr, null),
+                          for (final s in statuses) chip(s.label.tr, s.value),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          UIHelper.verticalSpace(10.h),
-          SizedBox(
-            height: 36.h,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                chip('All'.tr, null),
-                for (final s in statuses) chip(s.label.tr, s.value),
-              ],
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

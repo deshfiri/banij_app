@@ -1,3 +1,4 @@
+import 'package:bbnij/constants/color.dart';
 import 'package:bbnij/feature/partner_website/data/partner_website_api.dart';
 import 'package:bbnij/feature/partner_website/model/partner_website_models.dart';
 import 'package:bbnij/feature/partner_website/presentation/controllers/choose_products_controller.dart';
@@ -7,6 +8,7 @@ import 'package:bbnij/feature/partner_website/presentation/controllers/website_p
 import 'package:bbnij/feature/partner_website/presentation/website_detail_screen.dart';
 import 'package:bbnij/feature/partner_website/presentation/website_products_screen.dart';
 import 'package:bbnij/feature/partner_website/presentation/widgets/edit_website_product_sheet.dart';
+import 'package:bbnij/feature/partner_website/presentation/widgets/website_detail/website_overview_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -429,6 +431,29 @@ void main() {
       expect(find.textContaining('1 of 200 published'), findsOneWidget);
     });
   }
+
+  test('term urgency: colour by days left, share of the term still to run', () {
+    expect(TermUrgency.color(5), errorRed);
+    expect(TermUrgency.color(30), warningYellow);
+    expect(TermUrgency.color(200), successGreen);
+    final start = DateTime(2026, 1, 1);
+    final end = DateTime(2027, 1, 1); // 365 days
+    expect(TermUrgency.remaining(start, end, 73), closeTo(0.2, 0.001));
+    expect(TermUrgency.remaining(start, end, 999), 1.0);
+    expect(TermUrgency.remaining(null, end, 10), isNull);
+  });
+
+  testWidgets('detail screen: overview figures and sections', (tester) async {
+    await pumpScreen(tester, WebsiteDetailScreen(websiteId: 'W1', api: FakeApi()));
+    expect(tester.takeException(), isNull);
+    expect(find.text('1 charge'), findsOneWidget); // one unpaid charge
+    expect(find.text('Not started'), findsOneWidget); // no hosting term yet
+    for (final section in ['Manage store', 'Billing', 'Domain & hosting', 'Storefront']) {
+      expect(find.text(section), findsOneWidget, reason: section);
+    }
+    expect(find.text('Wallet balance'), findsOneWidget);
+    expect(find.text('Maintenance mode'), findsOneWidget);
+  });
 
   testWidgets('adding products (POST) re-fetches the list (GET)', (tester) async {
     final api = FakeApi();
