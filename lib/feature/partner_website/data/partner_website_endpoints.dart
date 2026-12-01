@@ -8,6 +8,10 @@ abstract final class PartnerWebsiteEndPoints {
   static String maintenance(String website) => '/websites/$website/maintenance';
   static String sync(String website) => '/websites/$website/sync';
 
+  static String settings(String website) => '/websites/$website/settings';
+  static String settingsImage(String website, String asset) => '/websites/$website/settings/$asset';
+  static String smsVerification(String website) => '/websites/$website/settings/sms-verification';
+
   static String products(String website) => '/websites/$website/products';
   static String product(String website, String selection) => '/websites/$website/products/$selection';
   static String publication(String website, String selection) => '/websites/$website/products/$selection/publication';

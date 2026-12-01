@@ -37,11 +37,18 @@ class WebsiteOverviewCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 44.w,
-                height: 44.w,
+                width: 46.w,
+                height: 46.w,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [primaryOrange, secondaryOrange]),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [primaryOrange, secondaryOrange],
+                  ),
                   borderRadius: BorderRadius.circular(14.r),
+                  boxShadow: [
+                    BoxShadow(color: primaryOrange.withValues(alpha: 0.28), blurRadius: 10.r, offset: const Offset(0, 4)),
+                  ],
                 ),
                 child: Icon(Icons.storefront_rounded, color: Colors.white, size: 22.sp),
               ),
@@ -54,96 +61,141 @@ class WebsiteOverviewCard extends StatelessWidget {
                       website.host.isEmpty ? website.name : website.host,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: main),
+                      style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: main),
                     ),
-                    UIHelper.verticalSpace(4.h),
-                    Row(
-                      children: [
-                        Icon(Icons.circle, size: 8.sp, color: liveColor),
-                        UIHelper.horizontalSpace(6.w),
-                        Flexible(
-                          child: Text(
-                            (website.isLive ? 'Live — open to customers' : 'Not open to customers yet').tr,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w600, color: liveColor),
+                    UIHelper.verticalSpace(5.h),
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                      decoration: BoxDecoration(
+                        color: liveColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.circle, size: 7.sp, color: liveColor),
+                          UIHelper.horizontalSpace(5.w),
+                          Flexible(
+                            child: Text(
+                              (website.isLive ? 'Live — open to customers' : 'Not open to customers yet').tr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w700, color: liveColor),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              if (website.host.isNotEmpty)
-                IconButton(
-                  tooltip: 'Copy address'.tr,
-                  onPressed: _copyAddress,
-                  icon: Icon(Icons.copy_rounded, size: 18.sp, color: primaryOrange),
+              if (website.host.isNotEmpty) ...[
+                UIHelper.horizontalSpace(8.w),
+                Material(
+                  color: AppColorsTheme.innerCardBg(context),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'Copy address'.tr,
+                    onPressed: _copyAddress,
+                    icon: Icon(Icons.copy_rounded, size: 17.sp, color: primaryOrange),
+                  ),
                 ),
+              ],
             ],
           ),
-          UIHelper.verticalSpace(14.h),
-          Row(
-            children: [
-              Expanded(child: _toPay(context)),
-              UIHelper.horizontalSpace(8.w),
-              Expanded(child: _daysLeft(context, 'Domain'.tr, website.domains.firstOrNull?.daysRemaining, hasTerm: website.domains.isNotEmpty)),
-              UIHelper.horizontalSpace(8.w),
-              Expanded(child: _daysLeft(context, 'Hosting'.tr, website.hostings.firstOrNull?.daysRemaining, hasTerm: website.hostings.isNotEmpty)),
-            ],
+          UIHelper.verticalSpace(16.h),
+          Container(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            decoration: BoxDecoration(
+              color: AppColorsTheme.innerCardBg(context),
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: AppColorsTheme.borderColor(context)),
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(child: _toPay(context)),
+                  _divider(context),
+                  Expanded(
+                    child: _daysLeft(context, Icons.language_rounded, 'Domain'.tr, website.domains.firstOrNull?.daysRemaining,
+                        hasTerm: website.domains.isNotEmpty),
+                  ),
+                  _divider(context),
+                  Expanded(
+                    child: _daysLeft(context, Icons.dns_rounded, 'Hosting'.tr, website.hostings.firstOrNull?.daysRemaining,
+                        hasTerm: website.hostings.isNotEmpty),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
+  Widget _divider(BuildContext context) =>
+      VerticalDivider(width: 1, thickness: 1, color: AppColorsTheme.borderColor(context));
+
   Widget _toPay(BuildContext context) {
     final unpaid = website.outstandingCharges.length;
     return _Stat(
+      icon: Icons.receipt_long_rounded,
       label: 'To pay'.tr,
       value: unpaid == 0 ? 'All paid'.tr : '$unpaid ${(unpaid == 1 ? 'charge' : 'charges').tr}',
       color: unpaid == 0 ? successGreen : warningYellow,
     );
   }
 
-  Widget _daysLeft(BuildContext context, String label, int? days, {required bool hasTerm}) {
+  Widget _daysLeft(BuildContext context, IconData icon, String label, int? days, {required bool hasTerm}) {
     if (!hasTerm || days == null) {
-      return _Stat(label: label, value: hasTerm ? '—' : 'Not started'.tr, color: AppColorsTheme.textMutedColor(context));
+      return _Stat(icon: icon, label: label, value: hasTerm ? '—' : 'Not started'.tr, color: null);
     }
-    return _Stat(label: label, value: '$days ${'days left'.tr}', color: TermUrgency.color(days));
+    return _Stat(icon: icon, label: label, value: '$days ${'days left'.tr}', color: TermUrgency.color(days));
   }
 }
 
+/// One figure in the overview strip: label with a small icon, value below
+/// (coloured when it signals something, plain otherwise).
 class _Stat extends StatelessWidget {
+  final IconData icon;
   final String label;
   final String value;
-  final Color color;
+  final Color? color;
 
-  const _Stat({required this.label, required this.value, required this.color});
+  const _Stat({required this.icon, required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: color.withValues(alpha: 0.22)),
-      ),
+    final muted = AppColorsTheme.textMutedColor(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 10.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w600, color: AppColorsTheme.textMutedColor(context)),
+          Row(
+            children: [
+              Icon(icon, size: 13.sp, color: color ?? muted),
+              UIHelper.horizontalSpace(4.w),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w600, color: muted),
+                ),
+              ),
+            ],
           ),
-          UIHelper.verticalSpace(3.h),
+          UIHelper.verticalSpace(5.h),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value, maxLines: 1, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w900, color: color)),
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w900, color: color ?? muted),
+            ),
           ),
         ],
       ),

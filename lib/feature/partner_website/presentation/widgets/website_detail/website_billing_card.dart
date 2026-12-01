@@ -31,14 +31,23 @@ class WebsiteBillingCard extends StatelessWidget {
     final divider = Divider(height: 1, color: AppColorsTheme.borderColor(context));
 
     return PartnerSectionCard(
-      title: 'Charges'.tr,
-      icon: Icons.receipt_long_rounded,
-      trailing: outstanding.isEmpty ? null : PartnerStatusChip(label: '${outstanding.length} ${'unpaid'.tr}', status: 'due'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _WalletStrip(available: website.walletAvailable?.display, onTopUp: onTopUp),
-          UIHelper.verticalSpace(8.h),
+          UIHelper.verticalSpace(14.h),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  (outstanding.isEmpty ? 'Charges' : 'Unpaid charges').tr.toUpperCase(),
+                  style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: muted),
+                ),
+              ),
+              if (outstanding.isNotEmpty) PartnerStatusChip(label: '${outstanding.length} ${'unpaid'.tr}', status: 'due'),
+            ],
+          ),
+          UIHelper.verticalSpace(4.h),
           if (outstanding.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 10.h),

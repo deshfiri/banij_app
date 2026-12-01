@@ -6,95 +6,122 @@ import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 
-/// "Manage store": Products and Categories (shown when `can.manage`).
+/// "Manage store": the website administration shortcuts as one grouped
+/// list (icon, name, what it does, chevron), like a settings menu.
 class WebsiteManageActions extends StatelessWidget {
   final VoidCallback onProducts;
   final VoidCallback onCategories;
+  final VoidCallback onOrders;
+  final VoidCallback onSettings;
+  final VoidCallback onIntegration;
 
-  const WebsiteManageActions({super.key, required this.onProducts, required this.onCategories});
+  const WebsiteManageActions({
+    super.key,
+    required this.onProducts,
+    required this.onCategories,
+    required this.onOrders,
+    required this.onSettings,
+    required this.onIntegration,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _ActionTile(
-              icon: Icons.inventory_2_rounded,
-              title: 'Products'.tr,
-              subtitle: 'Add, price & publish'.tr,
-              onTap: onProducts,
-            ),
+    final items = [
+      _ManageItem(Icons.inventory_2_rounded, 'Products'.tr, 'Add, price & publish'.tr, primaryOrange, onProducts),
+      _ManageItem(Icons.category_rounded, 'Categories'.tr, 'Organise your store'.tr, infoBlue, onCategories),
+      _ManageItem(Icons.receipt_long_rounded, 'Website orders'.tr, 'View website sales'.tr, successGreen, onOrders),
+      _ManageItem(Icons.tune_rounded, 'Website settings'.tr, 'Store and sync options'.tr, const Color(0xFF8B5CF6), onSettings),
+      _ManageItem(Icons.extension_rounded, 'Integration'.tr, 'Store connection tools'.tr, const Color(0xFF0EA5E9), onIntegration),
+    ];
+    final radius = BorderRadius.circular(18.r);
+
+    return Container(
+      decoration: DashboardCardDecoration.of(context, radius: 18),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: 66.w,
+                    endIndent: 16.w,
+                    color: AppColorsTheme.borderColor(context),
+                  ),
+                _ManageRow(item: items[i]),
+              ],
+            ],
           ),
-          UIHelper.horizontalSpace(12.w),
-          Expanded(
-            child: _ActionTile(
-              icon: Icons.category_rounded,
-              title: 'Categories'.tr,
-              subtitle: 'Organise your store'.tr,
-              onTap: onCategories,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _ActionTile extends StatelessWidget {
+class _ManageItem {
   final IconData icon;
   final String title;
   final String subtitle;
+  final Color color;
   final VoidCallback onTap;
 
-  const _ActionTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _ManageItem(this.icon, this.title, this.subtitle, this.color, this.onTap);
+}
+
+class _ManageRow extends StatelessWidget {
+  final _ManageItem item;
+
+  const _ManageRow({required this.item});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18.r),
-        child: Ink(
-          padding: EdgeInsets.all(14.w),
-          decoration: DashboardCardDecoration.of(context, radius: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    return InkWell(
+      onTap: item.onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        child: Row(
+          children: [
+            Container(
+              width: 38.w,
+              height: 38.w,
+              decoration: BoxDecoration(
+                color: item.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(11.r),
+              ),
+              child: Icon(item.icon, color: item.color, size: 19.sp),
+            ),
+            UIHelper.horizontalSpace(12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 40.w,
-                    height: 40.w,
-                    decoration: BoxDecoration(
-                      color: primaryOrange.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12.r),
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w800,
+                      color: AppColorsTheme.textMainColor(context),
                     ),
-                    child: Icon(icon, color: primaryOrange, size: 20.sp),
                   ),
-                  const Spacer(),
-                  Container(
-                    padding: EdgeInsets.all(4.w),
-                    decoration: BoxDecoration(color: primaryOrange.withValues(alpha: 0.1), shape: BoxShape.circle),
-                    child: Icon(Icons.arrow_forward_rounded, size: 14.sp, color: primaryOrange),
+                  UIHelper.verticalSpace(2.h),
+                  Text(
+                    item.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5.sp, color: AppColorsTheme.textMutedColor(context)),
                   ),
                 ],
               ),
-              UIHelper.verticalSpace(12.h),
-              Text(
-                title,
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
-              ),
-              UIHelper.verticalSpace(2.h),
-              Text(
-                subtitle,
-                maxLines: 2,
-                style: TextStyle(fontSize: 11.5.sp, height: 1.3, color: AppColorsTheme.textMutedColor(context)),
-              ),
-            ],
-          ),
+            ),
+            UIHelper.horizontalSpace(8.w),
+            Icon(Icons.chevron_right_rounded, size: 22.sp, color: AppColorsTheme.textMutedColor(context)),
+          ],
         ),
       ),
     );

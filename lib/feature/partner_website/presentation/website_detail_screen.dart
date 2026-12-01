@@ -8,7 +8,6 @@ import '../../../common_widget/hero_page_header.dart';
 import '../../../common_widget/hero_shell.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../data/partner_website_api.dart';
 import '../model/partner_website_models.dart';
 import 'controllers/website_detail_controller.dart';
@@ -36,12 +35,29 @@ class WebsiteDetailScreen extends StatelessWidget {
   /// The API to use (the app's by default).
   final PartnerWebsiteApi? api;
 
-  const WebsiteDetailScreen({super.key, required this.websiteId, this.initialName, this.initialHost, this.api});
+  const WebsiteDetailScreen({
+    super.key,
+    required this.websiteId,
+    this.initialName,
+    this.initialHost,
+    this.api,
+  });
 
-  static Future<void> open(BuildContext context, {required String websiteId, String? name, String? host}) {
+  static Future<void> open(
+    BuildContext context, {
+    required String websiteId,
+    String? name,
+    String? host,
+  }) {
     return Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => WebsiteDetailScreen(websiteId: websiteId, initialName: name, initialHost: host)),
+      MaterialPageRoute(
+        builder: (_) => WebsiteDetailScreen(
+          websiteId: websiteId,
+          initialName: name,
+          initialHost: host,
+        ),
+      ),
     );
   }
 
@@ -49,7 +65,10 @@ class WebsiteDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => WebsiteDetailController(websiteId, api: api)..load(),
-      child: _WebsiteDetailView(initialName: initialName, initialHost: initialHost),
+      child: _WebsiteDetailView(
+        initialName: initialName,
+        initialHost: initialHost,
+      ),
     );
   }
 }
@@ -76,7 +95,10 @@ class _WebsiteDetailView extends StatelessWidget {
               subtitle: website?.host ?? initialHost,
               badge: website == null || website.statusLabel.isEmpty
                   ? null
-                  : HeroStatusPill(label: website.statusLabel, tone: website.status),
+                  : HeroStatusPill(
+                      label: website.statusLabel,
+                      tone: website.status,
+                    ),
             ),
             Expanded(child: _body(context, controller, website)),
           ],
@@ -85,12 +107,21 @@ class _WebsiteDetailView extends StatelessWidget {
     );
   }
 
-  Widget _body(BuildContext context, WebsiteDetailController controller, WebsiteDetail? website) {
+  Widget _body(
+    BuildContext context,
+    WebsiteDetailController controller,
+    WebsiteDetail? website,
+  ) {
     if (website == null) {
       if (controller.isLoading || controller.error == null) {
-        return const Center(child: CircularProgressIndicator(color: primaryOrange));
+        return const Center(
+          child: CircularProgressIndicator(color: primaryOrange),
+        );
       }
-      return PartnerErrorView(message: controller.error!, onRetry: controller.load);
+      return PartnerErrorView(
+        message: controller.error!,
+        onRetry: controller.load,
+      );
     }
 
     final actions = WebsiteDetailActions(context, controller);
@@ -106,20 +137,23 @@ class _WebsiteDetailView extends StatelessWidget {
           WebsiteOverviewCard(website: website),
           WebsiteNoticeBanner(website: website),
           if (canManage) ...[
-            _Section(title: 'Manage store'.tr),
+            PartnerSectionHeader(title: 'Manage store'.tr),
             WebsiteManageActions(
               onProducts: () => actions.openProducts(website),
               onCategories: () => actions.openCategories(website),
+              onOrders: () => actions.openOrders(),
+              onSettings: () => actions.openSettings(website),
+              onIntegration: () => actions.openIntegration(website),
             ),
           ],
-          _Section(title: 'Billing'.tr),
+          PartnerSectionHeader(title: 'Billing'.tr),
           WebsiteBillingCard(
             website: website,
             isBusy: controller.isBusy,
             onPay: actions.payCharge,
             onTopUp: actions.topUp,
           ),
-          _Section(title: 'Domain & hosting'.tr),
+          PartnerSectionHeader(title: 'Domain & hosting'.tr),
           WebsiteTermCard(
             title: 'Domain'.tr,
             icon: Icons.language_rounded,
@@ -139,7 +173,7 @@ class _WebsiteDetailView extends StatelessWidget {
             isBusy: controller.isBusy,
             onRenew: actions.renewHosting,
           ),
-          _Section(title: 'Storefront'.tr),
+          PartnerSectionHeader(title: 'Storefront'.tr),
           WebsiteStorefrontCard(
             website: website,
             syncing: controller.isBusy('sync'),
@@ -148,26 +182,11 @@ class _WebsiteDetailView extends StatelessWidget {
             onMaintenanceChanged: canManage ? actions.setMaintenance : null,
           ),
           if (website.history.isNotEmpty) ...[
-            _Section(title: 'Activity'.tr),
+            PartnerSectionHeader(title: 'Activity'.tr),
             WebsiteActivityCard(website: website),
           ],
         ],
       ),
-    );
-  }
-}
-
-/// The app's section header (orange bar + title), with room above it.
-class _Section extends StatelessWidget {
-  final String title;
-
-  const _Section({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 24.h, bottom: 12.h),
-      child: DashboardSectionHeader(title: title),
     );
   }
 }

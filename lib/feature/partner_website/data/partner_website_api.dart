@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../networks/dio/dio.dart';
 import '../model/partner_website_models.dart';
+import '../model/website_settings_models.dart';
 import 'partner_website_endpoints.dart';
 
 /// A refused partner-website call, with a message ready to show.
@@ -11,14 +12,17 @@ class PartnerWebsiteException implements Exception {
   final String message;
   final int? statusCode;
 
-  const PartnerWebsiteException(this.message, {this.statusCode});
+  /// `422 errors.<field>`: the first message for each field.
+  final Map<String, String> fieldErrors;
+
+  const PartnerWebsiteException(this.message, {this.statusCode, this.fieldErrors = const {}});
 
   @override
   String toString() => message;
 }
 
 /// Partner website requests: website detail and its wallet payments,
-/// maintenance and sync; product selections; categories; and the
+/// maintenance and sync; storefront settings; product selections; categories; and the
 /// dropshipping catalogue to choose products from. Screens take an
 /// optional instance (tests pass a fake that implements this class).
 class PartnerWebsiteApi {
@@ -49,17 +53,61 @@ class PartnerWebsiteApi {
 
   Future<WebsiteDetail> setMaintenance(WebsiteDetail website, {required bool enabled, String? message}) async =>
       WebsiteDetail.fromJson(
-        await _send(() => putHttp(PartnerWebsiteEndPoints.maintenance(website.id), {
-              'enabled': enabled,
-              if (enabled && message != null && message.trim().isNotEmpty) 'message': message.trim(),
-            })),
+        await _send(() => putHttp(PartnerWebsiteEndPoints.maintenance(website.id), _maintenanceBody(enabled, message))),
         previous: website,
       );
+
+  static Map<String, dynamic> _maintenanceBody(bool enabled, String? message) => {
+        'enabled': enabled,
+        if (enabled && message != null && message.trim().isNotEmpty) 'message': message.trim(),
+      };
 
   /// Pushes the catalogue and stock to the storefront (once a minute).
   Future<WebsiteDetail> sync(WebsiteDetail website) async => WebsiteDetail.fromJson(
         await _send(() => postHttp(PartnerWebsiteEndPoints.sync(website.id))),
         previous: website,
+      );
+
+  // ── Storefront settings (step 4) ──────────────────────────────────────
+
+  /// The shop's profile, the `themes`, the `image_limits` and
+  /// `sms_verification`.
+  Future<WebsiteSettingsPage> settings(String website) async =>
+      WebsiteSettingsPage.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.settings(website))));
+
+  /// Saves every field (the server wants the whole form each time).
+  Future<WebsiteSettings> saveSettings(String website, WebsiteSettingsInput input) async => WebsiteSettings.fromJson(
+        await _send(() => putHttp(PartnerWebsiteEndPoints.settings(website), input.toJson())),
+      );
+
+  /// Uploads the logo or banner (`multipart/form-data`, field `image`).
+  Future<WebsiteSettings> uploadImage(
+    String website,
+    WebsiteImageAsset asset, {
+    required String filePath,
+    required String fileName,
+  }) async {
+    final form = FormData.fromMap({'image': await MultipartFile.fromFile(filePath, filename: fileName)});
+    return WebsiteSettings.fromJson(
+      await _send(() => postHttp(PartnerWebsiteEndPoints.settingsImage(website, asset.path), form)),
+    );
+  }
+
+  Future<WebsiteSettings> removeImage(String website, WebsiteImageAsset asset) async => WebsiteSettings.fromJson(
+        await _send(() => deleteHttp(PartnerWebsiteEndPoints.settingsImage(website, asset.path))),
+      );
+
+  /// Cash-on-delivery customers confirm with an SMS code at checkout.
+  Future<WebsiteSettings> setSmsVerification(String website, {required bool enabled}) async =>
+      WebsiteSettings.fromJson(
+        await _send(() => putHttp(PartnerWebsiteEndPoints.smsVerification(website), {'enabled': enabled})),
+      );
+
+  /// Maintenance mode from the settings screen (same endpoint as
+  /// [setMaintenance]); returns the website as settings.
+  Future<WebsiteSettings> setStoreMaintenance(String website, {required bool enabled, String? message}) async =>
+      WebsiteSettings.fromJson(
+        await _send(() => putHttp(PartnerWebsiteEndPoints.maintenance(website), _maintenanceBody(enabled, message))),
       );
 
   // ── Products (step 6A) ────────────────────────────────────────────────
@@ -155,10 +203,29 @@ class PartnerWebsiteApi {
             : response.data;
         return data is Map ? Map<String, dynamic>.from(data) : const {};
       }
-      throw PartnerWebsiteException(messageFor(code, response.data), statusCode: code);
+      throw PartnerWebsiteException(
+        messageFor(code, response.data),
+        statusCode: code,
+        fieldErrors: fieldErrorsFor(response.data),
+      );
     } on DioException catch (e) {
-      throw PartnerWebsiteException(messageFor(e.response?.statusCode, e.response?.data), statusCode: e.response?.statusCode);
+      throw PartnerWebsiteException(
+        messageFor(e.response?.statusCode, e.response?.data),
+        statusCode: e.response?.statusCode,
+        fieldErrors: fieldErrorsFor(e.response?.data),
+      );
     }
+  }
+
+  /// `errors.<field>` → the field's first message.
+  static Map<String, String> fieldErrorsFor(Object? data) {
+    final errors = data is Map ? data['errors'] : null;
+    if (errors is! Map) return const {};
+    return {
+      for (final entry in errors.entries)
+        if ((entry.value is List ? (entry.value as List).firstOrNull : entry.value) case final first? when '$first'.isNotEmpty)
+          '${entry.key}': '$first',
+    };
   }
 
   /// The first field error (`422 errors.<field>`), then `message`, then a

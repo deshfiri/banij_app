@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 
 /// Shared building blocks for the partner website screens.
 abstract final class PartnerUi {
@@ -61,16 +62,66 @@ abstract final class PartnerUi {
     );
     return result == true;
   }
+
+  /// Asks for an optional message for visitors before turning maintenance
+  /// on; null when cancelled.
+  static Future<String?> askMaintenanceMessage(BuildContext context) {
+    final input = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColorsTheme.cardBg(context),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
+        title: Text(
+          'Turn on maintenance?'.tr,
+          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
+        ),
+        content: TextField(
+          controller: input,
+          maxLines: 3,
+          maxLength: 255,
+          decoration: InputDecoration(hintText: 'Message for visitors (optional)'.tr),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text('Cancel'.tr)),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, input.text),
+            style: TextButton.styleFrom(foregroundColor: primaryOrange),
+            child: Text('Turn on'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
+    ).whenComplete(input.dispose);
+  }
+}
+
+/// The app's section header (orange bar + title) with room above it, for
+/// stacking sections in a partner website screen.
+class PartnerSectionHeader extends StatelessWidget {
+  final String title;
+  final bool first;
+
+  const PartnerSectionHeader({super.key, required this.title, this.first = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(top: first ? 0 : 24.h, bottom: 12.h),
+      child: DashboardSectionHeader(title: title),
+    );
+  }
 }
 
 /// Card with a title row (and optional trailing widget) above its content.
+/// Without a [title] (under a section header that already names it) the
+/// card shows only its content.
 class PartnerSectionCard extends StatelessWidget {
-  final String title;
+  final String? title;
   final IconData? icon;
   final Widget? trailing;
   final Widget child;
 
-  const PartnerSectionCard({super.key, required this.title, this.icon, this.trailing, required this.child});
+  const PartnerSectionCard({super.key, this.title, this.icon, this.trailing, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -81,22 +132,24 @@ class PartnerSectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18.sp, color: primaryOrange),
-                UIHelper.horizontalSpace(8.w),
-              ],
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
+          if (title != null) ...[
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18.sp, color: primaryOrange),
+                  UIHelper.horizontalSpace(8.w),
+                ],
+                Expanded(
+                  child: Text(
+                    title!,
+                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
+                  ),
                 ),
-              ),
-              ?trailing,
-            ],
-          ),
-          UIHelper.verticalSpace(12.h),
+                ?trailing,
+              ],
+            ),
+            UIHelper.verticalSpace(12.h),
+          ],
           child,
         ],
       ),
