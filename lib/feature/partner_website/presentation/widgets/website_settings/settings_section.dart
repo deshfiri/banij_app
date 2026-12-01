@@ -70,7 +70,7 @@ class SettingsSection extends StatelessWidget {
                       UIHelper.verticalSpace(2.h),
                       Text(
                         subtitle,
-                        maxLines: 2,
+                        maxLines: 4,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 11.5.sp, height: 1.3, color: AppColorsTheme.textMutedColor(context)),
                       ),

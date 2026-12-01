@@ -12,6 +12,16 @@ abstract final class PartnerWebsiteEndPoints {
   static String settingsImage(String website, String asset) => '/websites/$website/settings/$asset';
   static String smsVerification(String website) => '/websites/$website/settings/sms-verification';
 
+  static String integration(String website) => '/websites/$website/integration';
+  static String retryDelivery(String website, String eventId) => '/websites/$website/deliveries/$eventId/retry';
+
+  static String orders(String website) => '/websites/$website/orders';
+  static String order(String website, String order) => '/websites/$website/orders/$order';
+  static String cancelOrder(String website, String order) => '/websites/$website/orders/$order/cancellation';
+  static String orderReturns(String website, String order) => '/websites/$website/orders/$order/returns';
+  static String cancelReturn(String website, String order, String ret) =>
+      '/websites/$website/orders/$order/returns/$ret/cancellation';
+
   static String products(String website) => '/websites/$website/products';
   static String product(String website, String selection) => '/websites/$website/products/$selection';
   static String publication(String website, String selection) => '/websites/$website/products/$selection/publication';

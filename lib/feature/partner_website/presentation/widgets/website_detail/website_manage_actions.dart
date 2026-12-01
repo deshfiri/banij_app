@@ -10,7 +10,6 @@ import '../../../../dashboard/presentation/widgets/dashboard_card_decoration.dar
 /// list (icon, name, what it does, chevron), like a settings menu.
 class WebsiteManageActions extends StatelessWidget {
   final VoidCallback onProducts;
-  final VoidCallback onCategories;
   final VoidCallback onOrders;
   final VoidCallback onSettings;
   final VoidCallback onIntegration;
@@ -18,7 +17,6 @@ class WebsiteManageActions extends StatelessWidget {
   const WebsiteManageActions({
     super.key,
     required this.onProducts,
-    required this.onCategories,
     required this.onOrders,
     required this.onSettings,
     required this.onIntegration,
@@ -28,7 +26,6 @@ class WebsiteManageActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       _ManageItem(Icons.inventory_2_rounded, 'Products'.tr, 'Add, price & publish'.tr, primaryOrange, onProducts),
-      _ManageItem(Icons.category_rounded, 'Categories'.tr, 'Organise your store'.tr, infoBlue, onCategories),
       _ManageItem(Icons.receipt_long_rounded, 'Website orders'.tr, 'View website sales'.tr, successGreen, onOrders),
       _ManageItem(Icons.tune_rounded, 'Website settings'.tr, 'Store and sync options'.tr, const Color(0xFF8B5CF6), onSettings),
       _ManageItem(Icons.extension_rounded, 'Integration'.tr, 'Store connection tools'.tr, const Color(0xFF0EA5E9), onIntegration),

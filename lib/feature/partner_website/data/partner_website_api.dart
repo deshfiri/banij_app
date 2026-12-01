@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 
 import '../../../networks/dio/dio.dart';
 import '../model/partner_website_models.dart';
+import '../model/website_integration_models.dart';
+import '../model/website_order_models.dart';
 import '../model/website_settings_models.dart';
 import 'partner_website_endpoints.dart';
 
@@ -22,7 +24,8 @@ class PartnerWebsiteException implements Exception {
 }
 
 /// Partner website requests: website detail and its wallet payments,
-/// maintenance and sync; storefront settings; product selections; categories; and the
+/// maintenance and sync; storefront settings; website orders and returns;
+/// product selections; categories; and the
 /// dropshipping catalogue to choose products from. Screens take an
 /// optional instance (tests pass a fake that implements this class).
 class PartnerWebsiteApi {
@@ -108,6 +111,53 @@ class PartnerWebsiteApi {
   Future<WebsiteSettings> setStoreMaintenance(String website, {required bool enabled, String? message}) async =>
       WebsiteSettings.fromJson(
         await _send(() => putHttp(PartnerWebsiteEndPoints.maintenance(website), _maintenanceBody(enabled, message))),
+      );
+
+  // ── Storefront connection (step 8) ────────────────────────────────────
+
+  /// Credentials (key id and hint only), webhook, deliveries, failures and
+  /// the storefront's recent calls.
+  Future<WebsiteIntegration> integration(String website) async =>
+      WebsiteIntegration.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.integration(website))));
+
+  /// Resends a failed webhook (`{delivery}` is its `event_id`).
+  Future<WebsiteIntegration> retryDelivery(String website, String eventId) async => WebsiteIntegration.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.retryDelivery(website, eventId))),
+      );
+
+  /// Pushes the catalogue and stock now (once a minute; sooner is `422`).
+  Future<void> syncStorefront(String website) => _send(() => postHttp(PartnerWebsiteEndPoints.sync(website)));
+
+  // ── Website orders (step 7) ───────────────────────────────────────────
+
+  /// Newest first, 20 per page; `search` matches the order reference, the
+  /// storefront's reference or the customer's name.
+  Future<WebsiteOrdersPage> orders(String website, {String? search, String? status, int page = 1}) async {
+    final query = <String, String>{
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (status != null && status.isNotEmpty) 'status': status,
+      if (page > 1) 'page': '$page',
+    };
+    return WebsiteOrdersPage.fromJson(
+      await _send(() => getHttp(_withQuery(PartnerWebsiteEndPoints.orders(website), query))),
+    );
+  }
+
+  Future<WebsiteOrderDetail> order(String website, String order) async =>
+      WebsiteOrderDetail.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.order(website, order))));
+
+  /// Cancels an unpaid order (only when `can.cancel`).
+  Future<WebsiteOrderDetail> cancelOrder(String website, String order) async =>
+      WebsiteOrderDetail.fromJson(await _send(() => postHttp(PartnerWebsiteEndPoints.cancelOrder(website, order))));
+
+  /// Asks for a return for the customer (`201`, or `200` for a retry with
+  /// the same key). The response is the return only.
+  Future<void> requestReturn(String website, String order, ReturnRequestInput input) =>
+      _send(() => postHttp(PartnerWebsiteEndPoints.orderReturns(website, order), input.toJson()));
+
+  /// Withdraws a return before the goods come back.
+  Future<WebsiteOrderDetail> cancelReturn(String website, String order, String ret) async => WebsiteOrderDetail.fromJson(
+        await _send(() => postHttp(PartnerWebsiteEndPoints.cancelReturn(website, order, ret))),
       );
 
   // ── Products (step 6A) ────────────────────────────────────────────────

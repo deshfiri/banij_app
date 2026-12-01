@@ -20,7 +20,7 @@ import 'widgets/website_detail/website_storefront_card.dart';
 import 'widgets/website_detail/website_term_card.dart';
 
 /// One partner website (step 3 of the partner websites guide), in sections:
-/// overview, Manage store (products, categories), Billing (wallet and
+/// overview, Manage store (products, orders, settings, integration), Billing (wallet and
 /// charges), Domain & hosting (renewals), Storefront (connection, Sync now,
 /// maintenance) and Activity. State lives in [WebsiteDetailController]; what
 /// the buttons do in [WebsiteDetailActions]. Writes show the website they
@@ -140,8 +140,7 @@ class _WebsiteDetailView extends StatelessWidget {
             PartnerSectionHeader(title: 'Manage store'.tr),
             WebsiteManageActions(
               onProducts: () => actions.openProducts(website),
-              onCategories: () => actions.openCategories(website),
-              onOrders: () => actions.openOrders(),
+              onOrders: () => actions.openOrders(website),
               onSettings: () => actions.openSettings(website),
               onIntegration: () => actions.openIntegration(website),
             ),
