@@ -19,7 +19,8 @@ class BusinessTabItem {
     BusinessTabItem(
       titleKey: 'Verification',
       iconAsset: verificationIconAsset,
-      onTap: (ctx) => Navigator.pushNamed(ctx, Routes.verificationHistoryScreen),
+      onTap: (ctx) =>
+          Navigator.pushNamed(ctx, Routes.verificationHistoryScreen),
     ),
     BusinessTabItem(
       titleKey: 'Subscription',

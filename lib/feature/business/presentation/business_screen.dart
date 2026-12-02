@@ -21,11 +21,7 @@ class BusinessScreenBody extends StatelessWidget {
   /// registered app-wide, so the host must say which one owns this tab.
   final VoidCallback? onProfileTap;
 
-  const BusinessScreenBody({
-    super.key,
-    this.onOpenDrawer,
-    this.onProfileTap,
-  });
+  const BusinessScreenBody({super.key, this.onOpenDrawer, this.onProfileTap});
 
   void _handleProfileTap(BuildContext context) {
     if (onProfileTap != null) {
@@ -33,12 +29,18 @@ class BusinessScreenBody extends StatelessWidget {
       return;
     }
     try {
-      final dashProvider = Provider.of<DashboardProvider>(context, listen: false);
+      final dashProvider = Provider.of<DashboardProvider>(
+        context,
+        listen: false,
+      );
       dashProvider.setBottomNavIndex(4);
       return;
     } catch (_) {}
     try {
-      final supplierProvider = Provider.of<SupplierDashboardProvider>(context, listen: false);
+      final supplierProvider = Provider.of<SupplierDashboardProvider>(
+        context,
+        listen: false,
+      );
       supplierProvider.setBottomNavIndex(4);
       return;
     } catch (_) {}

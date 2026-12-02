@@ -21,11 +21,7 @@ class FinanceScreenBody extends StatelessWidget {
   /// registered app-wide, so the host must say which one owns this tab.
   final VoidCallback? onProfileTap;
 
-  const FinanceScreenBody({
-    super.key,
-    this.onOpenDrawer,
-    this.onProfileTap,
-  });
+  const FinanceScreenBody({super.key, this.onOpenDrawer, this.onProfileTap});
 
   void _handleProfileTap(BuildContext context) {
     if (onProfileTap != null) {
@@ -33,12 +29,18 @@ class FinanceScreenBody extends StatelessWidget {
       return;
     }
     try {
-      final dashProvider = Provider.of<DashboardProvider>(context, listen: false);
+      final dashProvider = Provider.of<DashboardProvider>(
+        context,
+        listen: false,
+      );
       dashProvider.setBottomNavIndex(4);
       return;
     } catch (_) {}
     try {
-      final supplierProvider = Provider.of<SupplierDashboardProvider>(context, listen: false);
+      final supplierProvider = Provider.of<SupplierDashboardProvider>(
+        context,
+        listen: false,
+      );
       supplierProvider.setBottomNavIndex(4);
       return;
     } catch (_) {}
@@ -59,13 +61,14 @@ class FinanceScreenBody extends StatelessWidget {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 100.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 50.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   DashboardSectionHeader(title: 'Finance tools'.tr),
-                  UIHelper.verticalSpace(14.h),
+                  UIHelper.verticalSpace(20.h),
                   QuickAccessGrid(
+                    padding: EdgeInsets.fromLTRB(8.w, 0.h, 0.w, 10.h),
                     tiles: [
                       for (final action in actions)
                         QuickAccessTile(

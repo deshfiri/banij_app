@@ -53,12 +53,7 @@ class QuickAccessSectionWidget extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 6.w),
             decoration: DashboardCardDecoration.of(context, radius: 22),
             child: Row(
-              children: [
-                for (final tile in tiles)
-                  Expanded(
-                    child: tile,
-                  ),
-              ],
+              children: [for (final tile in tiles) Expanded(child: tile)],
             ),
           ),
         ],
@@ -212,22 +207,24 @@ class QuickAccessTile extends StatelessWidget {
 /// Grid of [QuickAccessTile]s housed inside a single brand card container.
 class QuickAccessGrid extends StatelessWidget {
   final List<QuickAccessTile> tiles;
+  final EdgeInsetsGeometry? padding;
 
-  const QuickAccessGrid({super.key, required this.tiles});
+  const QuickAccessGrid({super.key, required this.tiles, this.padding});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(8.w),
+      padding: padding ?? EdgeInsets.all(8.w),
       decoration: DashboardCardDecoration.of(context, radius: 22),
       child: GridView.builder(
+        padding: EdgeInsets.only(top: 10.h),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          crossAxisSpacing: 8.w,
-          mainAxisSpacing: 8.h,
-          mainAxisExtent: 88.h,
+          crossAxisSpacing: 0.w,
+          mainAxisSpacing: 0.h,
+          mainAxisExtent: 100.h,
         ),
         itemCount: tiles.length,
         itemBuilder: (_, index) => tiles[index],

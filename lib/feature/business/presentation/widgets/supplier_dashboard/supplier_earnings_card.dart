@@ -123,7 +123,7 @@ class _Stage {
   double get amount => money?.amount ?? 0;
 }
 
-/// Increased size 3D-styled Animated Donut Ring Pie chart.
+/// A compact, professional earnings donut with a real center total.
 class _PayablesPieChart extends StatelessWidget {
   final List<_Stage> stages;
   final String total;
@@ -134,33 +134,24 @@ class _PayablesPieChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final visibleStages = stages.where((stage) => stage.amount > 0).toList();
+    final hasData = visibleStages.isNotEmpty;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 420;
         final chartSize = compact
-            ? (constraints.maxWidth * 0.72).clamp(160.0, 210.0).toDouble()
-            : (constraints.maxWidth * 0.44).clamp(160.0, 210.0).toDouble();
-        final donutRadius = 22.r;
-        final centerRadius = 34.r;
+            ? (constraints.maxWidth * 0.58).clamp(126.0, 160.0).toDouble()
+            : (constraints.maxWidth * 0.34).clamp(140.0, 170.0).toDouble();
+        final donutRadius = compact ? 20.r : 22.r;
+        final centerRadius = compact ? 34.r : 38.r;
 
-        final chartSlices = visibleStages.isEmpty
+        final chartSlices = !hasData
             ? [
                 PieChartSectionData(
-                  value: 40,
-                  color: primaryOrange,
-                  radius: donutRadius,
-                  showTitle: false,
-                ),
-                PieChartSectionData(
-                  value: 35,
-                  color: infoBlue,
-                  radius: donutRadius,
-                  showTitle: false,
-                ),
-                PieChartSectionData(
-                  value: 25,
-                  color: successGreen,
+                  value: 1,
+                  color: isDark
+                      ? const Color(0xFF3A3C56)
+                      : const Color(0xFFE8ECF2),
                   radius: donutRadius,
                   showTitle: false,
                 ),
@@ -181,53 +172,78 @@ class _PayablesPieChart extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // 3D Depth Shadow Ring
-              Container(
-                width: chartSize * 0.88,
-                height: chartSize * 0.88,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: primaryOrange.withValues(alpha: isDark ? 0.15 : 0.18),
-                      blurRadius: 18.r,
-                      spreadRadius: 2.r,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
               PieChart(
                 PieChartData(
                   startDegreeOffset: -90,
-                  sectionsSpace: 4,
+                  sectionsSpace: hasData ? 3 : 0,
                   centerSpaceRadius: centerRadius,
+                  pieTouchData: PieTouchData(enabled: false),
                   sections: chartSlices,
                 ),
-                swapAnimationDuration: const Duration(milliseconds: 800),
-                swapAnimationCurve: Curves.easeInOutBack,
+                swapAnimationDuration: const Duration(milliseconds: 650),
+                swapAnimationCurve: Curves.easeOutCubic,
               ),
-              // Center 3D Badge
               Container(
-                width: centerRadius * 1.6,
-                height: centerRadius * 1.6,
+                width: centerRadius * 1.65,
+                height: centerRadius * 1.65,
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF0F172A) : Colors.white,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
-                      blurRadius: 8.r,
-                      offset: const Offset(0, 3),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.18 : 0.06,
+                      ),
+                      blurRadius: 6.r,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: Center(
-                  child: Icon(
-                    Icons.donut_large_rounded,
-                    size: 24.sp,
-                    color: primaryOrange,
-                  ),
+                  child: hasData
+                      ? FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 6.w),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'supplier_payables_total'.tr,
+                                  style: TextStyle(
+                                    fontSize: 9.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColorsTheme.textMutedColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  total,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppColorsTheme.textMainColor(
+                                      context,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : Text(
+                          'no_earnings_yet'.tr,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                            color: AppColorsTheme.textMutedColor(context),
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -243,74 +259,30 @@ class _PayablesPieChart extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Container(
-              padding: EdgeInsets.all(16.w),
+              padding: EdgeInsets.all(10.w),
               decoration: BoxDecoration(
-                color: isDark ? AppColorsTheme.innerCardBg(context) : const Color(0xFFFFF7F2),
-                borderRadius: BorderRadius.circular(20.r),
+                color: isDark
+                    ? AppColorsTheme.cardBg(context)
+                    : const Color(0xFFFDFBF9),
+                borderRadius: BorderRadius.circular(18.r),
                 border: Border.all(
                   color: isDark
                       ? const Color(0xFF374151)
-                      : primaryOrange.withValues(alpha: 0.22),
+                      : primaryOrange.withValues(alpha: 0.16),
                   width: 1.w,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: primaryOrange.withValues(
-                      alpha: isDark ? 0.08 : 0.05,
-                    ),
-                    blurRadius: 10.r,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'supplier_payables_total'.tr,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColorsTheme.textMutedColor(context),
-                          ),
-                        ),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          total,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w900,
-                            color: AppColorsTheme.textMainColor(context),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  UIHelper.verticalSpace(10.h),
-                  Divider(
-                    height: 1,
-                    color: AppColorsTheme.borderColor(context),
-                  ),
-                  UIHelper.verticalSpace(14.h),
-                  if (compact)
-                    Column(
-                      children: [chart, UIHelper.verticalSpace(14.h), legend],
+              child: compact
+                  ? Column(
+                      children: [chart, UIHelper.verticalSpace(10.h), legend],
                     )
-                  else
-                    Row(
+                  : Row(
                       children: [
                         chart,
-                        UIHelper.horizontalSpace(20.w),
+                        UIHelper.horizontalSpace(16.w),
                         Expanded(child: legend),
                       ],
                     ),
-                ],
-              ),
             ),
           ),
         );
@@ -398,10 +370,14 @@ class _Balance extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
-        color: isDark ? AppColorsTheme.innerCardBg(context) : const Color(0xFFFFF7F2),
+        color: isDark
+            ? AppColorsTheme.innerCardBg(context)
+            : const Color(0xFFFFF7F2),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: isDark ? const Color(0xFF374151) : primaryOrange.withValues(alpha: 0.22),
+          color: isDark
+              ? const Color(0xFF374151)
+              : primaryOrange.withValues(alpha: 0.22),
           width: 1.w,
         ),
       ),
