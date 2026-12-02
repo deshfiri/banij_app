@@ -412,18 +412,11 @@ void main() {
       'supplier_qa_operations',
       'supplier_qa_wallet',
       'supplier_qa_application',
-      'supplier_qa_history',
     ]) {
       await tester.tap(find.text(label.tr));
     }
     await tester.tap(find.text('supplier_view_all'.tr));
-    expect(opened, [
-      'operations',
-      'finance',
-      'application',
-      'history',
-      'finance',
-    ]);
+    expect(opened, ['operations', 'finance', 'application', 'finance']);
   });
   testWidgets('earnings pie chart adapts to a wide dashboard layout', (
     tester,

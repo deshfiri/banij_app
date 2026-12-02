@@ -73,7 +73,9 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
 
   Widget _buildIntegratedHeroHeader(BuildContext context) {
     final dashboardProvider = context.watch<DashboardProvider>();
-    final unreadCount = context.select<NotificationProvider, int>((p) => p.unreadCount);
+    final unreadCount = context.select<NotificationProvider, int>(
+      (p) => p.unreadCount,
+    );
     final model = dashboardProvider.dashboardModel;
     final greeting = model?.data?.greeting;
     final standing = model?.data?.standing;
@@ -81,7 +83,9 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
     // Full name from the account (/auth/me); the dashboard greeting may
     // carry a short name only, so it is the fallback.
     final fullName = _currentUserModel?.data?.name?.trim() ?? '';
-    final userName = fullName.isNotEmpty ? fullName : (greeting?.name ?? '').trim();
+    final userName = fullName.isNotEmpty
+        ? fullName
+        : (greeting?.name ?? '').trim();
 
     return DashboardHeroHeader(
       greeting: GreetingPeriod.resolve(greeting?.period),
@@ -91,7 +95,8 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
       unreadCount: unreadCount,
       avatarName: userName,
       onMenu: widget.onOpenDrawer,
-      onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
+      onNotifications: () =>
+          Navigator.pushNamed(context, Routes.notificationScreen),
       onProfile: () => dashboardProvider.setBottomNavIndex(4),
       metrics: [
         DashboardHeroMetric(
@@ -104,7 +109,8 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
           title: 'Total paid'.tr,
           value: _formatSpendTotal(model?.data?.spend?.total),
           iconAsset: paidMediaIconAsset,
-          onTap: () => InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
+          onTap: () =>
+              InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
         ),
       ],
     );
@@ -541,69 +547,79 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
           ),
           UIHelper.verticalSpace(8.h),
           Column(
-            children: (breakdownList.isNotEmpty
-                    ? breakdownList
-                    : [
-                        {'label': 'Wholesale order', 'formatted': '৳72,100.00'},
-                        {'label': 'Account activation', 'formatted': '৳15,000.00'},
-                      ])
-                .asMap()
-                .entries
-                .map((entry) {
-              final index = entry.key;
-              final item = entry.value;
-              final colors = [
-                primaryOrange,
-                successGreen,
-                infoBlue,
-                purpleAccent,
-              ];
-              final itemColor = colors[index % colors.length];
+            children:
+                (breakdownList.isNotEmpty
+                        ? breakdownList
+                        : [
+                            {
+                              'label': 'Wholesale order',
+                              'formatted': '৳72,100.00',
+                            },
+                            {
+                              'label': 'Account activation',
+                              'formatted': '৳15,000.00',
+                            },
+                          ])
+                    .asMap()
+                    .entries
+                    .map((entry) {
+                      final index = entry.key;
+                      final item = entry.value;
+                      final colors = [
+                        primaryOrange,
+                        successGreen,
+                        infoBlue,
+                        purpleAccent,
+                      ];
+                      final itemColor = colors[index % colors.length];
 
-              return Padding(
-                padding: EdgeInsets.only(bottom: 4.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6.w,
-                            height: 6.h,
-                            decoration: BoxDecoration(
-                              color: itemColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          UIHelper.horizontalSpace(4.w),
-                          Expanded(
-                            child: Text(
-                              item['label'].toString().tr,
-                              style: TextStyle(
-                                fontSize: 8.5.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColorsTheme.textMainColor(context),
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: 4.h),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 6.w,
+                                    height: 6.h,
+                                    decoration: BoxDecoration(
+                                      color: itemColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  UIHelper.horizontalSpace(4.w),
+                                  Expanded(
+                                    child: Text(
+                                      item['label'].toString().tr,
+                                      style: TextStyle(
+                                        fontSize: 8.5.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColorsTheme.textMainColor(
+                                          context,
+                                        ),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      item['formatted'].toString(),
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
-                        fontWeight: FontWeight.w900,
-                        color: itemColor,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
+                            Text(
+                              item['formatted'].toString(),
+                              style: TextStyle(
+                                fontSize: 9.5.sp,
+                                fontWeight: FontWeight.w900,
+                                color: itemColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    })
+                    .toList(),
           ),
         ],
       ),
@@ -678,7 +694,9 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
           borderRadius: BorderRadius.circular(18.r),
           boxShadow: [
             BoxShadow(
-              color: isDark ? Colors.black.withValues(alpha: 0.3) : primaryOrange.withValues(alpha: 0.12),
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.3)
+                  : primaryOrange.withValues(alpha: 0.12),
               blurRadius: 10.r,
               offset: const Offset(0, 4),
             ),
@@ -689,7 +707,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
           borderRadius: BorderRadius.circular(18.r),
           border: Border.all(
             color: isDark
-              ? darkCardBorderColor
+                ? darkCardBorderColor
                 : primaryOrange.withValues(alpha: 0.25),
             width: 1.w,
           ),

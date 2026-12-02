@@ -28,11 +28,7 @@ class AccountScreenBody extends StatefulWidget {
   final String? initialTab;
   final VoidCallback? onOpenDrawer;
 
-  const AccountScreenBody({
-    super.key,
-    this.initialTab,
-    this.onOpenDrawer,
-  });
+  const AccountScreenBody({super.key, this.initialTab, this.onOpenDrawer});
 
   @override
   State<AccountScreenBody> createState() => _AccountScreenBodyState();
@@ -47,16 +43,65 @@ class _AccountTab {
   final IconData icon;
   final Color color;
 
-  const _AccountTab(this.id, this.labelKey, this.descKey, this.icon, this.color);
+  const _AccountTab(
+    this.id,
+    this.labelKey,
+    this.descKey,
+    this.icon,
+    this.color,
+  );
 
-  static const profile = _AccountTab('Profile', 'profile', 'profile_desc', Icons.person_outline_rounded, primaryOrange);
-  static const security = _AccountTab('Security', 'security', 'security_desc', Icons.shield_outlined, Color(0xFF3B82F6));
-  static const package = _AccountTab('Package', 'package_tab', 'package_desc', Icons.workspace_premium_outlined, Color(0xFF8B5CF6));
-  static const invoices = _AccountTab('Invoices', 'invoices_tab', 'invoices_desc', Icons.receipt_long_outlined, Color(0xFF10B981));
-  static const receipts = _AccountTab('Receipts', 'receipts_tab', 'receipts_desc', Icons.payments_outlined, Color(0xFF14B8A6));
-  static const appearance = _AccountTab('Appearance', 'appearance_tab', 'appearance_desc', Icons.palette_outlined, Color(0xFFF59E0B));
+  static const profile = _AccountTab(
+    'Profile',
+    'profile',
+    'profile_desc',
+    Icons.person_outline_rounded,
+    primaryOrange,
+  );
+  static const security = _AccountTab(
+    'Security',
+    'security',
+    'security_desc',
+    Icons.shield_outlined,
+    Color(0xFF3B82F6),
+  );
+  static const package = _AccountTab(
+    'Package',
+    'package_tab',
+    'package_desc',
+    Icons.workspace_premium_outlined,
+    Color(0xFF8B5CF6),
+  );
+  static const invoices = _AccountTab(
+    'Invoices',
+    'invoices_tab',
+    'invoices_desc',
+    Icons.receipt_long_outlined,
+    Color(0xFF10B981),
+  );
+  static const receipts = _AccountTab(
+    'Receipts',
+    'receipts_tab',
+    'receipts_desc',
+    Icons.payments_outlined,
+    Color(0xFF14B8A6),
+  );
+  static const appearance = _AccountTab(
+    'Appearance',
+    'appearance_tab',
+    'appearance_desc',
+    Icons.palette_outlined,
+    Color(0xFFF59E0B),
+  );
 
-  static const List<_AccountTab> all = [profile, security, package, invoices, receipts, appearance];
+  static const List<_AccountTab> all = [
+    profile,
+    security,
+    package,
+    invoices,
+    receipts,
+    appearance,
+  ];
 }
 
 class _AccountScreenBodyState extends State<AccountScreenBody> {
@@ -75,7 +120,9 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
     super.initState();
     // A specific section was requested (e.g. 'Package'): open it on top.
     if (!_isSupplier && widget.initialTab != null) {
-      final requested = _AccountTab.all.where((tab) => tab.id == widget.initialTab);
+      final requested = _AccountTab.all.where(
+        (tab) => tab.id == widget.initialTab,
+      );
       if (requested.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _openSection(requested.first);
@@ -149,7 +196,11 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
 
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: primaryOrange, duration: const Duration(milliseconds: 600)),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: primaryOrange,
+        duration: const Duration(milliseconds: 600),
+      ),
     );
   }
 
@@ -177,12 +228,17 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
   String get _userLanguageSubtitle {
     final langLabel = _isBengali ? 'lang_bn'.tr : 'lang_en'.tr;
     final locale = _languageLocaleModel?.data?.locale;
-    return locale != null ? 'Locale: ${locale.toUpperCase()} ($langLabel)' : langLabel;
+    return locale != null
+        ? 'Locale: ${locale.toUpperCase()} ($langLabel)'
+        : langLabel;
   }
 
   // ---- Supplier view handlers (no snackbars; language via AccountProvider) ----
 
-  Future<void> _onSupplierLanguageChanged(bool val, AccountProvider accountProvider) async {
+  Future<void> _onSupplierLanguageChanged(
+    bool val,
+    AccountProvider accountProvider,
+  ) async {
     final targetLocale = val ? 'bn' : 'en';
     try {
       await languageLocaleRxObj.updateLanguageLocale({"locale": targetLocale});
@@ -212,7 +268,9 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
           ),
           Expanded(
             child: AccountPageBody(
-              child: _isSupplier ? _buildSupplierContent(themeProvider, accountProvider) : _buildMenu(),
+              child: _isSupplier
+                  ? _buildSupplierContent(themeProvider, accountProvider)
+                  : _buildMenu(),
             ),
           ),
         ],
@@ -223,12 +281,12 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
   /// Settings-style list of sections; each row opens its own screen.
   Widget _buildMenu() {
     AccountMenuItem item(_AccountTab tab) => AccountMenuItem(
-          icon: tab.icon,
-          color: tab.color,
-          title: tab.labelKey.tr,
-          subtitle: tab.descKey.tr,
-          onTap: () => _openSection(tab),
-        );
+      icon: tab.icon,
+      color: tab.color,
+      title: tab.labelKey.tr,
+      subtitle: tab.descKey.tr,
+      onTap: () => _openSection(tab),
+    );
 
     return Column(
       children: [
@@ -239,7 +297,11 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
         UIHelper.verticalSpace(18.h),
         AccountMenuGroup(
           title: 'package_tab'.tr,
-          items: [item(_AccountTab.package), item(_AccountTab.invoices), item(_AccountTab.receipts)],
+          items: [
+            item(_AccountTab.package),
+            item(_AccountTab.invoices),
+            item(_AccountTab.receipts),
+          ],
         ),
         UIHelper.verticalSpace(18.h),
         AccountMenuGroup(
@@ -262,7 +324,10 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
     );
   }
 
-  Widget _buildSupplierContent(ThemeProvider themeProvider, AccountProvider accountProvider) {
+  Widget _buildSupplierContent(
+    ThemeProvider themeProvider,
+    AccountProvider accountProvider,
+  ) {
     return Column(
       children: [
         AccountProfileSection(accountProvider: accountProvider),
@@ -270,22 +335,31 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
         AccountAppearanceSection(
           showDescription: false,
           isDarkMode: themeProvider.isDarkMode,
-          onDarkModeChanged: (val) => context.read<ThemeProvider>().toggleDarkMode(val),
+          onDarkModeChanged: (val) =>
+              context.read<ThemeProvider>().toggleDarkMode(val),
           isBengali: _isBengali,
           languageSubtitle: _isBengali ? 'lang_bn'.tr : 'lang_en'.tr,
-          onLanguageChanged: (val) => _onSupplierLanguageChanged(val, accountProvider),
+          onLanguageChanged: (val) =>
+              _onSupplierLanguageChanged(val, accountProvider),
           onLogout: () => LogoutConfirmationDialog.show(context),
         ),
       ],
     );
   }
 
-  Widget _buildTabContent(String tabId, ThemeProvider themeProvider, AccountProvider accountProvider) {
+  Widget _buildTabContent(
+    String tabId,
+    ThemeProvider themeProvider,
+    AccountProvider accountProvider,
+  ) {
     switch (tabId) {
       case 'Profile':
         return AccountProfileSection(accountProvider: accountProvider);
       case 'Security':
-        return AccountSecuritySection(isLoading: _isLoadingSecurity, securityModel: _securityModel);
+        return AccountSecuritySection(
+          isLoading: _isLoadingSecurity,
+          securityModel: _securityModel,
+        );
       case 'Package':
         return const AccountPackageSection();
       case 'Invoices':

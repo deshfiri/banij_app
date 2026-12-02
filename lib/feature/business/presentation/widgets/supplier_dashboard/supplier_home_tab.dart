@@ -19,7 +19,11 @@ class SupplierHomeTab extends StatefulWidget {
   final VoidCallback onOpenDrawer;
   final VoidCallback onOpenAccount;
 
-  const SupplierHomeTab({super.key, required this.onOpenDrawer, required this.onOpenAccount});
+  const SupplierHomeTab({
+    super.key,
+    required this.onOpenDrawer,
+    required this.onOpenAccount,
+  });
 
   @override
   State<SupplierHomeTab> createState() => _SupplierHomeTabState();
@@ -37,16 +41,18 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
   }
 
   Future<void> _refresh() => Future.wait([
-        context.read<SupplierDashboardProvider>().load(refresh: true),
-        context.read<NotificationProvider>().fetchNotifications(),
-      ]);
+    context.read<SupplierDashboardProvider>().load(refresh: true),
+    context.read<NotificationProvider>().fetchNotifications(),
+  ]);
 
   void _open(String route) => Navigator.pushNamed(context, route);
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<SupplierDashboardProvider>();
-    final unreadCount = context.select<NotificationProvider, int>((p) => p.unreadCount);
+    final unreadCount = context.select<NotificationProvider, int>(
+      (p) => p.unreadCount,
+    );
     final data = provider.data;
 
     return RefreshIndicator(
@@ -68,7 +74,7 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
               onProfile: widget.onOpenAccount,
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 100.h),
+              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 0.h),
               child: SupplierDashboardContent(
                 data: data,
                 isLoading: provider.isLoading,

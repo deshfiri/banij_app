@@ -78,11 +78,12 @@ class SupplierDashboardContent extends StatelessWidget {
         UIHelper.verticalSpace(24.h),
 
         // 3. Shortcuts
+        DashboardSectionHeader(title: 'Quick Access'.tr),
+        UIHelper.verticalSpace(12.h),
         SupplierQuickActions(
           onOperations: onOpenOperations ?? onOpenAccount,
           onWallet: onOpenFinance ?? onOpenAccount,
           onApplication: onOpenApplication,
-          onHistory: onOpenHistory,
         ),
         UIHelper.verticalSpace(24.h),
 
@@ -97,7 +98,7 @@ class SupplierDashboardContent extends StatelessWidget {
 
         // 5. Recent activity shares the wallet request.
         if (wallet != null) ...[
-          UIHelper.verticalSpace(24.h),
+          // UIHelper.verticalSpace(5.h),
           DashboardSectionHeader(
             title: 'supplier_recent_activity'.tr,
             actionLabel: onOpenFinance == null || wallet.recentEntries.isEmpty

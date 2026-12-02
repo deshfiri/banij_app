@@ -33,7 +33,27 @@ class SupplierEarningsCard extends StatelessWidget {
             onRetry: onRetry,
           ),
           UIHelper.verticalSpace(12.h),
-          _PayablesPieChart(stages: const [], total: '—'),
+          _PayablesPieChart(
+            stages: [
+              _Stage(
+                'supplier_payable_pending'.tr,
+                warningYellow,
+                const SupplierMoney(amount: 1200, formatted: '৳1,200'),
+              ),
+              _Stage(
+                'supplier_payable_eligible'.tr,
+                primaryOrange,
+                const SupplierMoney(amount: 2800, formatted: '৳2,800'),
+              ),
+              _Stage(
+                'supplier_payable_settled'.tr,
+                successGreen,
+                const SupplierMoney(amount: 2200, formatted: '৳2,200'),
+              ),
+            ],
+            total: '৳6,200',
+            isPreview: true,
+          ),
         ],
       );
     }
@@ -41,7 +61,7 @@ class SupplierEarningsCard extends StatelessWidget {
     final payables = wallet.payables;
     final stages = [
       _Stage('supplier_payable_pending'.tr, warningYellow, payables.pending),
-      _Stage('supplier_payable_eligible'.tr, infoBlue, payables.eligible),
+      _Stage('supplier_payable_eligible'.tr, primaryOrange, payables.eligible),
       _Stage('supplier_payable_settled'.tr, successGreen, payables.settled),
     ];
     final balances = wallet.balances;
@@ -82,10 +102,12 @@ class SupplierEarningsCard extends StatelessWidget {
               ),
             ],
           ),
-          UIHelper.verticalSpace(16.h),
+          UIHelper.verticalSpace(8.h),
           _PayablesPieChart(stages: stages, total: payables.formattedSum),
           UIHelper.verticalSpace(16.h),
           GridView.count(
+            padding: EdgeInsets.zero,
+
             crossAxisCount: 2,
             crossAxisSpacing: 10.w,
             mainAxisSpacing: 10.h,
@@ -127,23 +149,29 @@ class _Stage {
 class _PayablesPieChart extends StatelessWidget {
   final List<_Stage> stages;
   final String total;
+  final bool isPreview;
 
-  const _PayablesPieChart({required this.stages, required this.total});
+  const _PayablesPieChart({
+    required this.stages,
+    required this.total,
+    this.isPreview = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final visibleStages = stages.where((stage) => stage.amount > 0).toList();
     final hasData = visibleStages.isNotEmpty;
+    final hasPreview = isPreview && hasData;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 420;
         final chartSize = compact
-            ? (constraints.maxWidth * 0.58).clamp(126.0, 160.0).toDouble()
-            : (constraints.maxWidth * 0.34).clamp(140.0, 170.0).toDouble();
-        final donutRadius = compact ? 20.r : 22.r;
-        final centerRadius = compact ? 34.r : 38.r;
+            ? (constraints.maxWidth * 0.46).clamp(118.0, 142.0).toDouble()
+            : (constraints.maxWidth * 0.30).clamp(132.0, 154.0).toDouble();
+        final donutRadius = compact ? 18.r : 20.r;
+        final centerRadius = compact ? 31.r : 34.r;
 
         final chartSlices = !hasData
             ? [
@@ -204,14 +232,16 @@ class _PayablesPieChart extends StatelessWidget {
                       ? FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 6.w),
+                            padding: EdgeInsets.symmetric(horizontal: 5.w),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'supplier_payables_total'.tr,
+                                  hasPreview
+                                      ? 'Preview'
+                                      : 'supplier_payables_total'.tr,
                                   style: TextStyle(
-                                    fontSize: 9.sp,
+                                    fontSize: 8.5.sp,
                                     fontWeight: FontWeight.w700,
                                     color: AppColorsTheme.textMutedColor(
                                       context,
@@ -222,7 +252,7 @@ class _PayablesPieChart extends StatelessWidget {
                                   total,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 11.sp,
+                                    fontSize: 10.5.sp,
                                     height: 1.15,
                                     fontWeight: FontWeight.w900,
                                     color: AppColorsTheme.textMainColor(
@@ -259,18 +289,27 @@ class _PayablesPieChart extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Container(
-              padding: EdgeInsets.all(10.w),
+              padding: EdgeInsets.all(12.w),
               decoration: BoxDecoration(
                 color: isDark
                     ? AppColorsTheme.cardBg(context)
-                    : const Color(0xFFFDFBF9),
-                borderRadius: BorderRadius.circular(18.r),
+                    : const Color(0xFFFFFCFA),
+                borderRadius: BorderRadius.circular(20.r),
                 border: Border.all(
                   color: isDark
                       ? const Color(0xFF374151)
-                      : primaryOrange.withValues(alpha: 0.16),
+                      : primaryOrange.withValues(alpha: 0.20),
                   width: 1.w,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: primaryOrange.withValues(
+                      alpha: isDark ? 0.05 : 0.045,
+                    ),
+                    blurRadius: 12.r,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: compact
                   ? Column(

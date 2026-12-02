@@ -182,6 +182,8 @@ class QuickAccessTile extends StatelessWidget {
                   width: 24.w,
                   height: 24.w,
                   fit: BoxFit.contain,
+                  color: primaryOrange,
+                  colorBlendMode: BlendMode.srcIn,
                 ),
               ),
               UIHelper.verticalSpace(6.h),

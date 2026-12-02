@@ -20,7 +20,11 @@ class SupplierOverviewStats extends StatelessWidget {
   /// Approved and not suspended: listings, offers and stock are open.
   final bool isOperational;
 
-  const SupplierOverviewStats({super.key, required this.counts, this.isOperational = true});
+  const SupplierOverviewStats({
+    super.key,
+    required this.counts,
+    this.isOperational = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +34,10 @@ class SupplierOverviewStats extends StatelessWidget {
     final border = AppColorsTheme.borderColor(context);
 
     final attention = <String>[
-      if (inReview > 0) 'supplier_listings_in_review'.trParams({'count': '$inReview'}),
-      if (pendingStock > 0) 'supplier_stock_pending'.trParams({'count': '$pendingStock'}),
+      if (inReview > 0)
+        'supplier_listings_in_review'.trParams({'count': '$inReview'}),
+      if (pendingStock > 0)
+        'supplier_stock_pending'.trParams({'count': '$pendingStock'}),
     ];
 
     return Container(
@@ -57,7 +63,7 @@ class SupplierOverviewStats extends StatelessWidget {
                   Expanded(
                     child: _Figure(
                       icon: Icons.local_offer_outlined,
-                      color: infoBlue,
+                      color: primaryOrange,
                       value: counts.offers,
                       label: 'supplier_approved_offers'.tr,
                       dimmed: !isOperational,
@@ -67,7 +73,7 @@ class SupplierOverviewStats extends StatelessWidget {
                   Expanded(
                     child: _Figure(
                       icon: Icons.inventory_2_outlined,
-                      color: successGreen,
+                      color: primaryOrange,
                       value: stock?.units,
                       label: 'supplier_stock_available'.tr,
                       dimmed: !isOperational,
@@ -84,12 +90,18 @@ class SupplierOverviewStats extends StatelessWidget {
               lines: ['supplier_overview_locked'.tr],
             )
           else if (attention.isNotEmpty)
-            _Footer(icon: Icons.notifications_active_outlined, color: ToneBadge.styleFor('warning').$1, lines: attention)
+            _Footer(
+              icon: Icons.notifications_active_outlined,
+              color: ToneBadge.styleFor('warning').$1,
+              lines: attention,
+            )
           else if (stock != null && stock.offers > 0)
             _Footer(
               icon: Icons.check_circle_outline_rounded,
               color: successGreen,
-              lines: ['supplier_stock_hint'.trParams({'count': '${stock.offers}'})],
+              lines: [
+                'supplier_stock_hint'.trParams({'count': '${stock.offers}'}),
+              ],
             ),
         ],
       ),
@@ -105,7 +117,13 @@ class _Figure extends StatelessWidget {
   final String label;
   final bool dimmed;
 
-  const _Figure({required this.icon, required this.color, required this.value, required this.label, this.dimmed = false});
+  const _Figure({
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.label,
+    this.dimmed = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +139,11 @@ class _Figure extends StatelessWidget {
               color: color.withValues(alpha: dimmed ? 0.07 : 0.12),
               borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(icon, color: dimmed ? color.withValues(alpha: 0.5) : color, size: 19.sp),
+            child: Icon(
+              icon,
+              color: dimmed ? color.withValues(alpha: 0.5) : color,
+              size: 19.sp,
+            ),
           ),
           UIHelper.verticalSpace(8.h),
           FittedBox(
@@ -169,7 +191,9 @@ class _Footer extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        border: Border(top: BorderSide(color: AppColorsTheme.borderColor(context))),
+        border: Border(
+          top: BorderSide(color: AppColorsTheme.borderColor(context)),
+        ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(18.r)),
       ),
       child: Column(
@@ -185,7 +209,11 @@ class _Footer extends StatelessWidget {
                   Expanded(
                     child: Text(
                       lines[i],
-                      style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: color),
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
                     ),
                   ),
                 ],

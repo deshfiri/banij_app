@@ -6,29 +6,33 @@ import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 
-/// Shortcuts under the status: Operations (listings, stock, fulfilment),
-/// Wallet (the Finance tab), the application (KYC) and its history.
+/// Three primary shortcuts: Operations, Wallet and Application.
 class SupplierQuickActions extends StatelessWidget {
   final VoidCallback onOperations;
   final VoidCallback onWallet;
   final VoidCallback onApplication;
-  final VoidCallback onHistory;
 
   const SupplierQuickActions({
     super.key,
     required this.onOperations,
     required this.onWallet,
     required this.onApplication,
-    required this.onHistory,
   });
 
   @override
   Widget build(BuildContext context) {
     final items = [
-      (Icons.dashboard_customize_outlined, 'supplier_qa_operations'.tr, primaryOrange, onOperations),
-      (Icons.account_balance_wallet_outlined, 'supplier_qa_wallet'.tr, successGreen, onWallet),
-      (Icons.badge_outlined, 'supplier_qa_application'.tr, infoBlue, onApplication),
-      (Icons.history_rounded, 'supplier_qa_history'.tr, const Color(0xFF8B5CF6), onHistory),
+      (
+        Icons.dashboard_customize_outlined,
+        'supplier_qa_operations'.tr,
+        onOperations,
+      ),
+      (
+        Icons.account_balance_wallet_outlined,
+        'supplier_qa_wallet'.tr,
+        onWallet,
+      ),
+      (Icons.badge_outlined, 'supplier_qa_application'.tr, onApplication),
     ];
 
     return Container(
@@ -37,8 +41,10 @@ class SupplierQuickActions extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (icon, label, color, onTap) in items)
-            Expanded(child: _Action(icon: icon, label: label, color: color, onTap: onTap)),
+          for (final (icon, label, onTap) in items)
+            Expanded(
+              child: _Action(icon: icon, label: label, onTap: onTap),
+            ),
         ],
       ),
     );
@@ -48,10 +54,9 @@ class SupplierQuickActions extends StatelessWidget {
 class _Action extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
   final VoidCallback onTap;
 
-  const _Action({required this.icon, required this.label, required this.color, required this.onTap});
+  const _Action({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -66,10 +71,10 @@ class _Action extends StatelessWidget {
               width: 46.w,
               height: 46.w,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
+                color: primaryOrange.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(15.r),
               ),
-              child: Icon(icon, color: color, size: 22.sp),
+              child: Icon(icon, color: primaryOrange, size: 22.sp),
             ),
             UIHelper.verticalSpace(7.h),
             Text(
