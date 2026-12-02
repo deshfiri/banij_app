@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
@@ -10,6 +9,7 @@ import '../../../common_widget/hero_search_field.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../helpers/ui_helpers.dart';
+import '../data/supplier_listing_batch_api.dart';
 import '../model/supplier_listing_batch_model.dart';
 
 class SupplierListingBatchesScreen extends StatefulWidget {
@@ -23,7 +23,6 @@ class SupplierListingBatchesScreen extends StatefulWidget {
 class _SupplierListingBatchesScreenState
     extends State<SupplierListingBatchesScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final GetStorage _storage = GetStorage();
   String _query = '';
   List<SupplierListingBatchModel> _batches = const [];
   bool _isLoading = true;
@@ -41,31 +40,22 @@ class _SupplierListingBatchesScreenState
   }
 
   Future<void> _loadBatches() async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
     if (!mounted) return;
-
-    final rows = _storage.read<List>('supplier_listing_batches');
-    final batches =
-        rows
-            ?.whereType<Map>()
-            .map(
-              (row) => SupplierListingBatchModel(
-                reference: (row['reference'] ?? '').toString(),
-                title: (row['title'] ?? 'Untitled batch').toString(),
-                products: row['products'] is num
-                    ? (row['products'] as num).toInt()
-                    : 0,
-                status: (row['status'] ?? 'Draft').toString(),
-                updatedAt: (row['updated_at'] ?? '').toString(),
-              ),
-            )
-            .toList(growable: false) ??
-        const <SupplierListingBatchModel>[];
-
-    setState(() {
-      _batches = batches;
-      _isLoading = false;
-    });
+    setState(() => _isLoading = true);
+    try {
+      final batches = await SupplierListingBatchApi.instance.fetchBatches();
+      if (!mounted) return;
+      setState(() {
+        _batches = batches;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _batches = const [];
+        _isLoading = false;
+      });
+    }
   }
 
   void _openNewBatch() {
@@ -170,96 +160,106 @@ class _BatchCard extends StatelessWidget {
         ? successGreen
         : AppColorsTheme.textMutedColor(context);
 
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: isDark
-              ? darkCardBorderColor
-              : primaryOrange.withValues(alpha: 0.22),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
-            blurRadius: 10.r,
-            offset: const Offset(0, 3),
+    return InkWell(
+      onTap: () {
+        Navigator.pushNamed(
+          context,
+          Routes.supplierListingBatchDetailScreen,
+          arguments: batch,
+        );
+      },
+      borderRadius: BorderRadius.circular(18.r),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColorsTheme.cardBg(context),
+          borderRadius: BorderRadius.circular(18.r),
+          border: Border.all(
+            color: isDark
+                ? darkCardBorderColor
+                : primaryOrange.withValues(alpha: 0.22),
           ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(width: 4.w, color: primaryOrange),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 14.w, 14.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        batch.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w900,
-                          color: AppColorsTheme.textMainColor(context),
-                        ),
-                      ),
-                    ),
-                    UIHelper.horizontalSpace(8.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 9.w,
-                        vertical: 6.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20.r),
-                      ),
-                      child: Text(
-                        batch.status,
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w800,
-                          color: statusColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                UIHelper.verticalSpace(10.h),
-                Wrap(
-                  spacing: 12.w,
-                  runSpacing: 8.h,
-                  children: [
-                    _BatchMeta(
-                      icon: Icons.tag_rounded,
-                      label: batch.reference.isEmpty ? '—' : batch.reference,
-                    ),
-                    _BatchMeta(
-                      icon: Icons.inventory_2_outlined,
-                      label: '${batch.products} products',
-                    ),
-                    _BatchMeta(
-                      icon: Icons.schedule_rounded,
-                      label: batch.updatedAt.isEmpty ? '—' : batch.updatedAt,
-                    ),
-                  ],
-                ),
-              ],
+          boxShadow: [
+            BoxShadow(
+              color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
+              blurRadius: 10.r,
+              offset: const Offset(0, 3),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(width: 4.w, color: primaryOrange),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 14.h, 14.w, 14.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          batch.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w900,
+                            color: AppColorsTheme.textMainColor(context),
+                          ),
+                        ),
+                      ),
+                      UIHelper.horizontalSpace(8.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 9.w,
+                          vertical: 6.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: Text(
+                          batch.status,
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            color: statusColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  UIHelper.verticalSpace(10.h),
+                  Wrap(
+                    spacing: 12.w,
+                    runSpacing: 8.h,
+                    children: [
+                      _BatchMeta(
+                        icon: Icons.tag_rounded,
+                        label: batch.reference.isEmpty ? '—' : batch.reference,
+                      ),
+                      _BatchMeta(
+                        icon: Icons.inventory_2_outlined,
+                        label: '${batch.products} products',
+                      ),
+                      _BatchMeta(
+                        icon: Icons.schedule_rounded,
+                        label: batch.updatedAt.isEmpty ? '—' : batch.updatedAt,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

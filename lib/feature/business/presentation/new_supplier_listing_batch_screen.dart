@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
+import '../data/supplier_listing_batch_api.dart';
 
 class NewSupplierListingBatchScreen extends StatefulWidget {
   const NewSupplierListingBatchScreen({super.key});
@@ -29,29 +29,17 @@ class _NewSupplierListingBatchScreenState
 
   Future<void> _startBatch() async {
     final title = _titleController.text.trim();
-    final now = DateTime.now();
-    final date =
-        '${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}/${now.year}';
-    final reference =
-        'SLL-${now.year}-${now.millisecondsSinceEpoch.toString().substring(7)}';
-
-    final storage = GetStorage();
-    final existing =
-        storage.read<List>('supplier_listing_batches') ?? const <dynamic>[];
-    final rows = existing
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
-    rows.insert(0, {
-      'reference': reference,
-      'title': title.isEmpty ? 'Untitled batch' : title,
-      'products': 0,
-      'status': 'Draft',
-      'updated_at': date,
-    });
-    await storage.write('supplier_listing_batches', rows);
-    if (!mounted) return;
-    ToastUtil.showSuccessMessage('Listing batch created');
-    Navigator.pop(context, true);
+    try {
+      await SupplierListingBatchApi.instance.createBatch(title);
+      if (!mounted) return;
+      ToastUtil.showSuccessMessage('Listing batch created');
+      Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      ToastUtil.showErrorMessage(
+        error.toString().replaceAll('Exception: ', ''),
+      );
+    }
   }
 
   @override

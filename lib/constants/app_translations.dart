@@ -2057,11 +2057,6 @@ class AppTranslations extends Translations {
       'supplier_batch_title_field': 'ব্যাচের নাম (ঐচ্ছিক)',
       'supplier_batch_title_hint': 'ব্যাচের নাম',
       'supplier_batch_start': 'ব্যাচ শুরু করুন',
-      'supplier_listings_title': 'পণ্য লিস্টিং অনুরোধ',
-      'supplier_listings_subtitle': 'পর্যালোচনার জন্য পণ্য জমা দিন এবং প্রতিটি লিস্টিং অনুরোধ ট্র্যাক করুন।',
-      'supplier_listings_new': 'নতুন লিস্টিং অনুরোধ',
-      'supplier_listings_new_pending':
-          'নতুন লিস্টিং ফর্মটি পরবর্তী API ইন্টিগ্রেশনের জন্য প্রস্তুত।',
       'account': 'অ্যাকাউন্ট',
       'financial_management': 'আর্থিক ব্যবস্থাপনা',
       'financial_subtitle':

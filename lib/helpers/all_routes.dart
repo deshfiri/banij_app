@@ -22,6 +22,8 @@ import '../feature/business/presentation/supplier_listing_batches_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
 import '../feature/business/presentation/supplier_withdrawals_screen.dart';
 import '../feature/business/presentation/supplier_wallet_screen.dart';
+import '../feature/business/presentation/supplier_listing_batch_detail_screen.dart';
+import '../feature/business/model/supplier_listing_batch_model.dart';
 import '../feature/business/presentation/verification_history_screen.dart';
 import '../feature/business/presentation/partner_network_screen.dart';
 import '../feature/dashboard/model/address_model.dart';
@@ -57,6 +59,8 @@ final class Routes {
   static const String supplierListingBatchesScreen = '/supplierListingBatches';
   static const String newSupplierListingBatchScreen =
       '/newSupplierListingBatch';
+  static const String supplierListingBatchDetailScreen =
+      '/supplierListingBatchDetail';
   static const String kycVerificationScreen = '/kycVerificationScreen';
   static const String notificationScreen = '/notificationScreen';
   static const String verificationHistoryScreen = '/verificationHistoryScreen';
@@ -234,6 +238,26 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const NewSupplierListingBatchScreen(),
+                settings: settings,
+              );
+      case Routes.supplierListingBatchDetailScreen:
+        final batch = settings.arguments is SupplierListingBatchModel
+            ? settings.arguments as SupplierListingBatchModel
+            : const SupplierListingBatchModel(
+                reference: '',
+                title: '',
+                products: 0,
+                status: 'Draft',
+                updatedAt: '',
+              );
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierListingBatchDetailScreen(batch: batch),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) =>
+                    SupplierListingBatchDetailScreen(batch: batch),
                 settings: settings,
               );
       case Routes.kycVerificationScreen:
