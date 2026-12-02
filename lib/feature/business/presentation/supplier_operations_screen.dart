@@ -17,7 +17,11 @@ class SupplierOperationsScreenBody extends StatelessWidget {
   final VoidCallback? onOpenDrawer;
   final VoidCallback onProfileTap;
 
-  const SupplierOperationsScreenBody({super.key, this.onOpenDrawer, required this.onProfileTap});
+  const SupplierOperationsScreenBody({
+    super.key,
+    this.onOpenDrawer,
+    required this.onProfileTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,9 @@ class SupplierOperationsScreenBody extends StatelessWidget {
                 children: [
                   DashboardSectionHeader(title: 'supplier_operations_tools'.tr),
                   UIHelper.verticalSpace(12.h),
-                  const SupplierOperationsMenu(items: SupplierOperationItem.all),
+                  const SupplierOperationsMenu(
+                    items: SupplierOperationItem.all,
+                  ),
                 ],
               ),
             ),
