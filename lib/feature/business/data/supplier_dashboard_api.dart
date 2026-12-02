@@ -7,6 +7,7 @@ import 'supplier_endpoints.dart';
 import '../../../networks/exception_handler/data_source.dart';
 import '../../auth/model/response_model.dart';
 import '../model/supplier_dashboard_model.dart';
+import '../model/supplier_listing_model.dart';
 
 final class SupplierDashboardApi {
   static final SupplierDashboardApi _singleton =
@@ -28,6 +29,23 @@ final class SupplierDashboardApi {
   /// `GET /supplier/stock`: units and offers in stock.
   Future<SupplierStockSummary> fetchStock() async =>
       SupplierStockSummary.fromJson(await _getJson(SupplierEndPoints.stock()));
+
+  Future<List<SupplierListingModel>> fetchListings({String? status}) async {
+    final json = await _getJson(SupplierEndPoints.listings(status: status));
+    final body = json['data'];
+    final list = body is List
+        ? body
+        : body is Map
+        ? (body['data'] is List ? body['data'] as List : const [])
+        : const [];
+    return list
+        .whereType<Map>()
+        .map(
+          (item) =>
+              SupplierListingModel.fromJson(Map<String, dynamic>.from(item)),
+        )
+        .toList(growable: false);
+  }
 
   /// `meta.total` of a paginated supplier list (first page only).
   Future<int?> fetchTotal(String path) async {

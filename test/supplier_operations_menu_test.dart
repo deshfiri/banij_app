@@ -19,30 +19,39 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    testWidgets('menu lists every operation without routes (${dark ? 'dark' : 'light'})', (tester) async {
-      tester.view.physicalSize = const Size(320, 900) * 2;
-      tester.view.devicePixelRatio = 2;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(ScreenUtilInit(
-        designSize: const Size(375, 812),
-        builder: (_, _) => GetMaterialApp(
-          theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
-          home: const Scaffold(
-            body: SingleChildScrollView(
-              padding: EdgeInsets.all(20),
-              child: SupplierOperationsMenu(items: SupplierOperationItem.all),
+    testWidgets(
+      'menu lists every operation without routes (${dark ? 'dark' : 'light'})',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 900) * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (_, _) => GetMaterialApp(
+              theme: ThemeData(
+                brightness: dark ? Brightness.dark : Brightness.light,
+              ),
+              home: const Scaffold(
+                body: SingleChildScrollView(
+                  padding: EdgeInsets.all(20),
+                  child: SupplierOperationsMenu(
+                    items: SupplierOperationItem.all,
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ));
-      expect(tester.takeException(), isNull);
-      for (final item in SupplierOperationItem.all) {
-        expect(find.text(item.titleKey.tr), findsOneWidget);
-        expect(find.byIcon(item.icon), findsOneWidget);
-      }
-      // No routes yet: nothing is tappable and no chevrons.
-      expect(find.byType(InkWell), findsNothing);
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
-    });
+        );
+        expect(tester.takeException(), isNull);
+        for (final item in SupplierOperationItem.all) {
+          expect(find.text(item.titleKey.tr), findsOneWidget);
+          expect(find.byIcon(item.icon), findsOneWidget);
+        }
+        // Product Listings is routed; the remaining operations are display-only.
+        expect(find.byType(InkWell), findsOneWidget);
+        expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      },
+    );
   }
 }

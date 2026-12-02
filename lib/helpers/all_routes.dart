@@ -16,6 +16,8 @@ import '../feature/auth/presentation/supplier_register_screen/supplier_register_
 import '../feature/business/presentation/kyc_verification_screen.dart';
 import '../feature/business/presentation/notification_screen.dart';
 import '../feature/business/presentation/supplier_dashboard_screen.dart';
+import '../feature/business/presentation/supplier_listings_screen.dart';
+import '../feature/business/presentation/new_supplier_listing_screen.dart';
 import '../feature/business/presentation/verification_history_screen.dart';
 import '../feature/business/presentation/partner_network_screen.dart';
 import '../feature/dashboard/model/address_model.dart';
@@ -46,6 +48,8 @@ final class Routes {
   static const String forgotPasswordScreen = '/forgotPasswordScreen';
   static const String supplierRegisterScreen = '/supplierRegisterScreen';
   static const String supplierDashboardScreen = '/supplierDashboardScreen';
+  static const String supplierListingsScreen = '/supplierListings';
+  static const String newSupplierListingScreen = '/newSupplierListing';
   static const String kycVerificationScreen = '/kycVerificationScreen';
   static const String notificationScreen = '/notificationScreen';
   static const String verificationHistoryScreen = '/verificationHistoryScreen';
@@ -76,19 +80,38 @@ final class RouteGenerator {
   /// account's own dashboard when the other kind is asked for.
   static Route<dynamic>? _sessionGuard(RouteSettings settings) {
     final name = settings.name;
-    if (name != Routes.dashboardScreen && name != Routes.supplierDashboardScreen) return null;
+    if (name != Routes.dashboardScreen &&
+        name != Routes.supplierDashboardScreen) {
+      return null;
+    }
     if (!AuthRouting.hasSession) {
       const login = RouteSettings(name: Routes.loginScreen);
       return Platform.isAndroid
-          ? _AdvancedTransitionRoute(widget: const LoginScreen(), settings: login)
-          : CupertinoPageRoute(builder: (context) => const LoginScreen(), settings: login);
+          ? _AdvancedTransitionRoute(
+              widget: const LoginScreen(),
+              settings: login,
+            )
+          : CupertinoPageRoute(
+              builder: (context) => const LoginScreen(),
+              settings: login,
+            );
     }
     final isSupplier = AuthRouting.hasSupplierSession;
     if (name == Routes.supplierDashboardScreen && !isSupplier) {
-      return generateRoute(RouteSettings(name: Routes.dashboardScreen, arguments: settings.arguments));
+      return generateRoute(
+        RouteSettings(
+          name: Routes.dashboardScreen,
+          arguments: settings.arguments,
+        ),
+      );
     }
     if (name == Routes.dashboardScreen && isSupplier) {
-      return generateRoute(RouteSettings(name: Routes.supplierDashboardScreen, arguments: settings.arguments));
+      return generateRoute(
+        RouteSettings(
+          name: Routes.supplierDashboardScreen,
+          arguments: settings.arguments,
+        ),
+      );
     }
     return null;
   }
@@ -106,127 +129,324 @@ final class RouteGenerator {
     switch (settings.name) {
       case Routes.onboardingScreen:
         return Platform.isAndroid
-            ? _AdvancedTransitionRoute(widget: const OnboardingScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const OnboardingScreen(), settings: settings);
+            ? _AdvancedTransitionRoute(
+                widget: const OnboardingScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const OnboardingScreen(),
+                settings: settings,
+              );
       case Routes.loginScreen:
         return Platform.isAndroid
-            ? _AdvancedTransitionRoute(widget: const LoginScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const LoginScreen(), settings: settings);
+            ? _AdvancedTransitionRoute(
+                widget: const LoginScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const LoginScreen(),
+                settings: settings,
+              );
       case Routes.signupScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const RegisterScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const RegisterScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const RegisterScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const RegisterScreen(),
+                settings: settings,
+              );
       case Routes.forgotPasswordScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const ForgotPasswordScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const ForgotPasswordScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const ForgotPasswordScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const ForgotPasswordScreen(),
+                settings: settings,
+              );
       case Routes.supplierRegisterScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const SupplierRegisterScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const SupplierRegisterScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierRegisterScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierRegisterScreen(),
+                settings: settings,
+              );
       case Routes.supplierDashboardScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const SupplierDashboardScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const SupplierDashboardScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierDashboardScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierDashboardScreen(),
+                settings: settings,
+              );
+      case Routes.supplierListingsScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierListingsScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierListingsScreen(),
+                settings: settings,
+              );
+      case Routes.newSupplierListingScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const NewSupplierListingScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const NewSupplierListingScreen(),
+                settings: settings,
+              );
       case Routes.kycVerificationScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const KycVerificationScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const KycVerificationScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const KycVerificationScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const KycVerificationScreen(),
+                settings: settings,
+              );
       case Routes.notificationScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const NotificationScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const NotificationScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const NotificationScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const NotificationScreen(),
+                settings: settings,
+              );
       case Routes.verificationHistoryScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const VerificationHistoryScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const VerificationHistoryScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const VerificationHistoryScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const VerificationHistoryScreen(),
+                settings: settings,
+              );
       case Routes.subscriptionScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const SubscriptionScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const SubscriptionScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const SubscriptionScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SubscriptionScreen(),
+                settings: settings,
+              );
       case Routes.activationCheckoutScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const ActivationCheckoutScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const ActivationCheckoutScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const ActivationCheckoutScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const ActivationCheckoutScreen(),
+                settings: settings,
+              );
       case Routes.packagesScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const PackagesScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const PackagesScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const PackagesScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const PackagesScreen(),
+                settings: settings,
+              );
       case Routes.accountScreen:
         final initialTab = settings.arguments as String?;
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: AccountScreen(initialTab: initialTab), settings: settings)
-            : CupertinoPageRoute(builder: (context) => AccountScreen(initialTab: initialTab), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: AccountScreen(initialTab: initialTab),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => AccountScreen(initialTab: initialTab),
+                settings: settings,
+              );
       case Routes.securityScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const SecurityScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const SecurityScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const SecurityScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SecurityScreen(),
+                settings: settings,
+              );
       case Routes.changePasswordScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const ChangePasswordScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const ChangePasswordScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const ChangePasswordScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const ChangePasswordScreen(),
+                settings: settings,
+              );
       case Routes.deleteAccountScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const DeleteAccountScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const DeleteAccountScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const DeleteAccountScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const DeleteAccountScreen(),
+                settings: settings,
+              );
       case Routes.dashboardScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const DashboardScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const DashboardScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const DashboardScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const DashboardScreen(),
+                settings: settings,
+              );
       case Routes.productDetailScreen:
         final args = ProductDetailArgs.from(settings.arguments);
-        final screen = ProductDetailScreen(product: args?.product, isOwned: args?.isOwned ?? false);
+        final screen = ProductDetailScreen(
+          product: args?.product,
+          isOwned: args?.isOwned ?? false,
+        );
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(widget: screen, settings: settings)
-            : CupertinoPageRoute(builder: (context) => screen, settings: settings);
+            : CupertinoPageRoute(
+                builder: (context) => screen,
+                settings: settings,
+              );
       case Routes.cartScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const CartScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const CartScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const CartScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const CartScreen(),
+                settings: settings,
+              );
       case Routes.orderNowScreen:
         final product = settings.arguments as ProductItemModel?;
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: OrderNowScreen(product: product), settings: settings)
-            : CupertinoPageRoute(builder: (context) => OrderNowScreen(product: product), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: OrderNowScreen(product: product),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => OrderNowScreen(product: product),
+                settings: settings,
+              );
       case Routes.orderDetailScreen:
         final orderId = settings.arguments as String? ?? '1';
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: OrderDetailScreen(orderId: orderId), settings: settings)
-            : CupertinoPageRoute(builder: (context) => OrderDetailScreen(orderId: orderId), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: OrderDetailScreen(orderId: orderId),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => OrderDetailScreen(orderId: orderId),
+                settings: settings,
+              );
       case Routes.addWebsiteScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const AddWebsiteScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const AddWebsiteScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const AddWebsiteScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const AddWebsiteScreen(),
+                settings: settings,
+              );
       case Routes.addAddressScreen:
         final address = settings.arguments as AddressItemModel?;
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: AddAddressScreen(address: address), settings: settings)
-            : CupertinoPageRoute(builder: (context) => AddAddressScreen(address: address), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: AddAddressScreen(address: address),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => AddAddressScreen(address: address),
+                settings: settings,
+              );
       case Routes.walletScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const WalletScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const WalletScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const WalletScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const WalletScreen(),
+                settings: settings,
+              );
       case Routes.withdrawalsScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const WithdrawalsScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const WithdrawalsScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const WithdrawalsScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const WithdrawalsScreen(),
+                settings: settings,
+              );
       case Routes.payoutMethodsScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const PayoutMethodsScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const PayoutMethodsScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const PayoutMethodsScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const PayoutMethodsScreen(),
+                settings: settings,
+              );
       case Routes.twoFactorChallengeScreen:
         final challengeToken = settings.arguments as String? ?? '';
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: TwoFactorChallengeScreen(challengeToken: challengeToken), settings: settings)
-            : CupertinoPageRoute(builder: (context) => TwoFactorChallengeScreen(challengeToken: challengeToken), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: TwoFactorChallengeScreen(
+                  challengeToken: challengeToken,
+                ),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) =>
+                    TwoFactorChallengeScreen(challengeToken: challengeToken),
+                settings: settings,
+              );
       case Routes.addressesScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const AddressesScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const AddressesScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const AddressesScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const AddressesScreen(),
+                settings: settings,
+              );
       case Routes.partnerNetworkScreen:
         return Platform.isAndroid
-            ? _LightningFastTransitionRoute(widget: const PartnerNetworkScreen(), settings: settings)
-            : CupertinoPageRoute(builder: (context) => const PartnerNetworkScreen(), settings: settings);
+            ? _LightningFastTransitionRoute(
+                widget: const PartnerNetworkScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const PartnerNetworkScreen(),
+                settings: settings,
+              );
     }
 
     return null;
@@ -245,10 +465,7 @@ class _LightningFastTransitionRoute extends PageRouteBuilder {
         reverseTransitionDuration: const Duration(milliseconds: 100),
         pageBuilder: (context, animation, secondaryAnimation) => widget,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
+          return FadeTransition(opacity: animation, child: child);
         },
       );
 }
