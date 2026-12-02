@@ -739,6 +739,15 @@ class AppTranslations extends Translations {
       'supplier_listing_returns': 'Return conditions',
       'supplier_listing_add_variation': 'Add variation',
       'supplier_listing_save_draft': 'Save draft',
+      'supplier_batches_title': 'Listing batches',
+      'supplier_batches_subtitle': 'Draft several products together and submit them for review in one go.',
+      'supplier_batches_new': 'New batch',
+      'supplier_batch_form_title': 'Start a new batch',
+      'supplier_batch_form_subtitle':
+          'Give it a name you will recognise later, or leave it blank.',
+      'supplier_batch_title_field': 'Batch title (optional)',
+      'supplier_batch_title_hint': 'Batch title',
+      'supplier_batch_start': 'Start batch',
       'account': 'Account',
       'financial_management': 'Financial Management',
       'financial_subtitle':
@@ -2023,6 +2032,16 @@ class AppTranslations extends Translations {
       'supplier_listing_returns': 'রিটার্ন শর্ত',
       'supplier_listing_add_variation': 'ভ্যারিয়েশন যোগ করুন',
       'supplier_listing_save_draft': 'ড্রাফট সেভ',
+      'supplier_batches_title': 'লিস্টিং ব্যাচ',
+      'supplier_batches_subtitle':
+          'একসঙ্গে একাধিক পণ্য ড্রাফট করুন এবং একবারে রিভিউয়ে জমা দিন।',
+      'supplier_batches_new': 'নতুন ব্যাচ',
+      'supplier_batch_form_title': 'নতুন ব্যাচ শুরু করুন',
+      'supplier_batch_form_subtitle':
+          'পরে সহজে শনাক্ত করার জন্য একটি নাম দিন অথবা খালি রাখুন।',
+      'supplier_batch_title_field': 'ব্যাচের নাম (ঐচ্ছিক)',
+      'supplier_batch_title_hint': 'ব্যাচের নাম',
+      'supplier_batch_start': 'ব্যাচ শুরু করুন',
       'supplier_listings_title': 'পণ্য লিস্টিং অনুরোধ',
       'supplier_listings_subtitle': 'পর্যালোচনার জন্য পণ্য জমা দিন এবং প্রতিটি লিস্টিং অনুরোধ ট্র্যাক করুন।',
       'supplier_listings_new': 'নতুন লিস্টিং অনুরোধ',

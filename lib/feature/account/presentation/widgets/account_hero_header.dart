@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../common_widget/hero_shell.dart';
-import '../../../../common_widget/tab_hero_header.dart';
+import '../../../../helpers/all_routes.dart';
 import '../../../../networks/api_access.dart';
+import '../../../../providers/notification_provider.dart';
 import '../../../dashboard/model/current_user_model.dart';
 
 /// Account tab header: the shared [TabHeroHeader] (same size as the
@@ -31,19 +34,89 @@ class AccountHeroHeader extends StatelessWidget {
     return StreamBuilder(
       stream: currentUserRxObj.getCurrentUserData,
       builder: (context, snapshot) {
-        final user = snapshot.data is CurrentUserModel ? (snapshot.data as CurrentUserModel).data : null;
+        final user = snapshot.data is CurrentUserModel
+            ? (snapshot.data as CurrentUserModel).data
+            : null;
         final name = _firstNonEmpty([user?.name, fallbackName]);
         final email = _firstNonEmpty([user?.email, fallbackEmail]);
         final status = user?.businessAccount?.status;
-        return TabHeroHeader(
-          title: name ?? 'account'.tr,
-          subtitle: email,
-          leading: HeroAvatar(name: name ?? '', size: TabHeroHeader.leadingSize),
-          trailing: status == null || status.isEmpty
-              ? null
-              : HeroStatusPill(label: status.toLowerCase().tr.capitalizeFirst ?? status, tone: status),
-          onBack: onBack,
-          onOpenDrawer: onOpenDrawer,
+        final displayName = name ?? 'account'.tr;
+        final unreadCount = context.select<NotificationProvider, int>(
+          (p) => p.unreadCount,
+        );
+
+        return HeroSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              HeroTopBar(
+                onMenu: onOpenDrawer,
+                onBack: onBack,
+                unreadCount: unreadCount,
+                onNotifications: () =>
+                    Navigator.pushNamed(context, Routes.notificationScreen),
+                avatarName: displayName,
+              ),
+              SizedBox(height: 12.h),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(3.w),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: HeroAvatar(name: displayName, size: 60),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 19.sp,
+                            height: 1.15,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (email != null) ...[
+                          SizedBox(height: 3.h),
+                          Text(
+                            email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: Colors.white.withValues(alpha: 0.86),
+                            ),
+                          ),
+                        ],
+                        if (status != null && status.isNotEmpty) ...[
+                          SizedBox(height: 7.h),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: HeroStatusPill(
+                              label:
+                                  status.toLowerCase().tr.capitalizeFirst ??
+                                  status,
+                              tone: status,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );

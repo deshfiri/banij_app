@@ -775,6 +775,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
 
           _buildFeaturedModulesList(context),
           UIHelper.verticalSpace(20.h),
+          // UIHelper.verticalSpace(20.h),
         ],
       ),
     );

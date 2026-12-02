@@ -27,6 +27,7 @@ class SupplierOperationItem {
     SupplierOperationItem(
       titleKey: 'supplier_op_batches',
       icon: Icons.layers_outlined,
+      routeName: Routes.supplierListingBatchesScreen,
     ),
     SupplierOperationItem(
       titleKey: 'supplier_op_products',

@@ -18,6 +18,8 @@ import '../feature/business/presentation/notification_screen.dart';
 import '../feature/business/presentation/supplier_dashboard_screen.dart';
 import '../feature/business/presentation/supplier_listings_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_screen.dart';
+import '../feature/business/presentation/supplier_listing_batches_screen.dart';
+import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
 import '../feature/business/presentation/verification_history_screen.dart';
 import '../feature/business/presentation/partner_network_screen.dart';
 import '../feature/dashboard/model/address_model.dart';
@@ -50,6 +52,9 @@ final class Routes {
   static const String supplierDashboardScreen = '/supplierDashboardScreen';
   static const String supplierListingsScreen = '/supplierListings';
   static const String newSupplierListingScreen = '/newSupplierListing';
+  static const String supplierListingBatchesScreen = '/supplierListingBatches';
+  static const String newSupplierListingBatchScreen =
+      '/newSupplierListingBatch';
   static const String kycVerificationScreen = '/kycVerificationScreen';
   static const String notificationScreen = '/notificationScreen';
   static const String verificationHistoryScreen = '/verificationHistoryScreen';
@@ -205,6 +210,26 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const NewSupplierListingScreen(),
+                settings: settings,
+              );
+      case Routes.supplierListingBatchesScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierListingBatchesScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierListingBatchesScreen(),
+                settings: settings,
+              );
+      case Routes.newSupplierListingBatchScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const NewSupplierListingBatchScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const NewSupplierListingBatchScreen(),
                 settings: settings,
               );
       case Routes.kycVerificationScreen:
