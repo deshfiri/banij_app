@@ -20,6 +20,8 @@ import '../feature/business/presentation/supplier_listings_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_screen.dart';
 import '../feature/business/presentation/supplier_listing_batches_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
+import '../feature/business/presentation/supplier_withdrawals_screen.dart';
+import '../feature/business/presentation/supplier_wallet_screen.dart';
 import '../feature/business/presentation/verification_history_screen.dart';
 import '../feature/business/presentation/partner_network_screen.dart';
 import '../feature/dashboard/model/address_model.dart';
@@ -72,7 +74,9 @@ final class Routes {
   static const String addWebsiteScreen = '/addWebsiteScreen';
   static const String addAddressScreen = '/addAddressScreen';
   static const String walletScreen = '/walletScreen';
+  static const String supplierWalletScreen = '/supplierWallet';
   static const String withdrawalsScreen = '/withdrawalsScreen';
+  static const String supplierWithdrawalsScreen = '/supplierWithdrawals';
   static const String payoutMethodsScreen = '/payoutMethodsScreen';
   static const String twoFactorChallengeScreen = '/twoFactorChallengeScreen';
   static const String addressesScreen = '/addressesScreen';
@@ -411,11 +415,15 @@ final class RouteGenerator {
       case Routes.walletScreen:
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(
-                widget: const WalletScreen(),
+                widget: AuthRouting.hasSupplierSession
+                    ? const SupplierWalletScreen()
+                    : const WalletScreen(),
                 settings: settings,
               )
             : CupertinoPageRoute(
-                builder: (context) => const WalletScreen(),
+                builder: (context) => AuthRouting.hasSupplierSession
+                    ? const SupplierWalletScreen()
+                    : const WalletScreen(),
                 settings: settings,
               );
       case Routes.withdrawalsScreen:
@@ -426,6 +434,16 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const WithdrawalsScreen(),
+                settings: settings,
+              );
+      case Routes.supplierWithdrawalsScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierWithdrawalsScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierWithdrawalsScreen(),
                 settings: settings,
               );
       case Routes.payoutMethodsScreen:
@@ -455,11 +473,14 @@ final class RouteGenerator {
       case Routes.addressesScreen:
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(
-                widget: const AddressesScreen(),
+                widget: AddressesScreen(
+                  isSupplier: AuthRouting.hasSupplierSession,
+                ),
                 settings: settings,
               )
             : CupertinoPageRoute(
-                builder: (context) => const AddressesScreen(),
+                builder: (context) =>
+                    AddressesScreen(isSupplier: AuthRouting.hasSupplierSession),
                 settings: settings,
               );
       case Routes.partnerNetworkScreen:

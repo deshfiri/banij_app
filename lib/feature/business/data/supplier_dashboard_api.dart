@@ -26,6 +26,22 @@ final class SupplierDashboardApi {
   Future<SupplierWalletModel> fetchWallet() async =>
       SupplierWalletModel.fromJson(await _getJson(SupplierEndPoints.wallet()));
 
+  Future<SupplierWalletModel> fetchWalletTransactions() async {
+    final json = await _getJson(SupplierEndPoints.walletTransactions());
+    final body = json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : json;
+    return SupplierWalletModel.fromJson({
+      'wallet': body['wallet'],
+      'payable_totals': body['payable_totals'],
+      'recent_entries':
+          body['recent_entries'] ??
+          body['transactions'] ??
+          body['data'] ??
+          const [],
+    });
+  }
+
   /// `GET /supplier/stock`: units and offers in stock.
   Future<SupplierStockSummary> fetchStock() async =>
       SupplierStockSummary.fromJson(await _getJson(SupplierEndPoints.stock()));

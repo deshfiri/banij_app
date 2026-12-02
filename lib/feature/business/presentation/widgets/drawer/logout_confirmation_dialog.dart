@@ -8,7 +8,13 @@ import '../../../../../constants/app_constants.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../constants/image_const.dart';
 import '../../../../../helpers/di.dart';
+import '../../../../../helpers/auth_routing.dart';
+import '../../../../../helpers/navigation_service.dart';
+import '../../../../../helpers/all_routes.dart';
 import '../../../../../helpers/ui_helpers.dart';
+import '../../../../../networks/dio/dio.dart';
+import '../../../../../networks/endpoints.dart';
+import '../../../../../helpers/toast.dart';
 import '../../../../../providers/account_provider.dart';
 
 /// "Log out?" confirmation. Shows which account is signed in, and runs the
@@ -30,19 +36,28 @@ class LogoutConfirmationDialog extends StatefulWidget {
       barrierLabel: 'Close',
       barrierColor: Colors.black.withValues(alpha: 0.55),
       transitionDuration: const Duration(milliseconds: 260),
-      pageBuilder: (_, _, _) => LogoutConfirmationDialog._(accountProvider: accountProvider),
+      pageBuilder: (_, _, _) =>
+          LogoutConfirmationDialog._(accountProvider: accountProvider),
       transitionBuilder: (_, animation, _, child) {
-        final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutBack, reverseCurve: Curves.easeIn);
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutBack,
+          reverseCurve: Curves.easeIn,
+        );
         return FadeTransition(
           opacity: animation,
-          child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(curved), child: child),
+          child: ScaleTransition(
+            scale: Tween(begin: 0.9, end: 1.0).animate(curved),
+            child: child,
+          ),
         );
       },
     );
   }
 
   @override
-  State<LogoutConfirmationDialog> createState() => _LogoutConfirmationDialogState();
+  State<LogoutConfirmationDialog> createState() =>
+      _LogoutConfirmationDialogState();
 }
 
 class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
@@ -52,6 +67,23 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
     if (_isLoggingOut) return;
     HapticFeedback.mediumImpact();
     setState(() => _isLoggingOut = true);
+
+    if (AuthRouting.hasSupplierSession) {
+      try {
+        final response = await postHttp(EndPoints.supplierLogout());
+        if (response.statusCode != null && response.statusCode! >= 400) {
+          throw Exception('Supplier logout failed');
+        }
+      } catch (error) {
+        debugPrint('Supplier logout API failed: $error');
+      }
+
+      await AuthRouting.clearSession();
+      ToastUtil.showSuccessMessage('Logged out successfully');
+      NavigationService.navigateToReplacementUntil(Routes.onboardingScreen);
+      return;
+    }
+
     await widget.accountProvider.logout(context);
     // Normally unreachable: logout replaces the whole route stack.
     if (mounted) setState(() => _isLoggingOut = false);
@@ -68,16 +100,26 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
       canPop: !_isLoggingOut,
       child: Dialog(
         backgroundColor: AppColorsTheme.cardBg(context),
-        insetPadding: EdgeInsets.symmetric(horizontal: isCompact ? 16.w : 24.w, vertical: 24.h),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26.r)),
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: isCompact ? 16.w : 24.w,
+          vertical: 24.h,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26.r),
+        ),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 420, maxHeight: screenSize.height * 0.86),
+          constraints: BoxConstraints(
+            maxWidth: 420,
+            maxHeight: screenSize.height * 0.86,
+          ),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Header(onClose: _isLoggingOut ? null : () => Navigator.pop(context)),
+                _Header(
+                  onClose: _isLoggingOut ? null : () => Navigator.pop(context),
+                ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(22.w, 18.h, 22.w, 22.h),
                   child: Column(
@@ -94,9 +136,14 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
                       ),
                       UIHelper.verticalSpace(6.h),
                       Text(
-                        'You will need to sign in again to access your account and workspace.'.tr,
+                        'You will need to sign in again to access your account and workspace.'
+                            .tr,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12.5.sp, height: 1.5, color: AppColorsTheme.textMutedColor(context)),
+                        style: TextStyle(
+                          fontSize: 12.5.sp,
+                          height: 1.5,
+                          color: AppColorsTheme.textMutedColor(context),
+                        ),
                       ),
                       if (name.isNotEmpty || email.isNotEmpty) ...[
                         UIHelper.verticalSpace(18.h),
@@ -128,7 +175,10 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
         onPressed: _isLoggingOut ? null : () => Navigator.pop(context),
         style: OutlinedButton.styleFrom(
           shape: RoundedRectangleBorder(borderRadius: radius),
-          side: BorderSide(color: AppColorsTheme.borderColor(context), width: 1.2),
+          side: BorderSide(
+            color: AppColorsTheme.borderColor(context),
+            width: 1.2,
+          ),
           foregroundColor: AppColorsTheme.textMainColor(context),
         ),
         child: Text('logout_cancel'.tr, style: textStyle),
@@ -140,10 +190,16 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [primaryOrange, secondaryOrange]),
+          gradient: const LinearGradient(
+            colors: [primaryOrange, secondaryOrange],
+          ),
           borderRadius: radius,
           boxShadow: [
-            BoxShadow(color: primaryOrange.withValues(alpha: 0.35), blurRadius: 14.r, offset: const Offset(0, 5)),
+            BoxShadow(
+              color: primaryOrange.withValues(alpha: 0.35),
+              blurRadius: 14.r,
+              offset: const Offset(0, 5),
+            ),
           ],
         ),
         child: Material(
@@ -160,13 +216,21 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
                     if (_isLoggingOut)
                       SizedBox.square(
                         dimension: 16.sp,
-                        child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     else
-                      Icon(Icons.logout_rounded, size: 18.sp, color: Colors.white),
+                      Icon(
+                        Icons.logout_rounded,
+                        size: 18.sp,
+                        color: Colors.white,
+                      ),
                     UIHelper.horizontalSpace(8.w),
                     Text(
-                      (_isLoggingOut ? 'logout_logging_out' : 'logout_confirm').tr,
+                      (_isLoggingOut ? 'logout_logging_out' : 'logout_confirm')
+                          .tr,
                       style: textStyle.copyWith(color: Colors.white),
                     ),
                   ],
@@ -221,13 +285,24 @@ class _Header extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Image.asset(whiteLogo, width: 70.w, height: 22.h, fit: BoxFit.contain),
+                    Image.asset(
+                      whiteLogo,
+                      width: 70.w,
+                      height: 22.h,
+                      fit: BoxFit.contain,
+                    ),
                     const Spacer(),
                     IconButton(
                       tooltip: 'logout_cancel'.tr,
                       onPressed: onClose,
-                      style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.18)),
-                      icon: Icon(Icons.close_rounded, size: 18.sp, color: Colors.white),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      ),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 18.sp,
+                        color: Colors.white,
+                      ),
                     ),
                   ],
                 ),
@@ -242,12 +317,15 @@ class _Header extends StatelessWidget {
   }
 
   static Widget _circle(double size, double alpha) => IgnorePointer(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: alpha)),
-        ),
-      );
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: alpha),
+      ),
+    ),
+  );
 }
 
 /// Glass rings around a white disc with the orange logout icon.
@@ -259,7 +337,10 @@ class _LogoutEmblem extends StatelessWidget {
     return Container(
       width: 100.w,
       height: 100.w,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.12)),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: 0.12),
+      ),
       child: Center(
         child: Container(
           width: 78.w,
@@ -277,10 +358,18 @@ class _LogoutEmblem extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: Colors.white,
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 12.r, offset: const Offset(0, 4)),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 12.r,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
-              child: Icon(Icons.logout_rounded, color: primaryOrange, size: 27.sp),
+              child: Icon(
+                Icons.logout_rounded,
+                color: primaryOrange,
+                size: 27.sp,
+              ),
             ),
           ),
         ),
@@ -298,7 +387,11 @@ class _AccountChip extends StatelessWidget {
 
   String get _initials {
     final source = name.isNotEmpty ? name : email;
-    final parts = source.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = source
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
     final first = parts.first.characters.first;
     final last = parts.length > 1 ? parts.last.characters.first : '';
@@ -314,9 +407,14 @@ class _AccountChip extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Color.alphaBlend(primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05), AppColorsTheme.cardBg(context)),
+        color: Color.alphaBlend(
+          primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
+          AppColorsTheme.cardBg(context),
+        ),
         borderRadius: radius,
-        border: Border.all(color: primaryOrange.withValues(alpha: isDark ? 0.35 : 0.25)),
+        border: Border.all(
+          color: primaryOrange.withValues(alpha: isDark ? 0.35 : 0.25),
+        ),
       ),
       child: ClipRRect(
         borderRadius: radius,
@@ -332,11 +430,17 @@ class _AccountChip extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: [secondaryOrange, primaryOrange]),
+                      gradient: LinearGradient(
+                        colors: [secondaryOrange, primaryOrange],
+                      ),
                     ),
                     child: Text(
                       _initials,
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w900, color: Colors.white),
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   UIHelper.horizontalSpace(12.w),
@@ -369,12 +473,19 @@ class _AccountChip extends StatelessWidget {
                             email,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11.sp, color: AppColorsTheme.textMutedColor(context)),
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              color: AppColorsTheme.textMutedColor(context),
+                            ),
                           ),
                       ],
                     ),
                   ),
-                  Icon(Icons.verified_user_rounded, size: 18.sp, color: primaryOrange.withValues(alpha: 0.8)),
+                  Icon(
+                    Icons.verified_user_rounded,
+                    size: 18.sp,
+                    color: primaryOrange.withValues(alpha: 0.8),
+                  ),
                 ],
               ),
             ),

@@ -48,6 +48,7 @@ class SupplierOperationItem {
     SupplierOperationItem(
       titleKey: 'supplier_op_addresses',
       icon: Icons.location_on_outlined,
+      routeName: Routes.addressesScreen,
     ),
   ];
 }

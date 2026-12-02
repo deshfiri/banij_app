@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../constants/image_const.dart';
 import '../../../../../helpers/all_routes.dart';
+import '../../../../../helpers/auth_routing.dart';
 import '../../invoices_receipts_screen.dart';
 
 /// One finance shortcut. [titleKey] is a translation key.
@@ -26,7 +27,12 @@ class FinanceAction {
     FinanceAction(
       titleKey: 'Withdrawals',
       iconAsset: withdrawalsIconAsset,
-      open: (ctx) => Navigator.pushNamed(ctx, Routes.withdrawalsScreen),
+      open: (ctx) => Navigator.pushNamed(
+        ctx,
+        AuthRouting.hasSupplierSession
+            ? Routes.supplierWithdrawalsScreen
+            : Routes.withdrawalsScreen,
+      ),
     ),
     FinanceAction(
       titleKey: 'Payout methods',

@@ -14,7 +14,9 @@ import 'widgets/commerce/address_widgets.dart';
 /// Business tools › Addresses: the account's saved addresses (default one
 /// highlighted) with Edit, and Add address.
 class AddressesScreen extends StatefulWidget {
-  const AddressesScreen({super.key});
+  final bool isSupplier;
+
+  const AddressesScreen({super.key, this.isSupplier = false});
 
   @override
   State<AddressesScreen> createState() => _AddressesScreenState();
@@ -49,7 +51,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
   }
 
   void _navigateToAddAddress([AddressItemModel? address]) {
-    Navigator.pushNamed(context, Routes.addAddressScreen, arguments: address).then((_) {
+    Navigator.pushNamed(
+      context,
+      Routes.addAddressScreen,
+      arguments: address,
+    ).then((_) {
       if (mounted) _fetchAddresses(showLoader: false);
     });
   }
@@ -58,7 +64,9 @@ class _AddressesScreenState extends State<AddressesScreen> {
   Widget build(BuildContext context) {
     // Default address first, then the API order.
     final addresses = [...?_addressResponseModel?.data]
-      ..sort((a, b) => (b.isDefault == true ? 1 : 0) - (a.isDefault == true ? 1 : 0));
+      ..sort(
+        (a, b) => (b.isDefault == true ? 1 : 0) - (a.isDefault == true ? 1 : 0),
+      );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -86,7 +94,9 @@ class _AddressesScreenState extends State<AddressesScreen> {
                         child: AddressContentFrame(
                           maxWidth: 1000,
                           child: addresses.isEmpty
-                              ? AddressEmptyState(onAdd: () => _navigateToAddAddress())
+                              ? AddressEmptyState(
+                                  onAdd: () => _navigateToAddAddress(),
+                                )
                               : Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -96,12 +106,18 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                       children: [
                                         for (final item in addresses)
                                           AddressCard(
-                                            name: item.contactName ?? item.recipientName,
+                                            name:
+                                                item.contactName ??
+                                                item.recipientName,
                                             type: item.type ?? 'business',
-                                            phone: item.contactMobile ?? item.phone,
-                                            fullAddress: item.fullAddressFormatted,
+                                            phone:
+                                                item.contactMobile ??
+                                                item.phone,
+                                            fullAddress:
+                                                item.fullAddressFormatted,
                                             isDefault: item.isDefault == true,
-                                            onEdit: () => _navigateToAddAddress(item),
+                                            onEdit: () =>
+                                                _navigateToAddAddress(item),
                                           ),
                                       ],
                                     ),
@@ -113,11 +129,28 @@ class _AddressesScreenState extends State<AddressesScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: AddressBottomBar(
-          label: 'Add address',
-          icon: Icons.add_location_alt_rounded,
-          onPressed: () => _navigateToAddAddress(),
-        ),
+        floatingActionButton: widget.isSupplier
+            ? FloatingActionButton(
+                onPressed: () => _navigateToAddAddress(),
+                tooltip: 'Add address',
+                shape: const CircleBorder(),
+                backgroundColor: primaryOrange,
+                foregroundColor: Colors.white,
+                elevation: 4,
+                child: Semantics(
+                  label: 'Add address',
+                  button: true,
+                  child: const Icon(Icons.add_location_alt_rounded, size: 24),
+                ),
+              )
+            : null,
+        bottomNavigationBar: widget.isSupplier
+            ? null
+            : AddressBottomBar(
+                label: 'Add address',
+                icon: Icons.add_location_alt_rounded,
+                onPressed: () => _navigateToAddAddress(),
+              ),
       ),
     );
   }

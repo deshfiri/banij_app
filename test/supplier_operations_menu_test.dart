@@ -48,8 +48,8 @@ void main() {
           expect(find.text(item.titleKey.tr), findsOneWidget);
           expect(find.byIcon(item.icon), findsOneWidget);
         }
-        // Listings and batches are routed; the remaining operations are display-only.
-        expect(find.byType(InkWell), findsNWidgets(2));
+        // Listings, batches and addresses use their app routes.
+        expect(find.byType(InkWell), findsNWidgets(3));
         expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
       },
     );

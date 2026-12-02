@@ -6,8 +6,13 @@ final class SupplierEndPoints {
 
   static String me() => "/supplier/auth/me";
   static String wallet() => "/supplier/wallet";
+  static String walletTransactions() => "/supplier/wallet/transactions";
   static String offers() => "/supplier/offers";
   static String stock() => "/supplier/stock";
-  static String listings({String? status}) =>
-      status == null ? "/supplier/listings" : "/supplier/listings?status=$status";
+  static String listings({String? status}) => status == null
+      ? "/supplier/listings"
+      : "/supplier/listings?status=$status";
+  static String withdrawals() => "/supplier/withdrawals";
+  static String withdrawalOptions() => "/supplier/withdrawals/options";
+  static String withdrawalDetail(String id) => "/supplier/withdrawals/$id";
 }

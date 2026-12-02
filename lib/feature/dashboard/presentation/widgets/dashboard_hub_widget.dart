@@ -361,8 +361,8 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
                         show: true,
                         gradient: LinearGradient(
                           colors: [
-                            primaryOrange.withValues(alpha: 0.35),
-                            primaryOrange.withValues(alpha: 0.02),
+                            primaryOrange.withValues(alpha: 0.25),
+                            primaryOrange.withValues(alpha: 0.05),
                           ],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,

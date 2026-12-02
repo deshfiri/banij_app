@@ -739,6 +739,14 @@ class AppTranslations extends Translations {
       'supplier_listing_returns': 'Return conditions',
       'supplier_listing_add_variation': 'Add variation',
       'supplier_listing_save_draft': 'Save draft',
+      'supplier_withdrawals_title': 'Withdrawals',
+      'supplier_withdrawals_subtitle':
+          'Track supplier payout requests and withdraw available balance.',
+      'supplier_withdrawal_request': 'Request withdrawal',
+      'supplier_wallet_title': 'Supplier wallet',
+      'supplier_wallet_subtitle':
+          'View available, reserved and payable balances.',
+      'supplier_wallet_statement': 'Wallet statement',
       'supplier_batches_title': 'Listing batches',
       'supplier_batches_subtitle': 'Draft several products together and submit them for review in one go.',
       'supplier_batches_new': 'New batch',
@@ -2032,6 +2040,13 @@ class AppTranslations extends Translations {
       'supplier_listing_returns': 'রিটার্ন শর্ত',
       'supplier_listing_add_variation': 'ভ্যারিয়েশন যোগ করুন',
       'supplier_listing_save_draft': 'ড্রাফট সেভ',
+      'supplier_withdrawals_title': 'উত্তোলন',
+      'supplier_withdrawals_subtitle': 'সরবরাহকারীর পেআউট অনুরোধ ট্র্যাক করুন এবং উপলব্ধ ব্যালেন্স উত্তোলন করুন।',
+      'supplier_withdrawal_request': 'উত্তোলনের অনুরোধ',
+      'supplier_wallet_title': 'সরবরাহকারীর ওয়ালেট',
+      'supplier_wallet_subtitle':
+          'উপলব্ধ, রিজার্ভকৃত এবং পেমেন্টযোগ্য ব্যালেন্স দেখুন।',
+      'supplier_wallet_statement': 'ওয়ালেট স্টেটমেন্ট',
       'supplier_batches_title': 'লিস্টিং ব্যাচ',
       'supplier_batches_subtitle':
           'একসঙ্গে একাধিক পণ্য ড্রাফট করুন এবং একবারে রিভিউয়ে জমা দিন।',
