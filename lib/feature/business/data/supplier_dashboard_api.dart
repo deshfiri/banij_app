@@ -63,6 +63,89 @@ final class SupplierDashboardApi {
         .toList(growable: false);
   }
 
+  Future<SupplierListingModel> createListing(
+    Map<String, dynamic> payload,
+  ) async {
+    final Response response = await postHttp(
+      SupplierEndPoints.listings(),
+      payload,
+    );
+    if (response.statusCode != 200 &&
+        response.statusCode != 201 &&
+        response.statusCode != 204) {
+      throw DataSource.DEFAULT.getFailure();
+    }
+    final data = response.data;
+    final json = data is String ? jsonDecode(data) : data;
+    final body = json is Map && json['data'] is Map
+        ? Map<String, dynamic>.from(
+            (json['data'] as Map).map(
+              (key, value) => MapEntry(key.toString(), value),
+            ),
+          )
+        : json is Map
+        ? Map<String, dynamic>.from(json)
+        : payload;
+    final row = body['listing'] is Map
+        ? Map<String, dynamic>.from(body['listing'] as Map)
+        : body;
+    return SupplierListingModel.fromJson(row);
+  }
+
+  Future<SupplierListingModel> fetchListing(String listing) async {
+    final json = await _getJson(SupplierEndPoints.listing(listing));
+    final data = json['data'];
+    final row = data is Map
+        ? Map<String, dynamic>.from(
+            data.map((key, value) => MapEntry(key.toString(), value)),
+          )
+        : json;
+    return SupplierListingModel.fromJson(row);
+  }
+
+  Future<SupplierListingModel> updateListing(
+    String listing,
+    Map<String, dynamic> payload,
+  ) async {
+    final Response response = await patchHttp(
+      SupplierEndPoints.listing(listing),
+      payload,
+    );
+    final data = response.data;
+    final json = data is String ? jsonDecode(data) : data;
+    final body = json is Map && json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : json is Map
+        ? Map<String, dynamic>.from(json)
+        : payload;
+    return SupplierListingModel.fromJson(body);
+  }
+
+  Future<SupplierListingModel> submitListing(String listing) async {
+    final Response response = await postHttp(
+      SupplierEndPoints.submitListing(listing),
+    );
+    final data = response.data;
+    final json = data is String ? jsonDecode(data) : data;
+    final body = json is Map
+        ? Map<String, dynamic>.from(
+            json.map((key, value) => MapEntry(key.toString(), value)),
+          )
+        : const <String, dynamic>{};
+    return SupplierListingModel.fromJson(body);
+  }
+
+  Future<void> archiveListing(String listing) async {
+    final Response response = await postHttp(
+      SupplierEndPoints.archiveListing(listing),
+    );
+    if (response.statusCode != 200 &&
+        response.statusCode != 201 &&
+        response.statusCode != 204) {
+      throw DataSource.DEFAULT.getFailure();
+    }
+  }
+
   /// `meta.total` of a paginated supplier list (first page only).
   Future<int?> fetchTotal(String path) async {
     final meta = (await _getJson(path))['meta'];

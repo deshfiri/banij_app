@@ -5,11 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:provider/provider.dart';
 
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
+import '../data/supplier_dashboard_api.dart';
+import '../../../providers/dashboard_provider.dart';
 
 class NewSupplierListingScreen extends StatefulWidget {
   const NewSupplierListingScreen({super.key});
@@ -34,7 +37,7 @@ class _SupplierListingVariation {
       reference = TextEditingController(),
       rate = TextEditingController(),
       quantity = TextEditingController(text: '0'),
-      minimum = TextEditingController(),
+      minimum = TextEditingController(text: '1'),
       leadTime = TextEditingController(),
       warranty = TextEditingController(),
       returnConditions = TextEditingController();
@@ -51,19 +54,42 @@ class _SupplierListingVariation {
   }
 
   Map<String, dynamic> toJson() => {
-    'label': label.text.trim(),
-    'reference': reference.text.trim(),
-    'rate': rate.text.trim(),
-    'quantity': quantity.text.trim(),
-    'minimum_supply': minimum.text.trim(),
-    'lead_time_days': leadTime.text.trim(),
+    'variant_label': label.text.trim(),
+    'supplier_sku': reference.text.trim(),
+    'supplier_rate': _decimal(rate.text),
+    'available_quantity': _int(quantity.text),
+    'minimum_supply_quantity': _int(minimum.text),
+    'lead_time_days': _nullableInt(leadTime.text),
     'warranty': warranty.text.trim(),
     'return_conditions': returnConditions.text.trim(),
+    'supply_mode': 'ready_stock',
+    'proposed_shipping_weight_grams': 1,
+    'proposed_length_cm': 0.01,
+    'proposed_width_cm': 0.01,
+    'proposed_height_cm': 0.01,
+    'proposed_ships_by_box': true,
+    'proposed_pieces_per_box': 1,
+    'proposed_box_weight_grams': 1,
+    'proposed_box_length_cm': 0.01,
+    'proposed_box_width_cm': 0.01,
+    'proposed_box_height_cm': 0.01,
+    'proposed_is_fragile': true,
   };
 }
 
+String _decimal(String value) {
+  final number = double.tryParse(value.trim()) ?? 0;
+  return number.toStringAsFixed(2);
+}
+
+int _int(String value) => int.tryParse(value.trim()) ?? 0;
+
+int? _nullableInt(String value) =>
+    value.trim().isEmpty ? null : int.tryParse(value.trim());
+
 class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
   final _storage = GetStorage();
+  bool _isSaving = false;
   final _productName = TextEditingController();
   final _description = TextEditingController();
   final _categorySuggestion = TextEditingController();
@@ -73,16 +99,6 @@ class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
   String? _category;
   String? _brand;
   final _variations = <_SupplierListingVariation>[_SupplierListingVariation()];
-
-  static const _categories = <String>[
-    'None',
-    'Electronics',
-    'Fashion',
-    'Health & Beauty',
-    'Home & Living',
-    'Food & Grocery',
-  ];
-  static const _brands = <String>['None', 'Own brand', 'International'];
 
   @override
   void initState() {
@@ -131,14 +147,86 @@ class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
   };
 
   Future<void> _saveDraft() async {
+    if (_isSaving) return;
     if (_productName.text.trim().isEmpty) {
       ToastUtil.showErrorMessage('Enter a product name');
       return;
     }
-    await _storage.write('supplier_listing_draft', jsonEncode(_draftJson()));
-    if (!mounted) return;
-    ToastUtil.showSuccessMessage('Listing draft saved');
-    Navigator.pop(context, true);
+    final invalidVariation = _variations.where((variation) {
+      final rate = double.tryParse(variation.rate.text.trim()) ?? 0;
+      final quantity = int.tryParse(variation.quantity.text.trim()) ?? 0;
+      final minimum = int.tryParse(variation.minimum.text.trim()) ?? 0;
+      final leadTime = int.tryParse(variation.leadTime.text.trim());
+      return rate <= 0 ||
+          quantity < 0 ||
+          minimum < 0 ||
+          minimum > quantity ||
+          (leadTime != null && leadTime < 0);
+    }).isNotEmpty;
+    if (invalidVariation) {
+      for (final variation in _variations) {
+        final rate = double.tryParse(variation.rate.text.trim()) ?? 0;
+        final quantity = int.tryParse(variation.quantity.text.trim()) ?? -1;
+        final minimum = int.tryParse(variation.minimum.text.trim()) ?? -1;
+        final leadTime = int.tryParse(variation.leadTime.text.trim());
+        if (rate <= 0) {
+          ToastUtil.showErrorMessage('Enter a valid supplier rate');
+          return;
+        }
+        if (quantity < 0) {
+          ToastUtil.showErrorMessage('Available quantity cannot be negative');
+          return;
+        }
+        if (minimum < 0) {
+          ToastUtil.showErrorMessage(
+            'Minimum supply quantity cannot be negative',
+          );
+          return;
+        }
+        if (minimum > quantity) {
+          ToastUtil.showErrorMessage(
+            'Minimum supply quantity cannot exceed available quantity',
+          );
+          return;
+        }
+        if (leadTime != null && leadTime < 0) {
+          ToastUtil.showErrorMessage('Lead time cannot be negative');
+          return;
+        }
+      }
+      return;
+    }
+
+    final payload = <String, dynamic>{
+      'product_name': _productName.text.trim(),
+      'description': _description.text.trim(),
+      'category_id':
+          _category == null || _category!.isEmpty || _category == 'None'
+          ? null
+          : _category,
+      'category_suggestion': _categorySuggestion.text.trim(),
+      'brand_id': _brand == null || _brand!.isEmpty || _brand == 'None'
+          ? null
+          : _brand,
+      'brand_suggestion': _brandSuggestion.text.trim(),
+      'supplier_note': _reviewNote.text.trim(),
+      'items': _variations.map((variation) => variation.toJson()).toList(),
+    };
+
+    try {
+      setState(() => _isSaving = true);
+      await SupplierDashboardApi.instance.createListing(payload);
+      await _storage.write('supplier_listing_draft', jsonEncode(_draftJson()));
+      if (!mounted) return;
+      ToastUtil.showSuccessMessage('Listing draft saved');
+      Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ToastUtil.showErrorMessage(
+        error.toString().replaceAll('Exception: ', ''),
+      );
+    }
   }
 
   void _addVariation() {
@@ -147,6 +235,22 @@ class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<DashboardProvider>();
+    final catalogOptions = provider.catalogResponseModel?.options;
+    final productOptions = provider.myProductResponse?.options;
+    final categories = <(String, String)>[
+      for (final option in catalogOptions?.categories ?? const [])
+        (option.value ?? '', option.label ?? ''),
+      for (final option in productOptions?.categories ?? const [])
+        (option.value ?? '', option.label ?? ''),
+    ];
+    final brands = <(String, String)>[
+      for (final option in catalogOptions?.brands ?? const [])
+        (option.value ?? '', option.label ?? ''),
+      for (final option in productOptions?.brands ?? const [])
+        (option.value ?? '', option.label ?? ''),
+    ];
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -186,7 +290,9 @@ class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
                                 child: _DropdownField(
                                   label: 'supplier_listing_category'.tr,
                                   value: _category,
-                                  items: _categories,
+                                  items: const [],
+                                  labels: const [],
+                                  options: categories,
                                   onChanged: (value) =>
                                       setState(() => _category = value),
                                 ),
@@ -210,7 +316,9 @@ class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
                                 child: _DropdownField(
                                   label: 'supplier_listing_brand'.tr,
                                   value: _brand,
-                                  items: _brands,
+                                  items: const [],
+                                  labels: const [],
+                                  options: brands,
                                   onChanged: (value) =>
                                       setState(() => _brand = value),
                                 ),
@@ -267,7 +375,7 @@ class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
                           UIHelper.horizontalSpace(10.w),
                           Expanded(
                             child: ElevatedButton(
-                              onPressed: _saveDraft,
+                              onPressed: _isSaving ? null : _saveDraft,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primaryOrange,
                                 foregroundColor: Colors.white,
@@ -277,13 +385,22 @@ class _NewSupplierListingScreenState extends State<NewSupplierListingScreen> {
                                   borderRadius: BorderRadius.circular(12.r),
                                 ),
                               ),
-                              child: Text(
-                                'supplier_listing_save_draft'.tr,
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
+                              child: _isSaving
+                                  ? SizedBox(
+                                      width: 18.w,
+                                      height: 18.w,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      'supplier_listing_save_draft'.tr,
+                                      style: TextStyle(
+                                        fontSize: 13.sp,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
                             ),
                           ),
                         ],
@@ -520,17 +637,48 @@ class _DropdownField extends StatelessWidget {
   final String label;
   final String? value;
   final List<String> items;
+  final List<String> labels;
+  final List<(String, String)> options;
   final ValueChanged<String?> onChanged;
 
   const _DropdownField({
     required this.label,
     required this.value,
     required this.items,
+    this.labels = const [],
+    this.options = const [],
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final dropdownItems = <DropdownMenuItem<String>>[
+      const DropdownMenuItem<String>(value: '', child: Text('None')),
+      for (
+        var index = 0;
+        index < (options.isNotEmpty ? options.length : items.length);
+        index++
+      )
+        DropdownMenuItem<String>(
+          value: options.isNotEmpty ? options[index].$1 : items[index],
+          child: Text(
+            options.isNotEmpty
+                ? (options[index].$2.isEmpty
+                      ? options[index].$1
+                      : options[index].$2)
+                : (labels.isNotEmpty ? labels[index] : items[index]),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+    ];
+    final safeValue =
+        dropdownItems
+            .map((item) => item.value)
+            .where((itemValue) => itemValue == (value ?? ''))
+            .isNotEmpty
+        ? (value ?? '')
+        : '';
+
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h),
       child: Column(
@@ -546,11 +694,8 @@ class _DropdownField extends StatelessWidget {
           ),
           UIHelper.verticalSpace(6.h),
           DropdownButtonFormField<String>(
-            initialValue: value,
-            items: [
-              for (final item in items)
-                DropdownMenuItem(value: item, child: Text(item)),
-            ],
+            initialValue: safeValue,
+            items: dropdownItems,
             onChanged: onChanged,
             icon: Icon(
               Icons.keyboard_arrow_down_rounded,

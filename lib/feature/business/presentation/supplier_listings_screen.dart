@@ -156,95 +156,105 @@ class _ListingCard extends StatelessWidget {
       listing.statusLabel,
     );
 
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: isDark
-              ? darkCardBorderColor
-              : primaryOrange.withValues(alpha: 0.22),
-          width: 1.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
-            blurRadius: 10.r,
-            offset: const Offset(0, 3),
+    return InkWell(
+      onTap: () {
+        Navigator.pushNamed(
+          context,
+          Routes.supplierListingDetailScreen,
+          arguments: listing,
+        );
+      },
+      borderRadius: BorderRadius.circular(18.r),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColorsTheme.cardBg(context),
+          borderRadius: BorderRadius.circular(18.r),
+          border: Border.all(
+            color: isDark
+                ? darkCardBorderColor
+                : primaryOrange.withValues(alpha: 0.22),
+            width: 1.w,
           ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(width: 4.w, color: primaryOrange),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 14.w, 14.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        listing.productName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w900,
-                          color: AppColorsTheme.textMainColor(context),
-                        ),
-                      ),
-                    ),
-                    UIHelper.horizontalSpace(8.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 9.w,
-                        vertical: 6.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20.r),
-                      ),
-                      child: Text(
-                        listing.statusLabel,
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w800,
-                          color: statusColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                UIHelper.verticalSpace(10.h),
-                Wrap(
-                  spacing: 12.w,
-                  runSpacing: 8.h,
-                  children: [
-                    _ListingMeta(
-                      icon: Icons.tag_rounded,
-                      label: listing.reference.isEmpty
-                          ? '—'
-                          : listing.reference,
-                    ),
-                    _ListingMeta(
-                      icon: Icons.schedule_rounded,
-                      label: _formatUpdated(listing.updatedAt),
-                    ),
-                  ],
-                ),
-              ],
+          boxShadow: [
+            BoxShadow(
+              color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
+              blurRadius: 10.r,
+              offset: const Offset(0, 3),
             ),
-          ),
-        ],
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(width: 4.w, color: primaryOrange),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 14.h, 14.w, 14.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          listing.productName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w900,
+                            color: AppColorsTheme.textMainColor(context),
+                          ),
+                        ),
+                      ),
+                      UIHelper.horizontalSpace(8.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 9.w,
+                          vertical: 6.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: Text(
+                          listing.statusLabel,
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            color: statusColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  UIHelper.verticalSpace(10.h),
+                  Wrap(
+                    spacing: 12.w,
+                    runSpacing: 8.h,
+                    children: [
+                      _ListingMeta(
+                        icon: Icons.tag_rounded,
+                        label: listing.reference.isEmpty
+                            ? '—'
+                            : listing.reference,
+                      ),
+                      _ListingMeta(
+                        icon: Icons.schedule_rounded,
+                        label: _formatUpdated(listing.updatedAt),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

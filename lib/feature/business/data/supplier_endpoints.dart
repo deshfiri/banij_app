@@ -12,6 +12,11 @@ final class SupplierEndPoints {
   static String listings({String? status}) => status == null
       ? "/supplier/listings"
       : "/supplier/listings?status=$status";
+  static String listing(String listing) => "/supplier/listings/$listing";
+  static String submitListing(String listing) =>
+      "/supplier/listings/$listing/submission";
+  static String archiveListing(String listing) =>
+      "/supplier/listings/$listing/archive";
   static String listingBatches() => "/supplier/listing-lots";
   static String listingBatch(String lot) => "/supplier/listing-lots/$lot";
   static String submitListingBatch(String lot) =>

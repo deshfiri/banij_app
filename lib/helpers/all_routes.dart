@@ -22,6 +22,8 @@ import '../feature/business/presentation/supplier_listing_batches_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
 import '../feature/business/presentation/supplier_withdrawals_screen.dart';
 import '../feature/business/presentation/supplier_wallet_screen.dart';
+import '../feature/business/presentation/supplier_listing_detail_screen.dart';
+import '../feature/business/model/supplier_listing_model.dart';
 import '../feature/business/presentation/supplier_listing_batch_detail_screen.dart';
 import '../feature/business/model/supplier_listing_batch_model.dart';
 import '../feature/business/presentation/verification_history_screen.dart';
@@ -56,6 +58,7 @@ final class Routes {
   static const String supplierDashboardScreen = '/supplierDashboardScreen';
   static const String supplierListingsScreen = '/supplierListings';
   static const String newSupplierListingScreen = '/newSupplierListing';
+  static const String supplierListingDetailScreen = '/supplierListingDetail';
   static const String supplierListingBatchesScreen = '/supplierListingBatches';
   static const String newSupplierListingBatchScreen =
       '/newSupplierListingBatch';
@@ -218,6 +221,27 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const NewSupplierListingScreen(),
+                settings: settings,
+              );
+      case Routes.supplierListingDetailScreen:
+        final listing = settings.arguments is SupplierListingModel
+            ? settings.arguments as SupplierListingModel
+            : const SupplierListingModel(
+                id: '',
+                reference: '',
+                productName: '',
+                status: 'draft',
+                statusLabel: 'Draft',
+                updatedAt: '',
+              );
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierListingDetailScreen(listing: listing),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) =>
+                    SupplierListingDetailScreen(listing: listing),
                 settings: settings,
               );
       case Routes.supplierListingBatchesScreen:
