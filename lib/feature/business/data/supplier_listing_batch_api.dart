@@ -57,6 +57,38 @@ final class SupplierListingBatchApi {
     return _responseJson(response);
   }
 
+  Future<void> archiveBatch(String lot) async {
+    final response = await postHttp(SupplierEndPoints.archiveListingBatch(lot));
+    _responseJson(response);
+  }
+
+  Future<void> addBatchItem(String lot, Map<String, dynamic> payload) async {
+    final response = await postHttp(
+      SupplierEndPoints.listingBatchItems(lot),
+      payload,
+    );
+    _responseJson(response);
+  }
+
+  Future<void> updateBatchItem(
+    String lot,
+    String item,
+    Map<String, dynamic> payload,
+  ) async {
+    final response = await patchHttp(
+      SupplierEndPoints.listingBatchItem(lot, item),
+      payload,
+    );
+    _responseJson(response);
+  }
+
+  Future<void> archiveBatchItem(String lot, String item) async {
+    final response = await postHttp(
+      SupplierEndPoints.archiveListingBatchItem(lot, item),
+    );
+    _responseJson(response);
+  }
+
   Map<String, dynamic> _responseJson(Response response) {
     if (response.statusCode != 200 &&
         response.statusCode != 201 &&

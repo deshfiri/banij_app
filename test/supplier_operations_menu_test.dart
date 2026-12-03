@@ -21,6 +21,7 @@ void main() {
       SupplierOperationItem.all[2].routeName,
       Routes.supplierMyProductsScreen,
     );
+    expect(SupplierOperationItem.all[3].routeName, Routes.supplierStockScreen);
   });
 
   for (final dark in [false, true]) {
@@ -53,8 +54,8 @@ void main() {
           expect(find.text(item.titleKey.tr), findsOneWidget);
           expect(find.byIcon(item.icon), findsOneWidget);
         }
-        // Listings, batches, products and addresses use app routes.
-        expect(find.byType(InkWell), findsNWidgets(4));
+        // Listings, batches, products, stock and addresses use app routes.
+        expect(find.byType(InkWell), findsNWidgets(5));
         expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
       },
     );

@@ -26,10 +26,12 @@ import '../feature/business/presentation/supplier_payables_screen.dart';
 import '../feature/business/presentation/supplier_payable_detail_screen.dart';
 import '../feature/business/presentation/supplier_my_products_screen.dart';
 import '../feature/business/presentation/supplier_offer_detail_screen.dart';
+import '../feature/business/presentation/supplier_stock_screen.dart';
 import '../feature/business/presentation/supplier_wallet_screen.dart';
 import '../feature/business/presentation/supplier_listing_detail_screen.dart';
 import '../feature/business/model/supplier_listing_model.dart';
 import '../feature/business/presentation/supplier_listing_batch_detail_screen.dart';
+import '../feature/business/presentation/supplier_listing_batch_item_form_screen.dart';
 import '../feature/business/model/supplier_listing_batch_model.dart';
 import '../feature/business/presentation/verification_history_screen.dart';
 import '../feature/business/presentation/partner_network_screen.dart';
@@ -63,6 +65,7 @@ final class Routes {
   static const String supplierDashboardScreen = '/supplierDashboardScreen';
   static const String supplierListingsScreen = '/supplierListings';
   static const String supplierMyProductsScreen = '/supplierMyProducts';
+  static const String supplierStockScreen = '/supplierStock';
   static const String newSupplierListingScreen = '/newSupplierListing';
   static const String supplierListingDetailScreen = '/supplierListingDetail';
   static const String supplierListingBatchesScreen = '/supplierListingBatches';
@@ -70,6 +73,8 @@ final class Routes {
       '/newSupplierListingBatch';
   static const String supplierListingBatchDetailScreen =
       '/supplierListingBatchDetail';
+  static const String supplierListingBatchItemFormScreen =
+      '/supplierListingBatchItemForm';
   static const String kycVerificationScreen = '/kycVerificationScreen';
   static const String notificationScreen = '/notificationScreen';
   static const String verificationHistoryScreen = '/verificationHistoryScreen';
@@ -233,6 +238,16 @@ final class RouteGenerator {
                 builder: (context) => const SupplierMyProductsScreen(),
                 settings: settings,
               );
+      case Routes.supplierStockScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierStockScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierStockScreen(),
+                settings: settings,
+              );
       case Routes.newSupplierListingScreen:
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(
@@ -302,6 +317,24 @@ final class RouteGenerator {
             : CupertinoPageRoute(
                 builder: (context) =>
                     SupplierListingBatchDetailScreen(batch: batch),
+                settings: settings,
+              );
+      case Routes.supplierListingBatchItemFormScreen:
+        final arguments =
+            settings.arguments as SupplierListingBatchItemFormArgs;
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierListingBatchItemFormScreen(
+                  lotId: arguments.lotId,
+                  item: arguments.item,
+                ),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => SupplierListingBatchItemFormScreen(
+                  lotId: arguments.lotId,
+                  item: arguments.item,
+                ),
                 settings: settings,
               );
       case Routes.kycVerificationScreen:

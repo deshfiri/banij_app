@@ -2,15 +2,19 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
+import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/app_constants.dart';
 import '../../../constants/color.dart';
+import '../../../helpers/all_routes.dart';
 import '../../../helpers/di.dart';
 import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
 import '../data/supplier_listing_batch_api.dart';
 import '../model/supplier_listing_batch_model.dart';
+import 'supplier_listing_batch_item_form_screen.dart';
 
 class SupplierListingBatchDetailScreen extends StatefulWidget {
   final SupplierListingBatchModel batch;
@@ -53,9 +57,12 @@ class _SupplierListingBatchDetailScreenState
   bool get _isDraft => _batch.status.toLowerCase().contains('draft');
 
   Future<void> _submit() async {
-    final lot = _batch.id.isNotEmpty ? _batch.id : _batch.reference;
+    if (_lotId.isEmpty) {
+      ToastUtil.showErrorMessage('supplier_batch_missing_id'.tr);
+      return;
+    }
     try {
-      await SupplierListingBatchApi.instance.submitBatch(lot);
+      await SupplierListingBatchApi.instance.submitBatch(_lotId);
       if (!mounted) return;
       ToastUtil.showSuccessMessage('Batch submitted for review');
       await _fetch(showLoader: false);
@@ -63,6 +70,107 @@ class _SupplierListingBatchDetailScreenState
       if (!mounted) return;
       ToastUtil.showErrorMessage(
         error.toString().replaceAll('Exception: ', ''),
+      );
+    }
+  }
+
+  String get _lotId => _batch.id.isNotEmpty ? _batch.id : _batch.reference;
+
+  Future<void> _openItemForm({SupplierListingBatchItem? item}) async {
+    if (_lotId.isEmpty) {
+      ToastUtil.showErrorMessage('supplier_batch_missing_id'.tr);
+      return;
+    }
+    final changed = await Navigator.pushNamed(
+      context,
+      Routes.supplierListingBatchItemFormScreen,
+      arguments: SupplierListingBatchItemFormArgs(lotId: _lotId, item: item),
+    );
+    if (changed == true && mounted) await _fetch(showLoader: false);
+  }
+
+  Future<void> _archiveItem(SupplierListingBatchItem item) async {
+    if (_lotId.isEmpty) {
+      ToastUtil.showErrorMessage('supplier_batch_missing_id'.tr);
+      return;
+    }
+    if (item.id.isEmpty) {
+      ToastUtil.showErrorMessage('supplier_batch_item_id_missing'.tr);
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('supplier_batch_item_remove'.tr),
+        content: Text(
+          'supplier_batch_item_remove_confirmation'.trParams({
+            'name': item.name,
+          }),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text('Cancel'.tr),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'supplier_batch_item_remove'.tr,
+              style: const TextStyle(color: errorRed),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await SupplierListingBatchApi.instance.archiveBatchItem(_lotId, item.id);
+      if (!mounted) return;
+      ToastUtil.showSuccessMessage('supplier_batch_item_archived'.tr);
+      await _fetch(showLoader: false);
+    } catch (error) {
+      if (!mounted) return;
+      ToastUtil.showErrorMessage(
+        error.toString().replaceFirst('Exception: ', ''),
+      );
+    }
+  }
+
+  Future<void> _archiveBatch() async {
+    if (_lotId.isEmpty) {
+      ToastUtil.showErrorMessage('supplier_batch_missing_id'.tr);
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('supplier_batch_archive'.tr),
+        content: Text('supplier_batch_archive_confirmation'.tr),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text('Cancel'.tr),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'supplier_batch_archive'.tr,
+              style: const TextStyle(color: errorRed),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await SupplierListingBatchApi.instance.archiveBatch(_lotId);
+      if (!mounted) return;
+      ToastUtil.showSuccessMessage('supplier_batch_archived'.tr);
+      Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      ToastUtil.showErrorMessage(
+        error.toString().replaceFirst('Exception: ', ''),
       );
     }
   }
@@ -108,23 +216,26 @@ class _SupplierListingBatchDetailScreenState
                 child: _isLoading
                     ? const _BatchDetailShimmer()
                     : _isDraft
-                    ? _DraftBatchBody(batch: _batch)
+                    ? _DraftBatchBody(
+                        batch: _batch,
+                        onAddItem: () => _openItemForm(),
+                        onEditItem: (item) => _openItemForm(item: item),
+                        onArchiveItem: _archiveItem,
+                        onArchiveBatch: _archiveBatch,
+                      )
                     : _ReviewBatchBody(batch: _batch, onSubmit: _submit),
               ),
             ),
           ],
         ),
-        bottomNavigationBar: !_isLoading && _isDraft && _batch.items.isNotEmpty
+        bottomNavigationBar: !_isLoading && _isDraft && _batch.products > 0
             ? _SubmitBatchBar(onSubmit: _submit)
             : null,
       ),
     );
   }
 
-  Color _statusColor(
-    BuildContext context,
-    SupplierListingBatchModel batch,
-  ) {
+  Color _statusColor(BuildContext context, SupplierListingBatchModel batch) {
     switch (batch.statusTone.toLowerCase()) {
       case 'success':
         return successGreen;
@@ -151,8 +262,18 @@ class _SupplierListingBatchDetailScreenState
 
 class _DraftBatchBody extends StatelessWidget {
   final SupplierListingBatchModel batch;
+  final VoidCallback onAddItem;
+  final ValueChanged<SupplierListingBatchItem> onEditItem;
+  final ValueChanged<SupplierListingBatchItem> onArchiveItem;
+  final VoidCallback onArchiveBatch;
 
-  const _DraftBatchBody({required this.batch});
+  const _DraftBatchBody({
+    required this.batch,
+    required this.onAddItem,
+    required this.onEditItem,
+    required this.onArchiveItem,
+    required this.onArchiveBatch,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +286,8 @@ class _DraftBatchBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _BatchProductCount(count: batch.products),
+              UIHelper.verticalSpace(12.h),
               Text(
                 batch.title,
                 style: TextStyle(
@@ -189,24 +312,30 @@ class _DraftBatchBody extends StatelessWidget {
                 children: [
                   _ActionButton(
                     icon: Icons.add_rounded,
-                    label: 'Add a product',
-                    onTap: () {
-                      ToastUtil.showSuccessMessage(
-                        'Product selection is ready for API integration',
-                      );
-                    },
+                    label: 'supplier_batch_item_add_button'.tr,
+                    onTap: onAddItem,
                   ),
                   _ActionButton(
-                    icon: Icons.delete_outline_rounded,
-                    label: 'Discard empty batch',
+                    icon: Icons.archive_outlined,
+                    label: 'supplier_batch_archive'.tr,
                     outlined: true,
-                    onTap: () => Navigator.pop(context),
+                    onTap: onArchiveBatch,
                   ),
                 ],
               ),
               UIHelper.verticalSpace(20.h),
               if (batch.items.isNotEmpty)
-                for (final item in batch.items) _BatchItemCard(item: item),
+                for (final item in batch.items)
+                  _BatchItemCard(
+                    item: item,
+                    onEdit: () => onEditItem(item),
+                    onArchive: () => onArchiveItem(item),
+                  ),
+              if (batch.products > 0 && batch.items.isEmpty)
+                EmptyStateWidget(
+                  icon: Icons.inventory_2_outlined,
+                  message: 'supplier_batch_items_unavailable'.tr,
+                ),
             ],
           ),
         ),
@@ -226,23 +355,32 @@ class _ReviewBatchBody extends StatelessWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 28.h),
-      children: [for (final item in batch.items) _BatchItemCard(item: item)],
+      children: [
+        _BatchProductCount(count: batch.products),
+        UIHelper.verticalSpace(12.h),
+        for (final item in batch.items) _BatchItemCard(item: item),
+      ],
     );
   }
 }
 
 class _BatchItemCard extends StatelessWidget {
   final SupplierListingBatchItem item;
+  final VoidCallback? onEdit;
+  final VoidCallback? onArchive;
 
-  const _BatchItemCard({required this.item});
+  const _BatchItemCard({required this.item, this.onEdit, this.onArchive});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final statusColor = item.status.toLowerCase().contains('review')
+    final itemStatus = item.status.toLowerCase();
+    final statusColor = itemStatus.contains('review')
         ? infoBlue
-        : item.status.toLowerCase().contains('approved')
+        : itemStatus.contains('approved')
         ? successGreen
+        : itemStatus.contains('draft')
+        ? AppColorsTheme.textMutedColor(context)
         : warningYellow;
 
     return Container(
@@ -286,23 +424,37 @@ class _BatchItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  item.statusLabel.isEmpty ? 'Pending' : item.statusLabel,
-                  style: TextStyle(
-                    fontSize: 9.5.sp,
-                    fontWeight: FontWeight.w800,
-                    color: statusColor,
-                  ),
-                ),
-              ),
+              _BatchItemStatus(label: item.statusLabel, color: statusColor),
             ],
           ),
+          if (onEdit != null || onArchive != null) ...[
+            UIHelper.verticalSpace(8.h),
+            Wrap(
+              spacing: 4.w,
+              children: [
+                if (onEdit != null)
+                  TextButton.icon(
+                    onPressed: onEdit,
+                    icon: Icon(Icons.edit_outlined, size: 15.sp),
+                    label: Text('supplier_batch_item_edit'.tr),
+                    style: TextButton.styleFrom(
+                      foregroundColor: primaryOrange,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                if (onArchive != null)
+                  TextButton.icon(
+                    onPressed: onArchive,
+                    icon: Icon(Icons.archive_outlined, size: 15.sp),
+                    label: Text('supplier_batch_item_remove'.tr),
+                    style: TextButton.styleFrom(
+                      foregroundColor: errorRed,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+              ],
+            ),
+          ],
           UIHelper.verticalSpace(10.h),
           for (final variant in item.variants) ...[
             Text(
@@ -317,60 +469,92 @@ class _BatchItemCard extends StatelessWidget {
             ),
             UIHelper.verticalSpace(3.h),
             Text(
-              'Your rate (BDT): ${variant.rate.isEmpty ? '—' : variant.rate}  •  '
-              'Available quantity: ${variant.quantity.isEmpty ? '—' : variant.quantity}',
+              '${'supplier_listing_rate'.tr}: ${variant.rateDisplay.isEmpty ? (variant.rate.isEmpty ? '—' : variant.rate) : variant.rateDisplay}  •  '
+              '${'supplier_listing_quantity'.tr}: ${variant.quantity.isEmpty ? '—' : variant.quantity}',
               style: TextStyle(
                 fontSize: 11.5.sp,
                 color: AppColorsTheme.textMutedColor(context),
               ),
             ),
-            UIHelper.verticalSpace(6.h),
-          ],
-          if (item.imageUrl != null && item.imageUrl!.isNotEmpty) ...[
-            UIHelper.verticalSpace(12.h),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12.r),
-              child: CachedNetworkImage(
-                imageUrl: item.imageUrl!,
-                width: 140.w,
-                height: 100.h,
-                fit: BoxFit.cover,
-                httpHeaders: () {
-                  final token = appData.read(kKeyAccessToken)?.toString() ?? '';
-                  return token.isEmpty
-                      ? const <String, String>{}
-                      : <String, String>{
-                          'Authorization': 'Bearer $token',
-                          'Accept': 'application/json',
-                        };
-                }(),
-                placeholder: (_, _) => Container(
-                  width: 140.w,
-                  height: 100.h,
-                  color: AppColorsTheme.innerCardBg(context),
-                  child: Center(
-                    child: SizedBox(
-                      width: 18.w,
-                      height: 18.w,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: primaryOrange,
-                      ),
-                    ),
-                  ),
-                ),
-                errorWidget: (_, _, _) => Container(
-                  width: 140.w,
-                  height: 100.h,
-                  color: AppColorsTheme.innerCardBg(context),
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: AppColorsTheme.textMutedColor(context),
-                  ),
-                ),
+            UIHelper.verticalSpace(3.h),
+            Text(
+              '${'supplier_batch_supply_mode'.tr}: ${variant.supplyMode == 'on_demand' ? 'supplier_batch_on_demand'.tr : 'supplier_batch_ready_stock'.tr}',
+              style: TextStyle(
+                fontSize: 10.5.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColorsTheme.textMutedColor(context),
               ),
             ),
+            UIHelper.verticalSpace(6.h),
           ],
+          UIHelper.verticalSpace(8.h),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: item.imageUrl != null && item.imageUrl!.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: item.imageUrl!,
+                    width: 140.w,
+                    height: 100.h,
+                    fit: BoxFit.cover,
+                    httpHeaders: () {
+                      final token =
+                          appData.read(kKeyAccessToken)?.toString() ?? '';
+                      return token.isEmpty
+                          ? const <String, String>{}
+                          : <String, String>{
+                              'Authorization': 'Bearer $token',
+                              'Accept': 'application/json',
+                            };
+                    }(),
+                    placeholder: (_, _) => Container(
+                      width: 140.w,
+                      height: 100.h,
+                      color: AppColorsTheme.innerCardBg(context),
+                      child: Center(
+                        child: SizedBox(
+                          width: 18.w,
+                          height: 18.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: primaryOrange,
+                          ),
+                        ),
+                      ),
+                    ),
+                    errorWidget: (_, _, _) => Container(
+                      width: 140.w,
+                      height: 100.h,
+                      color: AppColorsTheme.innerCardBg(context),
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: AppColorsTheme.textMutedColor(context),
+                      ),
+                    ),
+                  )
+                : Container(
+                    width: 140.w,
+                    height: 86.h,
+                    color: AppColorsTheme.innerCardBg(context),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.image_outlined,
+                          size: 24.sp,
+                          color: AppColorsTheme.textMutedColor(context),
+                        ),
+                        UIHelper.verticalSpace(4.h),
+                        Text(
+                          'supplier_batch_item_no_image'.tr,
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            color: AppColorsTheme.textMutedColor(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
         ],
       ),
     );
@@ -412,6 +596,72 @@ class _ActionButton extends StatelessWidget {
         style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800),
       ),
       style: style,
+    );
+  }
+}
+
+class _BatchProductCount extends StatelessWidget {
+  final int count;
+
+  const _BatchProductCount({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = count == 1
+        ? 'supplier_batches_product_count_one'.tr
+        : 'supplier_batches_products_count'.trParams({
+            'count': count.toString(),
+          });
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: primaryOrange.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.inventory_2_outlined, size: 15.sp, color: primaryOrange),
+          UIHelper.horizontalSpace(6.w),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w800,
+              color: primaryOrange,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BatchItemStatus extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const _BatchItemStatus({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final status = label.isEmpty
+        ? 'supplier_batch_item_status_pending'.tr
+        : label;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Text(
+        status,
+        style: TextStyle(
+          fontSize: 9.5.sp,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
     );
   }
 }

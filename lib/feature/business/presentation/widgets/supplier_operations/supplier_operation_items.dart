@@ -37,6 +37,7 @@ class SupplierOperationItem {
     SupplierOperationItem(
       titleKey: 'supplier_op_stock',
       icon: Icons.inventory_2_outlined,
+      routeName: Routes.supplierStockScreen,
     ),
     SupplierOperationItem(
       titleKey: 'supplier_op_allocations',

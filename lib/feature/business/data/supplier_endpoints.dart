@@ -12,6 +12,8 @@ final class SupplierEndPoints {
   static String offer(String id) =>
       "/supplier/offers/${Uri.encodeComponent(id)}";
   static String stock() => "/supplier/stock";
+  static String stockUpdates(String offer) =>
+      "/supplier/offers/${Uri.encodeComponent(offer)}/stock-updates";
   static String listings({String? status}) => status == null
       ? "/supplier/listings"
       : "/supplier/listings?status=$status";
@@ -21,7 +23,15 @@ final class SupplierEndPoints {
   static String archiveListing(String listing) =>
       "/supplier/listings/$listing/archive";
   static String listingBatches() => "/supplier/listing-lots";
-  static String listingBatch(String lot) => "/supplier/listing-lots/$lot";
+  static String listingBatch(String lot) =>
+      "/supplier/listing-lots/${Uri.encodeComponent(lot)}";
+  static String listingBatchItems(String lot) => "${listingBatch(lot)}/items";
+  static String archiveListingBatch(String lot) =>
+      "${listingBatch(lot)}/archive";
+  static String listingBatchItem(String lot, String item) =>
+      "${listingBatchItems(lot)}/${Uri.encodeComponent(item)}";
+  static String archiveListingBatchItem(String lot, String item) =>
+      "${listingBatchItem(lot, item)}/archive";
   static String submitListingBatch(String lot) =>
       "/supplier/listing-lots/$lot/submission";
   static String withdrawals() => "/supplier/withdrawals";

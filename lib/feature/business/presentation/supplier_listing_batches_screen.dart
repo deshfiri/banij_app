@@ -162,7 +162,13 @@ class _BatchCard extends StatelessWidget {
           context,
           Routes.supplierListingBatchDetailScreen,
           arguments: batch,
-        );
+        ).then((archived) {
+          if (archived == true) {
+            context
+                .findAncestorStateOfType<_SupplierListingBatchesScreenState>()
+                ?._loadBatches();
+          }
+        });
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(

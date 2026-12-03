@@ -10,6 +10,7 @@ import '../model/supplier_dashboard_model.dart';
 import '../model/supplier_offer_model.dart';
 import '../model/supplier_payable_model.dart';
 import '../model/supplier_listing_model.dart';
+import '../model/supplier_stock_model.dart';
 
 final class SupplierDashboardApi {
   static final SupplierDashboardApi _singleton =
@@ -47,6 +48,42 @@ final class SupplierDashboardApi {
   /// `GET /supplier/stock`: units and offers in stock.
   Future<SupplierStockSummary> fetchStock() async =>
       SupplierStockSummary.fromJson(await _getJson(SupplierEndPoints.stock()));
+
+  Future<List<SupplierStockOfferModel>> fetchStockOffers() async {
+    final json = await _getJson(SupplierEndPoints.stock());
+    final data = json['data'];
+    if (data is! List) {
+      throw const FormatException('Supplier stock response has no data list.');
+    }
+    final offers = <SupplierStockOfferModel>[];
+    for (final row in data) {
+      if (row is! Map) {
+        throw const FormatException(
+          'Supplier stock response contains an invalid offer.',
+        );
+      }
+      offers.add(
+        SupplierStockOfferModel.fromJson(Map<String, dynamic>.from(row)),
+      );
+    }
+    return offers;
+  }
+
+  Future<void> submitStockUpdate({
+    required String offerId,
+    required int quantity,
+    String? note,
+  }) async {
+    final response = await postHttp(SupplierEndPoints.stockUpdates(offerId), {
+      'quantity': quantity,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+    });
+    if (response.statusCode != 200 &&
+        response.statusCode != 201 &&
+        response.statusCode != 204) {
+      throw DataSource.DEFAULT.getFailure();
+    }
+  }
 
   Future<List<SupplierListingModel>> fetchListings({String? status}) async {
     final json = await _getJson(SupplierEndPoints.listings(status: status));
