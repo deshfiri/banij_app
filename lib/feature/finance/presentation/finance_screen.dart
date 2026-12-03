@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../constants/color.dart';
+import '../../../constants/image_const.dart';
 import '../../../helpers/all_routes.dart';
+import '../../../helpers/auth_routing.dart';
 import '../../../helpers/ui_helpers.dart';
 import '../../../providers/dashboard_provider.dart';
 import '../../../providers/supplier_dashboard_provider.dart';
@@ -50,6 +52,26 @@ class FinanceScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = FinanceAction.all;
+    final isSupplier = AuthRouting.hasSupplierSession;
+    final tiles = [
+      for (final action in actions)
+        QuickAccessTile(
+          title: action.titleKey.tr,
+          iconAsset: action.iconAsset,
+          onTap: () => action.open(context),
+        ),
+    ];
+    if (isSupplier) {
+      tiles.insert(
+        2,
+        QuickAccessTile(
+          title: 'supplier_payables'.tr,
+          iconAsset: walletModuleIconAsset,
+          onTap: () =>
+              Navigator.pushNamed(context, Routes.supplierPayablesScreen),
+        ),
+      );
+    }
 
     return Container(
       color: AppColorsTheme.background(context),
@@ -69,14 +91,7 @@ class FinanceScreenBody extends StatelessWidget {
                   UIHelper.verticalSpace(20.h),
                   QuickAccessGrid(
                     padding: EdgeInsets.fromLTRB(8.w, 0.h, 0.w, 10.h),
-                    tiles: [
-                      for (final action in actions)
-                        QuickAccessTile(
-                          title: action.titleKey.tr,
-                          iconAsset: action.iconAsset,
-                          onTap: () => action.open(context),
-                        ),
-                    ],
+                    tiles: tiles,
                   ),
                 ],
               ),

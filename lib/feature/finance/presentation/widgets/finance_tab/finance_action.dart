@@ -37,7 +37,12 @@ class FinanceAction {
     FinanceAction(
       titleKey: 'Payout methods',
       iconAsset: payoutMethodsIconAsset,
-      open: (ctx) => Navigator.pushNamed(ctx, Routes.payoutMethodsScreen),
+      open: (ctx) => Navigator.pushNamed(
+        ctx,
+        AuthRouting.hasSupplierSession
+            ? Routes.supplierPayoutMethodsScreen
+            : Routes.payoutMethodsScreen,
+      ),
     ),
     FinanceAction(
       titleKey: 'Invoice',

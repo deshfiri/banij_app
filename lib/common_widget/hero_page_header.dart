@@ -7,13 +7,16 @@ import '../constants/image_const.dart';
 /// Size factor for hero headers: 1.0 on a 390-wide phone, a little smaller
 /// on small phones and capped on tablets, so headers stay proportionate
 /// instead of scaling with the full screen width.
-double heroScale(BuildContext context) => (MediaQuery.sizeOf(context).width / 390).clamp(0.92, 1.12);
+double heroScale(BuildContext context) =>
+    (MediaQuery.sizeOf(context).width / 390).clamp(0.92, 1.12);
 
 /// Horizontal padding for hero content: 16 on phones; on tablets, enough to
 /// centre a 720px column (matches the page bodies).
 double heroSidePadding(BuildContext context) {
   final width = MediaQuery.sizeOf(context).width;
-  return width > _kHeroMaxContentWidth + 40 ? (width - _kHeroMaxContentWidth) / 2 : 16.0;
+  return width > _kHeroMaxContentWidth + 40
+      ? (width - _kHeroMaxContentWidth) / 2
+      : 16.0;
 }
 
 /// Content width cap on tablets; matches the 720px page bodies.
@@ -45,6 +48,9 @@ class HeroPageHeader extends StatelessWidget {
   final IconData? leadingIcon;
   final String? leadingTooltip;
 
+  /// Optional fixed scale for screens that need a consistent header size.
+  final double? scaleOverride;
+
   const HeroPageHeader({
     super.key,
     required this.title,
@@ -55,18 +61,23 @@ class HeroPageHeader extends StatelessWidget {
     this.onBack,
     this.leadingIcon,
     this.leadingTooltip,
+    this.scaleOverride,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scale = heroScale(context);
+    final scale = scaleOverride ?? heroScale(context);
     final textScaler = MediaQuery.textScalerOf(context);
     final titleSize = 22 * scale;
     final subtitleSize = 12.5 * scale;
     // Title line + gap + two subtitle lines at the user's text size, plus a
     // little room for font line-box rounding.
-    final textBlockHeight = textScaler.scale(titleSize) * 1.25 + 4 + textScaler.scale(subtitleSize) * 1.4 * 2 + 6;
+    final textBlockHeight =
+        textScaler.scale(titleSize) * 1.25 +
+        4 +
+        textScaler.scale(subtitleSize) * 1.4 * 2 +
+        6;
     final side = heroSidePadding(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -79,10 +90,14 @@ class HeroPageHeader extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(28),
+          ),
           boxShadow: [
             BoxShadow(
-              color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.25),
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.35)
+                  : primaryOrange.withValues(alpha: 0.25),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -101,16 +116,28 @@ class HeroPageHeader extends StatelessWidget {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Image.asset(whiteLogo, height: 28 * scale, width: 96 * scale, fit: BoxFit.contain),
+                      Image.asset(
+                        whiteLogo,
+                        height: 28 * scale,
+                        width: 96 * scale,
+                        fit: BoxFit.contain,
+                      ),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: HeroIconButton(
                           icon: leadingIcon ?? Icons.arrow_back_rounded,
-                          tooltip: leadingTooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
+                          tooltip:
+                              leadingTooltip ??
+                              MaterialLocalizations.of(context)
+                                  .backButtonTooltip,
                           onTap: onBack ?? () => Navigator.maybePop(context),
                         ),
                       ),
-                      if (trailing != null) Align(alignment: Alignment.centerRight, child: trailing!),
+                      if (trailing != null)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: trailing!,
+                        ),
                     ],
                   ),
                 ),
@@ -137,7 +164,10 @@ class HeroPageHeader extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (badge != null) ...[const SizedBox(width: 8), badge!],
+                          if (badge != null) ...[
+                            const SizedBox(width: 8),
+                            badge!,
+                          ],
                         ],
                       ),
                       if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
@@ -172,7 +202,12 @@ class HeroActionButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const HeroActionButton({super.key, required this.icon, required this.label, required this.onTap});
+  const HeroActionButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +229,11 @@ class HeroActionButton extends StatelessWidget {
               SizedBox(width: 5 * scale),
               Text(
                 label,
-                style: TextStyle(fontSize: 12.5 * scale, fontWeight: FontWeight.w800, color: primaryOrange),
+                style: TextStyle(
+                  fontSize: 12.5 * scale,
+                  fontWeight: FontWeight.w800,
+                  color: primaryOrange,
+                ),
               ),
             ],
           ),
@@ -214,7 +253,10 @@ class HeroCountPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = heroScale(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 11 * scale, vertical: 6 * scale),
+      padding: EdgeInsets.symmetric(
+        horizontal: 11 * scale,
+        vertical: 6 * scale,
+      ),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(16),
@@ -222,7 +264,11 @@ class HeroCountPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.w800, color: Colors.white),
+        style: TextStyle(
+          fontSize: 11 * scale,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+        ),
       ),
     );
   }
@@ -250,7 +296,9 @@ class HeroIconButton extends StatelessWidget {
     final size = 40 * scale;
     final button = Material(
       color: Colors.white.withValues(alpha: 0.18),
-      shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.32))),
+      shape: CircleBorder(
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.32)),
+      ),
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
@@ -281,7 +329,11 @@ class HeroIconButton extends StatelessWidget {
               ),
               child: Text(
                 badgeCount > 9 ? '9+' : '$badgeCount',
-                style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: primaryOrange),
+                style: const TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w900,
+                  color: primaryOrange,
+                ),
               ),
             ),
           ),

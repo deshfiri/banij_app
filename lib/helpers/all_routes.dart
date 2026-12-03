@@ -21,6 +21,9 @@ import '../feature/business/presentation/new_supplier_listing_screen.dart';
 import '../feature/business/presentation/supplier_listing_batches_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
 import '../feature/business/presentation/supplier_withdrawals_screen.dart';
+import '../feature/business/presentation/supplier_payout_methods_screen.dart';
+import '../feature/business/presentation/supplier_payables_screen.dart';
+import '../feature/business/presentation/supplier_payable_detail_screen.dart';
 import '../feature/business/presentation/supplier_wallet_screen.dart';
 import '../feature/business/presentation/supplier_listing_detail_screen.dart';
 import '../feature/business/model/supplier_listing_model.dart';
@@ -84,6 +87,9 @@ final class Routes {
   static const String supplierWalletScreen = '/supplierWallet';
   static const String withdrawalsScreen = '/withdrawalsScreen';
   static const String supplierWithdrawalsScreen = '/supplierWithdrawals';
+  static const String supplierPayoutMethodsScreen = '/supplierPayoutMethods';
+  static const String supplierPayablesScreen = '/supplierPayables';
+  static const String supplierPayableDetailScreen = '/supplierPayableDetail';
   static const String payoutMethodsScreen = '/payoutMethodsScreen';
   static const String twoFactorChallengeScreen = '/twoFactorChallengeScreen';
   static const String addressesScreen = '/addressesScreen';
@@ -492,6 +498,40 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const SupplierWithdrawalsScreen(),
+                settings: settings,
+              );
+      case Routes.supplierPayoutMethodsScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierPayoutMethodsScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierPayoutMethodsScreen(),
+                settings: settings,
+              );
+      case Routes.supplierPayablesScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierPayablesScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierPayablesScreen(),
+                settings: settings,
+              );
+      case Routes.supplierPayableDetailScreen:
+        final payableId = settings.arguments is String
+            ? settings.arguments as String
+            : '';
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierPayableDetailScreen(payableId: payableId),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) =>
+                    SupplierPayableDetailScreen(payableId: payableId),
                 settings: settings,
               );
       case Routes.payoutMethodsScreen:

@@ -422,30 +422,7 @@ class _SupplierWithdrawalRequestSheetState
               decoration: _sheetInputDecoration(context),
             ),
             UIHelper.verticalSpace(14.h),
-            Text(
-              'Payout destination',
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColorsTheme.textMainColor(context),
-              ),
-            ),
-            UIHelper.verticalSpace(6.h),
-            DropdownButtonFormField<SupplierPayoutMethodModel>(
-              initialValue: _selectedMethod,
-              items: [
-                for (final method in widget.options.methods)
-                  DropdownMenuItem(
-                    value: method,
-                    child: Text(
-                      '${method.typeLabel}${method.maskedNumber.isEmpty ? '' : ' (${method.maskedNumber})'}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
-              onChanged: (method) => setState(() => _selectedMethod = method),
-              decoration: _sheetInputDecoration(context),
-            ),
+            _buildPayoutMethodSelector(context),
             UIHelper.verticalSpace(20.h),
             SizedBox(
               width: double.infinity,
@@ -470,6 +447,193 @@ class _SupplierWithdrawalRequestSheetState
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPayoutMethodSelector(BuildContext context) {
+    final methods = widget.options.methods;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Payout destination',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorsTheme.textMainColor(context),
+                ),
+              ),
+            ),
+            Semantics(
+              label: 'Add payout method',
+              child: CircleAvatar(
+                radius: 18.r,
+                backgroundColor: primaryOrange.withValues(alpha: 0.12),
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 20.sp,
+                  color: primaryOrange,
+                ),
+              ),
+            ),
+          ],
+        ),
+        UIHelper.verticalSpace(8.h),
+        if (methods.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 16.h),
+            decoration: BoxDecoration(
+              color: AppColorsTheme.background(context),
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: AppColorsTheme.borderColor(context)),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 20.sp,
+                  color: AppColorsTheme.textMutedColor(context),
+                ),
+                UIHelper.horizontalSpace(10.w),
+                Expanded(
+                  child: Text(
+                    'No payout methods available',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: AppColorsTheme.textMutedColor(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          for (var index = 0; index < methods.length; index++) ...[
+            if (index > 0) UIHelper.verticalSpace(8.h),
+            _buildPayoutMethodCard(context, methods[index]),
+          ],
+      ],
+    );
+  }
+
+  Widget _buildPayoutMethodCard(
+    BuildContext context,
+    SupplierPayoutMethodModel method,
+  ) {
+    final isSelected = _selectedMethod?.id == method.id;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final title = method.label.isNotEmpty ? method.label : method.typeLabel;
+    final accountDetail = [
+      if (method.typeLabel.isNotEmpty && title != method.typeLabel)
+        method.typeLabel,
+      if (method.maskedNumber.isNotEmpty) method.maskedNumber,
+    ].join('  •  ');
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14.r),
+        onTap: () => setState(() => _selectedMethod = method),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? primaryOrange.withValues(alpha: isDark ? 0.14 : 0.07)
+                : AppColorsTheme.background(context),
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(
+              color: isSelected
+                  ? primaryOrange
+                  : AppColorsTheme.borderColor(context),
+              width: isSelected ? 1.4 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: BoxDecoration(
+                  color: primaryOrange.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 20.sp,
+                  color: primaryOrange,
+                ),
+              ),
+              UIHelper.horizontalSpace(12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w800,
+                        color: AppColorsTheme.textMainColor(context),
+                      ),
+                    ),
+                    if (accountDetail.isNotEmpty) ...[
+                      UIHelper.verticalSpace(3.h),
+                      Text(
+                        accountDetail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.sp,
+                          color: AppColorsTheme.textMutedColor(context),
+                        ),
+                      ),
+                    ],
+                    if (method.isDefault) ...[
+                      UIHelper.verticalSpace(5.h),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 7.w,
+                          vertical: 2.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: successGreen.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: Text(
+                          'Default',
+                          style: TextStyle(
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w700,
+                            color: successGreen,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              UIHelper.horizontalSpace(8.w),
+              Icon(
+                isSelected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_rounded,
+                size: 21.sp,
+                color: isSelected
+                    ? primaryOrange
+                    : AppColorsTheme.textMutedColor(context),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import 'supplier_endpoints.dart';
 import '../../../networks/exception_handler/data_source.dart';
 import '../../auth/model/response_model.dart';
 import '../model/supplier_dashboard_model.dart';
+import '../model/supplier_payable_model.dart';
 import '../model/supplier_listing_model.dart';
 
 final class SupplierDashboardApi {
@@ -61,6 +62,20 @@ final class SupplierDashboardApi {
               SupplierListingModel.fromJson(Map<String, dynamic>.from(item)),
         )
         .toList(growable: false);
+  }
+
+  Future<SupplierPayablesPageModel> fetchPayables({
+    String? status,
+    int? page,
+  }) async => SupplierPayablesPageModel.fromJson(
+    await _getJson(SupplierEndPoints.payables(status: status, page: page)),
+  );
+
+  Future<SupplierPayableModel> fetchPayable(String id) async {
+    final json = await _getJson(SupplierEndPoints.payable(id));
+    final data = json['data'];
+    final payable = data is Map ? Map<String, dynamic>.from(data) : json;
+    return SupplierPayableModel.fromJson(payable);
   }
 
   Future<SupplierListingModel> createListing(

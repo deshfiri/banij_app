@@ -24,4 +24,15 @@ final class SupplierEndPoints {
   static String withdrawals() => "/supplier/withdrawals";
   static String withdrawalOptions() => "/supplier/withdrawals/options";
   static String withdrawalDetail(String id) => "/supplier/withdrawals/$id";
+  static String payables({String? status, int? page}) {
+    final queryParameters = <String, String>{
+      if (status != null && status.isNotEmpty) 'status': status,
+      if (page != null) 'page': page.toString(),
+    };
+    if (queryParameters.isEmpty) return "/supplier/payables";
+    return "/supplier/payables?${Uri(queryParameters: queryParameters).query}";
+  }
+
+  static String payable(String id) =>
+      "/supplier/payables/${Uri.encodeComponent(id)}";
 }
