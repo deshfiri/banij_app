@@ -18,6 +18,7 @@ import '../../../finance/presentation/invoices_receipts_screen.dart';
 import '../../model/current_user_model.dart';
 import '../../model/dashboard_model.dart';
 import '../products_screen.dart';
+import 'dashboard_analytics_chart_layout.dart';
 import 'dashboard_hero_header.dart';
 import 'quick_access_section_widget.dart';
 
@@ -142,21 +143,15 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
     return '৳$str';
   }
 
-  // Analytics Dashboard Section (Side-by-Side Professional Charts Row)
+  // Keep the chart cards equal-height when side-by-side, and stack them when
+  // the available width is too narrow for readable charts.
   Widget _buildAnalyticsSection(BuildContext context) {
     final dashboardProvider = context.watch<DashboardProvider>();
     final dashboardModel = dashboardProvider.dashboardModel;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: _buildPaidLineChartCard(context, dashboardModel)),
-          UIHelper.horizontalSpace(10.w),
-          Expanded(child: _buildExpenseDonutChartCard(context, dashboardModel)),
-        ],
-      ),
+    return DashboardAnalyticsChartLayout(
+      paidCard: _buildPaidLineChartCard(context, dashboardModel),
+      breakdownCard: _buildExpenseDonutChartCard(context, dashboardModel),
     );
   }
 
