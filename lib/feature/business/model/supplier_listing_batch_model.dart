@@ -4,6 +4,9 @@ class SupplierListingBatchModel {
   final String title;
   final int products;
   final String status;
+  final String statusLabel;
+  final String statusTone;
+  final String submittedAt;
   final String updatedAt;
   final List<SupplierListingBatchItem> items;
 
@@ -13,17 +16,21 @@ class SupplierListingBatchModel {
     required this.title,
     required this.products,
     required this.status,
+    this.statusLabel = '',
+    this.statusTone = '',
+    this.submittedAt = '',
     required this.updatedAt,
     this.items = const [],
   });
 
   factory SupplierListingBatchModel.fromJson(Map<String, dynamic> json) {
     final title = json['title'] ?? json['name'];
-    final status = json['status_label'] ?? json['status'] ?? 'Draft';
+    final status = json['status'] ?? json['status_label'] ?? 'draft';
     final reference =
         json['reference'] ?? json['reference_number'] ?? json['code'];
     final updated =
         json['updated_at'] ?? json['created_at'] ?? json['submitted_at'];
+    final submitted = json['submitted_at'];
     final rawItems = json['entries'] is List
         ? json['entries'] as List
         : json['products'] is List
@@ -42,18 +49,19 @@ class SupplierListingBatchModel {
         )
         .toList(growable: false);
 
-    int productCount = 0;
+    var productCount = _toInt(json['item_count']) ?? 0;
     final productsValue =
         json['entries'] ??
         json['products'] ??
         json['items'] ??
         json['listings'];
-    if (productsValue is num) {
+    if (json['item_count'] == null && productsValue is num) {
       productCount = productsValue.toInt();
-    } else if (productsValue is List) {
+    } else if (json['item_count'] == null && productsValue is List) {
       productCount = productsValue.length;
-    } else if (json['products_count'] is num) {
-      productCount = (json['products_count'] as num).toInt();
+    } else if (json['item_count'] == null &&
+        json['products_count'] != null) {
+      productCount = _toInt(json['products_count']) ?? 0;
     }
 
     return SupplierListingBatchModel(
@@ -64,6 +72,9 @@ class SupplierListingBatchModel {
           : 'Untitled batch',
       products: productCount,
       status: status.toString(),
+      statusLabel: (json['status_label'] ?? status).toString(),
+      statusTone: (json['status_tone'] ?? '').toString(),
+      submittedAt: submitted?.toString() ?? '',
       updatedAt: updated?.toString() ?? '',
       items: items,
     );
@@ -76,6 +87,12 @@ class SupplierListingBatchModel {
         title.toLowerCase().contains(needle) ||
         status.toLowerCase().contains(needle);
   }
+}
+
+int? _toInt(dynamic value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '');
 }
 
 class SupplierListingBatchItem {

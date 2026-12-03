@@ -69,7 +69,7 @@ class _SupplierListingBatchDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = _statusColor(context, _batch.status);
+    final statusColor = _statusColor(context, _batch);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -90,7 +90,9 @@ class _SupplierListingBatchDetailScreenState
                   ),
                 ),
                 child: Text(
-                  _batch.status,
+                  _batch.statusLabel.isEmpty
+                      ? _batch.status
+                      : _batch.statusLabel,
                   style: TextStyle(
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w800,
@@ -119,8 +121,23 @@ class _SupplierListingBatchDetailScreenState
     );
   }
 
-  Color _statusColor(BuildContext context, String status) {
-    final key = status.toLowerCase();
+  Color _statusColor(
+    BuildContext context,
+    SupplierListingBatchModel batch,
+  ) {
+    switch (batch.statusTone.toLowerCase()) {
+      case 'success':
+        return successGreen;
+      case 'info':
+        return infoBlue;
+      case 'warning':
+        return warningYellow;
+      case 'danger':
+      case 'error':
+        return errorRed;
+    }
+
+    final key = batch.status.toLowerCase();
     if (key.contains('review')) return infoBlue;
     if (key.contains('approved') || key.contains('active')) {
       return successGreen;

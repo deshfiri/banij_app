@@ -1,5 +1,6 @@
 import 'package:bbnij/feature/business/presentation/widgets/supplier_operations/supplier_operation_items.dart';
 import 'package:bbnij/feature/business/presentation/widgets/supplier_operations/supplier_operations_menu.dart';
+import 'package:bbnij/helpers/all_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,11 +17,15 @@ void main() {
       'supplier_op_fulfilment',
       'supplier_op_addresses',
     ]);
+    expect(
+      SupplierOperationItem.all[2].routeName,
+      Routes.supplierMyProductsScreen,
+    );
   });
 
   for (final dark in [false, true]) {
     testWidgets(
-      'menu lists every operation without routes (${dark ? 'dark' : 'light'})',
+      'menu enables every available operation route (${dark ? 'dark' : 'light'})',
       (tester) async {
         tester.view.physicalSize = const Size(320, 900) * 2;
         tester.view.devicePixelRatio = 2;
@@ -48,8 +53,8 @@ void main() {
           expect(find.text(item.titleKey.tr), findsOneWidget);
           expect(find.byIcon(item.icon), findsOneWidget);
         }
-        // Listings, batches and addresses use their app routes.
-        expect(find.byType(InkWell), findsNWidgets(3));
+        // Listings, batches, products and addresses use app routes.
+        expect(find.byType(InkWell), findsNWidgets(4));
         expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
       },
     );

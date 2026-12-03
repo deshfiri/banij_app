@@ -24,6 +24,8 @@ import '../feature/business/presentation/supplier_withdrawals_screen.dart';
 import '../feature/business/presentation/supplier_payout_methods_screen.dart';
 import '../feature/business/presentation/supplier_payables_screen.dart';
 import '../feature/business/presentation/supplier_payable_detail_screen.dart';
+import '../feature/business/presentation/supplier_my_products_screen.dart';
+import '../feature/business/presentation/supplier_offer_detail_screen.dart';
 import '../feature/business/presentation/supplier_wallet_screen.dart';
 import '../feature/business/presentation/supplier_listing_detail_screen.dart';
 import '../feature/business/model/supplier_listing_model.dart';
@@ -60,6 +62,7 @@ final class Routes {
   static const String supplierRegisterScreen = '/supplierRegisterScreen';
   static const String supplierDashboardScreen = '/supplierDashboardScreen';
   static const String supplierListingsScreen = '/supplierListings';
+  static const String supplierMyProductsScreen = '/supplierMyProducts';
   static const String newSupplierListingScreen = '/newSupplierListing';
   static const String supplierListingDetailScreen = '/supplierListingDetail';
   static const String supplierListingBatchesScreen = '/supplierListingBatches';
@@ -90,6 +93,7 @@ final class Routes {
   static const String supplierPayoutMethodsScreen = '/supplierPayoutMethods';
   static const String supplierPayablesScreen = '/supplierPayables';
   static const String supplierPayableDetailScreen = '/supplierPayableDetail';
+  static const String supplierOfferDetailScreen = '/supplierOfferDetail';
   static const String payoutMethodsScreen = '/payoutMethodsScreen';
   static const String twoFactorChallengeScreen = '/twoFactorChallengeScreen';
   static const String addressesScreen = '/addressesScreen';
@@ -217,6 +221,16 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const SupplierListingsScreen(),
+                settings: settings,
+              );
+      case Routes.supplierMyProductsScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierMyProductsScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierMyProductsScreen(),
                 settings: settings,
               );
       case Routes.newSupplierListingScreen:
@@ -532,6 +546,20 @@ final class RouteGenerator {
             : CupertinoPageRoute(
                 builder: (context) =>
                     SupplierPayableDetailScreen(payableId: payableId),
+                settings: settings,
+              );
+      case Routes.supplierOfferDetailScreen:
+        final offerId = settings.arguments is String
+            ? settings.arguments as String
+            : '';
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierOfferDetailScreen(offerId: offerId),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) =>
+                    SupplierOfferDetailScreen(offerId: offerId),
                 settings: settings,
               );
       case Routes.payoutMethodsScreen:

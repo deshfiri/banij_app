@@ -154,11 +154,7 @@ class _BatchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final statusColor = batch.status.toLowerCase().contains('review')
-        ? infoBlue
-        : batch.status.toLowerCase().contains('approved')
-        ? successGreen
-        : AppColorsTheme.textMutedColor(context);
+    final statusColor = _batchStatusColor(context, batch);
 
     return InkWell(
       onTap: () {
@@ -226,7 +222,9 @@ class _BatchCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20.r),
                         ),
                         child: Text(
-                          batch.status,
+                          batch.statusLabel.isEmpty
+                              ? batch.status
+                              : batch.statusLabel,
                           style: TextStyle(
                             fontSize: 10.sp,
                             fontWeight: FontWeight.w800,
@@ -247,7 +245,11 @@ class _BatchCard extends StatelessWidget {
                       ),
                       _BatchMeta(
                         icon: Icons.inventory_2_outlined,
-                        label: '${batch.products} products',
+                        label: batch.products == 1
+                            ? 'supplier_batches_product_count_one'.tr
+                            : 'supplier_batches_products_count'.trParams({
+                                'count': batch.products.toString(),
+                              }),
                       ),
                       _BatchMeta(
                         icon: Icons.schedule_rounded,
@@ -263,6 +265,25 @@ class _BatchCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Color _batchStatusColor(BuildContext context, SupplierListingBatchModel batch) {
+  switch (batch.statusTone.toLowerCase()) {
+    case 'success':
+      return successGreen;
+    case 'info':
+      return infoBlue;
+    case 'warning':
+      return warningYellow;
+    case 'danger':
+    case 'error':
+      return errorRed;
+  }
+  final status = batch.status.toLowerCase();
+  if (status.contains('review') || status == 'submitted') return infoBlue;
+  if (status.contains('approved')) return successGreen;
+  if (status.contains('reject') || status == 'closed') return errorRed;
+  return AppColorsTheme.textMutedColor(context);
 }
 
 class _BatchMeta extends StatelessWidget {
