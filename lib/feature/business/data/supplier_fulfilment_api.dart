@@ -23,6 +23,17 @@ final class SupplierFulfilmentApi {
     }
   }
 
+  /// `GET /supplier/fulfilment/{commitment}`: one commitment with its
+  /// status history. `404` for another supplier's.
+  Future<SupplierFulfilmentModel> fetchCommitment(String commitment) async {
+    try {
+      final Response response = await getHttp(SupplierEndPoints.fulfilmentCommitment(commitment));
+      return SupplierFulfilmentModel.fromJson(_body(response));
+    } on DioException catch (dioError) {
+      throw _readableError(dioError);
+    }
+  }
+
   /// `POST /supplier/fulfilment/{commitment}/advance`: makes one of the
   /// commitment's `available_actions`. [reason] is required for `decline`;
   /// [expectedReadyAt] for `confirm` when the commitment needs one.

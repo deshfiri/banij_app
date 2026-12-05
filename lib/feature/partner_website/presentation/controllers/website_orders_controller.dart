@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/partner_website_models.dart' show FilterOption;
 import '../../model/website_order_models.dart';
 
@@ -9,6 +10,9 @@ import '../../model/website_order_models.dart';
 class WebsiteOrdersController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   WebsiteOrdersController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
@@ -37,7 +41,7 @@ class WebsiteOrdersController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final page = await api.orders(websiteId, search: search, status: status);
+      final page = await _rx.orders(websiteId, search: search, status: status);
       if (request != _requestId) return; // a newer search replaced this one
       orders = page.orders;
       if (page.statuses.isNotEmpty) statuses = page.statuses;
@@ -62,7 +66,7 @@ class WebsiteOrdersController extends ChangeNotifier {
     isLoadingMore = true;
     _notify();
     try {
-      final page = await api.orders(websiteId, search: search, status: status, page: _page + 1);
+      final page = await _rx.orders(websiteId, search: search, status: status, page: _page + 1);
       if (request != _requestId) return;
       final known = {for (final o in orders) o.id};
       orders = [...orders, ...page.orders.where((o) => !known.contains(o.id))];

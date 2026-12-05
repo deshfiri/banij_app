@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/partner_website_models.dart';
 
 /// State of a website's product list: pages, filters, the publishing
@@ -9,6 +10,9 @@ import '../../model/partner_website_models.dart';
 class WebsiteProductsController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   WebsiteProductsController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
@@ -37,7 +41,7 @@ class WebsiteProductsController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final page = await api.products(websiteId, search: search, status: status);
+      final page = await _rx.products(websiteId, search: search, status: status);
       if (request != _requestId) return; // a newer search replaced this one
       products = page.products;
       publishing = page.publishing;
@@ -60,7 +64,7 @@ class WebsiteProductsController extends ChangeNotifier {
     isLoadingMore = true;
     _notify();
     try {
-      final page = await api.products(websiteId, search: search, status: status, page: _page + 1);
+      final page = await _rx.products(websiteId, search: search, status: status, page: _page + 1);
       if (request != _requestId) return;
       products = [...products, ...page.products];
       publishing = page.publishing;
@@ -91,7 +95,7 @@ class WebsiteProductsController extends ChangeNotifier {
     final publish = !product.isPublished;
     if (publish && publishing.isFull) return 'Your package\'s limit on products on sale is reached.';
     return _run(product.id, () async {
-      final updated = await api.setPublished(websiteId, product.id, published: publish);
+      final updated = await _rx.setPublished(websiteId, product.id, published: publish);
       _replace(updated);
       if (updated.isPublished != product.isPublished) _adjustPublished(updated.isPublished ? 1 : -1);
     });
@@ -99,11 +103,11 @@ class WebsiteProductsController extends ChangeNotifier {
 
   /// Saves only [changes] (the keys the person edited).
   Future<String?> update(WebsiteProduct product, Map<String, dynamic> changes) =>
-      _run(product.id, () async => _replace(await api.updateProduct(websiteId, product.id, changes)));
+      _run(product.id, () async => _replace(await _rx.updateProduct(websiteId, product.id, changes)));
 
   /// Stops selling it on this website.
   Future<String?> remove(WebsiteProduct product) => _run(product.id, () async {
-        await api.removeProduct(websiteId, product.id);
+        await _rx.removeProduct(websiteId, product.id);
         products = products.where((p) => p.id != product.id).toList();
         if (product.isPublished) _adjustPublished(-1);
       });
@@ -119,7 +123,7 @@ class WebsiteProductsController extends ChangeNotifier {
   Future<List<WebsiteCategory>> loadCategories({bool force = false}) async {
     if (categories != null && !force) return categories!;
     try {
-      categories = await api.categories(websiteId);
+      categories = await _rx.categories(websiteId);
     } catch (_) {
       categories ??= const [];
     }

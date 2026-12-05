@@ -1,10 +1,5 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
-
-import '../../../networks/dio/dio.dart';
-import '../../../networks/exception_handler/data_source.dart';
 import '../model/supplier_allocation_model.dart';
+import 'supplier_api_helpers.dart';
 import 'supplier_endpoints.dart';
 
 final class SupplierAllocationApi {
@@ -14,22 +9,11 @@ final class SupplierAllocationApi {
 
   /// `GET /supplier/allocations`: one page (20 lines) of the order lines
   /// allocated to the supplier, newest first, each with its rate and payable.
-  Future<SupplierAllocationPageModel> fetchAllocations({int page = 1}) async {
-    try {
-      final Response response = await getHttp(SupplierEndPoints.allocations(page: page));
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data is String ? json.decode(response.data as String) : response.data;
-        if (data is Map) return SupplierAllocationPageModel.fromJson(Map<String, dynamic>.from(data));
-      }
-      throw DataSource.DEFAULT.getFailure();
-    } on DioException catch (dioError) {
-      final data = dioError.response?.data;
-      if (data is Map && data.containsKey('message')) {
-        throw Exception(data['message'].toString());
-      } else if (data is Map && data.containsKey('error')) {
-        throw Exception(data['error'].toString());
-      }
-      rethrow;
-    }
-  }
+  Future<SupplierAllocationPageModel> fetchAllocations({int page = 1}) async =>
+      SupplierAllocationPageModel.fromJson(await supplierGetJson(SupplierEndPoints.allocations(page: page)));
+
+  /// `GET /supplier/allocations/{item}`: one line with the reversals on its
+  /// payable. `404` for another supplier's line.
+  Future<SupplierAllocationModel> fetchAllocation(String item) async =>
+      SupplierAllocationModel.fromJson(await supplierGetJson(SupplierEndPoints.allocation(item)));
 }

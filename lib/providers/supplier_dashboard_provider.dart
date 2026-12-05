@@ -47,8 +47,7 @@ class SupplierDashboardProvider extends ChangeNotifier {
     try {
       _data = await supplierDashboardRxObj.fetchDashboard();
     } catch (e) {
-      final message = e.apiErrorMessage;
-      _error = message.contains('DioException') || message.contains('Failure') ? '' : message;
+      _error = e.readableApiError;
     } finally {
       _isLoading = false;
       notifyListeners();

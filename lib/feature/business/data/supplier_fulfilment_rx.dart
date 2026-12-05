@@ -1,8 +1,7 @@
-import 'dart:developer';
-
 import 'package:rxdart/rxdart.dart';
 
 import '../../../networks/rx_base.dart';
+import '../../../networks/rx_request.dart';
 import '../model/supplier_fulfilment_model.dart';
 import 'supplier_fulfilment_api.dart';
 
@@ -29,6 +28,11 @@ final class SupplierFulfilmentRx extends RxResponseInt<SupplierFulfilmentPageMod
     }
   }
 
+  /// One commitment with its history (`GET /supplier/fulfilment/{id}`).
+  /// Kept off the list stream.
+  Future<SupplierFulfilmentModel> fetchCommitment(String commitment) =>
+      rxRequest('Fulfilment detail request', () => _api.fetchCommitment(commitment));
+
   /// Moves one commitment on and returns it updated. Kept off the list
   /// stream: a refused move must not show as a failed list.
   Future<SupplierFulfilmentModel> advance(
@@ -36,12 +40,9 @@ final class SupplierFulfilmentRx extends RxResponseInt<SupplierFulfilmentPageMod
     required String action,
     String? reason,
     DateTime? expectedReadyAt,
-  }) async {
-    try {
-      return await _api.advance(commitment, action: action, reason: reason, expectedReadyAt: expectedReadyAt);
-    } catch (error) {
-      log('Fulfilment advance ($action) failed: $error');
-      rethrow;
-    }
-  }
+  }) =>
+      rxRequest(
+        'Fulfilment advance ($action)',
+        () => _api.advance(commitment, action: action, reason: reason, expectedReadyAt: expectedReadyAt),
+      );
 }

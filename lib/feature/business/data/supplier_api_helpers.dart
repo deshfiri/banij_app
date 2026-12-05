@@ -1,0 +1,35 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
+import '../../../networks/dio/dio.dart';
+import '../../../networks/exception_handler/data_source.dart';
+
+/// `GET` [path] and returns its JSON object. Any other answer throws the
+/// default failure; a server error with a `message` (or `error`) throws that
+/// text as an [Exception] so it can be shown as it is.
+Future<Map<String, dynamic>> supplierGetJson(String path) async {
+  try {
+    final Response response = await getHttp(path);
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final data = response.data is String ? json.decode(response.data as String) : response.data;
+      if (data is Map) return Map<String, dynamic>.from(data);
+    }
+    throw DataSource.DEFAULT.getFailure();
+  } on DioException catch (dioError) {
+    final data = dioError.response?.data;
+    if (data is Map && data.containsKey('message')) {
+      throw Exception(data['message'].toString());
+    } else if (data is Map && data.containsKey('error')) {
+      throw Exception(data['error'].toString());
+    }
+    rethrow;
+  }
+}
+
+/// Throws the default failure unless a write was accepted (200, 201 or 204).
+void supplierEnsureSuccess(Response response) {
+  if (response.statusCode != 200 && response.statusCode != 201 && response.statusCode != 204) {
+    throw DataSource.DEFAULT.getFailure();
+  }
+}

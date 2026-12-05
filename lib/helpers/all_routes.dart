@@ -22,10 +22,13 @@ import '../feature/business/presentation/supplier_listing_batches_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
 import '../feature/business/presentation/supplier_withdrawals_screen.dart';
 import '../feature/business/presentation/supplier_payout_methods_screen.dart';
+import '../feature/business/presentation/supplier_allocation_detail_screen.dart';
 import '../feature/business/presentation/supplier_allocations_screen.dart';
+import '../feature/business/presentation/supplier_fulfilment_detail_screen.dart';
 import '../feature/business/presentation/supplier_fulfilment_screen.dart';
 import '../feature/business/presentation/supplier_kyc_screen.dart';
 import '../feature/business/presentation/supplier_payables_screen.dart';
+import '../feature/business/presentation/supplier_withdrawal_detail_screen.dart';
 import '../feature/business/presentation/supplier_payable_detail_screen.dart';
 import '../feature/business/presentation/supplier_my_products_screen.dart';
 import '../feature/business/presentation/supplier_offer_detail_screen.dart';
@@ -103,6 +106,9 @@ final class Routes {
   static const String supplierKycScreen = '/supplierKyc';
   static const String supplierAllocationsScreen = '/supplierAllocations';
   static const String supplierFulfilmentScreen = '/supplierFulfilment';
+  static const String supplierAllocationDetailScreen = '/supplierAllocationDetail';
+  static const String supplierFulfilmentDetailScreen = '/supplierFulfilmentDetail';
+  static const String supplierWithdrawalDetailScreen = '/supplierWithdrawalDetail';
   static const String supplierPayableDetailScreen = '/supplierPayableDetail';
   static const String supplierOfferDetailScreen = '/supplierOfferDetail';
   static const String payoutMethodsScreen = '/payoutMethodsScreen';
@@ -601,6 +607,39 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const SupplierFulfilmentScreen(),
+                settings: settings,
+              );
+      case Routes.supplierAllocationDetailScreen:
+        final id = settings.arguments is String ? settings.arguments as String : '';
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierAllocationDetailScreen(allocationId: id),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => SupplierAllocationDetailScreen(allocationId: id),
+                settings: settings,
+              );
+      case Routes.supplierFulfilmentDetailScreen:
+        final id = settings.arguments is String ? settings.arguments as String : '';
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierFulfilmentDetailScreen(commitmentId: id),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => SupplierFulfilmentDetailScreen(commitmentId: id),
+                settings: settings,
+              );
+      case Routes.supplierWithdrawalDetailScreen:
+        final id = settings.arguments is String ? settings.arguments as String : '';
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: SupplierWithdrawalDetailScreen(withdrawalId: id),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => SupplierWithdrawalDetailScreen(withdrawalId: id),
                 settings: settings,
               );
       case Routes.supplierPayableDetailScreen:

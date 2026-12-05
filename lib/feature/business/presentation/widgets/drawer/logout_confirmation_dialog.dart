@@ -12,16 +12,15 @@ import '../../../../../helpers/auth_routing.dart';
 import '../../../../../helpers/navigation_service.dart';
 import '../../../../../helpers/all_routes.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../../../networks/dio/dio.dart';
-import '../../../../../networks/endpoints.dart';
 import '../../../../../helpers/toast.dart';
 import '../../../../../providers/account_provider.dart';
+import '../../controllers/logout_controller.dart';
 
 /// "Log out?" confirmation. Shows which account is signed in, and runs the
 /// logout itself with a loading button so the user sees it happening.
 /// `AccountProvider.logout` navigates to onboarding, which also closes this
 /// dialog.
-class LogoutConfirmationDialog extends StatefulWidget {
+class LogoutConfirmationDialog extends StatelessWidget {
   final AccountProvider accountProvider;
 
   const LogoutConfirmationDialog._({required this.accountProvider});
@@ -56,48 +55,47 @@ class LogoutConfirmationDialog extends StatefulWidget {
   }
 
   @override
-  State<LogoutConfirmationDialog> createState() =>
-      _LogoutConfirmationDialogState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => LogoutController(),
+      child: _LogoutDialogView(accountProvider: accountProvider),
+    );
+  }
 }
 
-class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
-  bool _isLoggingOut = false;
+/// The dialog itself; its buttons are disabled while the logout runs.
+class _LogoutDialogView extends StatelessWidget {
+  final AccountProvider accountProvider;
 
-  Future<void> _logout() async {
-    if (_isLoggingOut) return;
+  const _LogoutDialogView({required this.accountProvider});
+
+  Future<void> _logout(BuildContext context) async {
+    final controller = context.read<LogoutController>();
+    if (!controller.start()) return;
     HapticFeedback.mediumImpact();
-    setState(() => _isLoggingOut = true);
 
     if (AuthRouting.hasSupplierSession) {
-      try {
-        final response = await postHttp(EndPoints.supplierLogout());
-        if (response.statusCode != null && response.statusCode! >= 400) {
-          throw Exception('Supplier logout failed');
-        }
-      } catch (error) {
-        debugPrint('Supplier logout API failed: $error');
-      }
-
-      await AuthRouting.clearSession();
+      await controller.logoutSupplier();
       ToastUtil.showSuccessMessage('Logged out successfully');
       NavigationService.navigateToReplacementUntil(Routes.onboardingScreen);
       return;
     }
 
-    await widget.accountProvider.logout(context);
+    await accountProvider.logout(context);
     // Normally unreachable: logout replaces the whole route stack.
-    if (mounted) setState(() => _isLoggingOut = false);
+    if (context.mounted) controller.reset();
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoggingOut = context.watch<LogoutController>().isLoggingOut;
     final screenSize = MediaQuery.sizeOf(context);
     final isCompact = screenSize.width < 360;
     final name = appData.read(KkName)?.toString().trim() ?? '';
     final email = appData.read(KkUserEmail)?.toString().trim() ?? '';
 
     return PopScope(
-      canPop: !_isLoggingOut,
+      canPop: !isLoggingOut,
       child: Dialog(
         backgroundColor: AppColorsTheme.cardBg(context),
         insetPadding: EdgeInsets.symmetric(
@@ -118,7 +116,7 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _Header(
-                  onClose: _isLoggingOut ? null : () => Navigator.pop(context),
+                  onClose: isLoggingOut ? null : () => Navigator.pop(context),
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(22.w, 18.h, 22.w, 22.h),
@@ -152,7 +150,7 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
                       UIHelper.verticalSpace(12.h),
                       const _SafeNote(),
                       UIHelper.verticalSpace(20.h),
-                      _buildButtons(isCompact),
+                      _buildButtons(context, isCompact, isLoggingOut),
                     ],
                   ),
                 ),
@@ -164,7 +162,11 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
     );
   }
 
-  Widget _buildButtons(bool isCompact) {
+  Widget _buildButtons(
+    BuildContext context,
+    bool isCompact,
+    bool isLoggingOut,
+  ) {
     final radius = BorderRadius.circular(28.r);
     final height = 50.h;
     final textStyle = TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800);
@@ -172,7 +174,7 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
     final cancel = SizedBox(
       height: height,
       child: OutlinedButton(
-        onPressed: _isLoggingOut ? null : () => Navigator.pop(context),
+        onPressed: isLoggingOut ? null : () => Navigator.pop(context),
         style: OutlinedButton.styleFrom(
           shape: RoundedRectangleBorder(borderRadius: radius),
           side: BorderSide(
@@ -186,7 +188,7 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
     );
 
     final confirm = Opacity(
-      opacity: _isLoggingOut ? 0.85 : 1,
+      opacity: isLoggingOut ? 0.85 : 1,
       child: Container(
         height: height,
         decoration: BoxDecoration(
@@ -205,7 +207,7 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: _isLoggingOut ? null : _logout,
+            onTap: isLoggingOut ? null : () => _logout(context),
             borderRadius: radius,
             child: Center(
               child: FittedBox(
@@ -213,7 +215,7 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (_isLoggingOut)
+                    if (isLoggingOut)
                       SizedBox.square(
                         dimension: 16.sp,
                         child: const CircularProgressIndicator(
@@ -229,7 +231,7 @@ class _LogoutConfirmationDialogState extends State<LogoutConfirmationDialog> {
                       ),
                     UIHelper.horizontalSpace(8.w),
                     Text(
-                      (_isLoggingOut ? 'logout_logging_out' : 'logout_confirm')
+                      (isLoggingOut ? 'logout_logging_out' : 'logout_confirm')
                           .tr,
                       style: textStyle.copyWith(color: Colors.white),
                     ),

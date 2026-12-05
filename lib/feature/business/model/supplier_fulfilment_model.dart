@@ -1,3 +1,5 @@
+import 'supplier_status_change_model.dart';
+
 /// One page of `GET /supplier/fulfilment`: the supplier's commitments,
 /// newest first, 20 to a page.
 class SupplierFulfilmentPageModel {
@@ -83,6 +85,9 @@ class SupplierFulfilmentModel {
   /// The `action` values `advance` accepts right now.
   final List<String> availableActions;
 
+  /// Status history, newest last (the detail response only).
+  final List<SupplierStatusChange> history;
+
   const SupplierFulfilmentModel({
     this.id = '',
     this.reference = '',
@@ -103,9 +108,14 @@ class SupplierFulfilmentModel {
     this.failedReason = '',
     this.cancelledReason = '',
     this.availableActions = const [],
+    this.history = const [],
   });
 
+  /// One commitment, or a detail response (`{"data": {...}}`).
   factory SupplierFulfilmentModel.fromJson(Map<String, dynamic> json) {
+    if (json['data'] is Map && !json.containsKey('reference')) {
+      return SupplierFulfilmentModel.fromJson(Map<String, dynamic>.from(json['data'] as Map));
+    }
     final actions = json['available_actions'];
     return SupplierFulfilmentModel(
       id: _text(json['id']),
@@ -129,6 +139,7 @@ class SupplierFulfilmentModel {
       availableActions: actions is List
           ? actions.map(_text).where((action) => action.isNotEmpty).toList(growable: false)
           : const [],
+      history: SupplierStatusChange.listFrom(json['history']),
     );
   }
 

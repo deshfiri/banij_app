@@ -2,48 +2,50 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
+import '../../../helpers/error_message.dart';
 import '../../../helpers/toast.dart';
-import '../../../helpers/ui_helpers.dart';
-import '../data/supplier_listing_batch_api.dart';
+import 'controllers/new_supplier_listing_batch_controller.dart';
+import 'widgets/new_supplier_listing_batch/supplier_new_batch_form.dart';
 
-class NewSupplierListingBatchScreen extends StatefulWidget {
-  const NewSupplierListingBatchScreen({super.key});
+/// New listing batch: a title field and Start batch, which creates the
+/// batch and closes with true. Pass a [controller] to drive it from outside
+/// (tests); otherwise it creates one.
+class NewSupplierListingBatchScreen extends StatelessWidget {
+  final NewSupplierListingBatchController? controller;
 
-  @override
-  State<NewSupplierListingBatchScreen> createState() =>
-      _NewSupplierListingBatchScreenState();
-}
-
-class _NewSupplierListingBatchScreenState
-    extends State<NewSupplierListingBatchScreen> {
-  final TextEditingController _titleController = TextEditingController();
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _startBatch() async {
-    final title = _titleController.text.trim();
-    try {
-      await SupplierListingBatchApi.instance.createBatch(title);
-      if (!mounted) return;
-      ToastUtil.showSuccessMessage('Listing batch created');
-      Navigator.pop(context, true);
-    } catch (error) {
-      if (!mounted) return;
-      ToastUtil.showErrorMessage(
-        error.toString().replaceAll('Exception: ', ''),
-      );
-    }
-  }
+  const NewSupplierListingBatchScreen({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
+    final controller = this.controller;
+    if (controller != null) {
+      return ChangeNotifierProvider.value(
+        value: controller,
+        child: const _NewBatchView(),
+      );
+    }
+    return ChangeNotifierProvider(
+      create: (_) => NewSupplierListingBatchController(),
+      child: const _NewBatchView(),
+    );
+  }
+}
+
+/// The page: the header and the new batch card below it.
+class _NewBatchView extends StatelessWidget {
+  const _NewBatchView();
+
+  @override
+  Widget build(BuildContext context) {
+    final titleController = context
+        .select<NewSupplierListingBatchController, TextEditingController>(
+          (c) => c.titleController,
+        );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -59,67 +61,9 @@ class _NewSupplierListingBatchScreenState
                 top: false,
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 24.h),
-                  child: Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: AppColorsTheme.cardBg(context),
-                      borderRadius: BorderRadius.circular(18.r),
-                      border: Border.all(
-                        color: AppColorsTheme.borderColor(context),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryOrange.withValues(alpha: 0.04),
-                          blurRadius: 10.r,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'supplier_batch_title_field'.tr,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColorsTheme.textMainColor(context),
-                          ),
-                        ),
-                        UIHelper.verticalSpace(6.h),
-                        TextField(
-                          controller: _titleController,
-                          style: TextStyle(
-                            fontSize: 12.5.sp,
-                            color: AppColorsTheme.textMainColor(context),
-                          ),
-                          decoration: _inputDecoration(context),
-                        ),
-                        UIHelper.verticalSpace(16.h),
-                        SizedBox(
-                          height: 48.h,
-                          child: ElevatedButton(
-                            onPressed: _startBatch,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryOrange,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                            ),
-                            child: Text(
-                              'supplier_batch_start'.tr,
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: SupplierNewBatchForm(
+                    titleController: titleController,
+                    onStart: () => _NewBatchActions.start(context),
                   ),
                 ),
               ),
@@ -129,25 +73,21 @@ class _NewSupplierListingBatchScreenState
       ),
     );
   }
+}
 
-  InputDecoration _inputDecoration(BuildContext context) {
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide: BorderSide(color: color, width: width),
-        );
-    return InputDecoration(
-      hintText: 'supplier_batch_title_hint'.tr,
-      hintStyle: TextStyle(
-        fontSize: 12.sp,
-        color: AppColorsTheme.textMutedColor(context),
-      ),
-      filled: true,
-      fillColor: AppColorsTheme.background(context),
-      isDense: true,
-      contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 13.h),
-      enabledBorder: border(AppColorsTheme.borderColor(context)),
-      focusedBorder: border(primaryOrange, 1.5),
-    );
+/// What Start batch does: creates the batch through the controller, says
+/// how it went and, once created, closes with true.
+abstract final class _NewBatchActions {
+  static Future<void> start(BuildContext context) async {
+    final controller = context.read<NewSupplierListingBatchController>();
+    try {
+      await controller.create();
+      if (!context.mounted) return;
+      ToastUtil.showSuccessMessage('Listing batch created');
+      Navigator.pop(context, true);
+    } catch (error) {
+      if (!context.mounted) return;
+      ToastUtil.showErrorMessage(error.apiErrorMessage);
+    }
   }
 }

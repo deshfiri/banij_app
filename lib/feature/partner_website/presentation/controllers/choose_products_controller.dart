@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/partner_website_models.dart';
 
 /// Where a catalogue product stands for this website.
@@ -12,6 +13,9 @@ enum ChooseState { idle, adding, added, alreadySelected }
 class ChooseProductsController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   ChooseProductsController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
@@ -36,7 +40,7 @@ class ChooseProductsController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final page = await api.dropshipping(search: search);
+      final page = await _rx.dropshipping(search: search);
       if (request != _requestId) return;
       products = page.products;
       _page = page.currentPage;
@@ -57,7 +61,7 @@ class ChooseProductsController extends ChangeNotifier {
     isLoadingMore = true;
     _notify();
     try {
-      final page = await api.dropshipping(search: search, page: _page + 1);
+      final page = await _rx.dropshipping(search: search, page: _page + 1);
       if (request != _requestId) return;
       products = [...products, ...page.products];
       _page = page.currentPage;
@@ -83,7 +87,7 @@ class ChooseProductsController extends ChangeNotifier {
     _states[product.slug] = ChooseState.adding;
     _notify();
     try {
-      final detail = await api.dropshippingDetail(product.slug);
+      final detail = await _rx.dropshippingDetail(product.slug);
       if (detail.selectedOnWebsite[websiteId] == true) {
         _states[product.slug] = ChooseState.alreadySelected;
         return null;
@@ -92,7 +96,7 @@ class ChooseProductsController extends ChangeNotifier {
         _states[product.slug] = ChooseState.idle;
         return 'This product cannot be sold on your website.';
       }
-      added.add(await api.selectProduct(websiteId, detail.publicId));
+      added.add(await _rx.selectProduct(websiteId, detail.publicId));
       _states[product.slug] = ChooseState.added;
       return null;
     } catch (e) {

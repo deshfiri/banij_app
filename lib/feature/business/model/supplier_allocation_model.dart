@@ -1,4 +1,5 @@
 import 'supplier_dashboard_model.dart';
+import 'supplier_payable_model.dart';
 
 /// One page of `GET /supplier/allocations`: the order lines allocated to the
 /// supplier, newest first, 20 to a page.
@@ -73,7 +74,15 @@ class SupplierAllocationModel {
     this.payable,
   });
 
-  factory SupplierAllocationModel.fromJson(Map<String, dynamic> json) => SupplierAllocationModel(
+  /// One line, or a detail response (`{"data": {...}}`).
+  factory SupplierAllocationModel.fromJson(Map<String, dynamic> json) {
+    if (json['data'] is Map && !json.containsKey('order_reference')) {
+      return SupplierAllocationModel.fromJson(Map<String, dynamic>.from(json['data'] as Map));
+    }
+    return SupplierAllocationModel._fromLine(json);
+  }
+
+  factory SupplierAllocationModel._fromLine(Map<String, dynamic> json) => SupplierAllocationModel(
         id: _text(json['id']),
         orderReference: _text(json['order_reference']),
         orderStatus: _text(json['order_status']),
@@ -110,6 +119,9 @@ class SupplierAllocationPayable {
   final String paymentSettledAt;
   final String eligibleAt;
 
+  /// Reversals on the payable (the detail response only).
+  final List<SupplierPayableReversalModel> reversals;
+
   const SupplierAllocationPayable({
     this.id = '',
     this.reference = '',
@@ -121,6 +133,7 @@ class SupplierAllocationPayable {
     this.deliveredAt = '',
     this.paymentSettledAt = '',
     this.eligibleAt = '',
+    this.reversals = const [],
   });
 
   factory SupplierAllocationPayable.fromJson(Map<String, dynamic> json) => SupplierAllocationPayable(
@@ -134,6 +147,12 @@ class SupplierAllocationPayable {
         deliveredAt: _text(json['delivered_at']),
         paymentSettledAt: _text(json['payment_settled_at']),
         eligibleAt: _text(json['eligible_at']),
+        reversals: json['reversals'] is List
+            ? (json['reversals'] as List)
+                .whereType<Map>()
+                .map((row) => SupplierPayableReversalModel.fromJson(Map<String, dynamic>.from(row)))
+                .toList(growable: false)
+            : const [],
       );
 }
 

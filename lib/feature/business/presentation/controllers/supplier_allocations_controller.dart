@@ -40,7 +40,7 @@ class SupplierAllocationsController extends ChangeNotifier {
       loadMoreFailed = false;
     } catch (e) {
       debugPrint('Supplier allocations request failed: $e');
-      if (request == _request) error = _readable(e);
+      if (request == _request) error = e.readableApiError;
     } finally {
       if (request == _request) {
         isLoading = false;
@@ -74,11 +74,6 @@ class SupplierAllocationsController extends ChangeNotifier {
   /// One page through the Rx (`GET /supplier/allocations?page=`).
   @protected
   Future<SupplierAllocationPageModel> fetchPage(int page) => supplierAllocationRxObj.fetchAllocations(page: page);
-
-  static String _readable(Object error) {
-    final message = error.apiErrorMessage;
-    return message.contains('DioException') || message.contains('Failure') ? '' : message;
-  }
 
   void _notify() {
     if (!_disposed) notifyListeners();

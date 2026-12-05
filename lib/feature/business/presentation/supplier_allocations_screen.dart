@@ -9,13 +9,13 @@ import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../model/supplier_allocation_model.dart';
 import 'controllers/supplier_allocations_controller.dart';
 import 'widgets/supplier_allocations/supplier_allocation_card.dart';
+import 'widgets/supplier_load_more_button.dart';
 
 /// Allocated orders (Operations › Allocated orders): the order lines
 /// allocated to the supplier, newest first, with the supplier's rate and
-/// payable; tapping a line opens its payable. Pass a [controller] to drive
+/// payable; tapping a line opens its detail. Pass a [controller] to drive
 /// it from outside (tests); otherwise it creates one and loads on open.
 class SupplierAllocationsScreen extends StatelessWidget {
   final SupplierAllocationsController? controller;
@@ -126,41 +126,22 @@ class _SupplierAllocationsView extends StatelessWidget {
       itemCount: items.length + (showFooter ? 1 : 0),
       separatorBuilder: (_, _) => UIHelper.verticalSpace(12.h),
       itemBuilder: (context, index) {
-        if (index >= items.length) return _LoadMore(controller: controller);
+        if (index >= items.length) {
+          return SupplierLoadMoreButton(
+            isLoading: controller.isLoadingMore,
+            failed: controller.loadMoreFailed,
+            onLoadMore: controller.loadMore,
+          );
+        }
         final allocation = items[index];
-        return SupplierAllocationCard(allocation: allocation, onTap: _openPayable(context, allocation));
+        return SupplierAllocationCard(
+          allocation: allocation,
+          onTap: allocation.id.isEmpty
+              ? null
+              : () => Navigator.pushNamed(context, Routes.supplierAllocationDetailScreen, arguments: allocation.id),
+        );
       },
     );
   }
 
-  /// Opens the line's payable; null (not tappable) when it has none.
-  static VoidCallback? _openPayable(BuildContext context, SupplierAllocationModel allocation) {
-    final payable = allocation.payable;
-    if (payable == null) return null;
-    final id = payable.id.isNotEmpty ? payable.id : payable.reference;
-    if (id.isEmpty) return null;
-    return () => Navigator.pushNamed(context, Routes.supplierPayableDetailScreen, arguments: id);
-  }
-}
-
-class _LoadMore extends StatelessWidget {
-  final SupplierAllocationsController controller;
-
-  const _LoadMore({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    final loading = controller.isLoadingMore;
-    final failed = controller.loadMoreFailed;
-    return Center(
-      child: TextButton.icon(
-        onPressed: loading ? null : controller.loadMore,
-        style: TextButton.styleFrom(foregroundColor: primaryOrange),
-        icon: loading
-            ? SizedBox(width: 16.w, height: 16.w, child: const CircularProgressIndicator(strokeWidth: 2))
-            : Icon(failed ? Icons.refresh_rounded : Icons.expand_more_rounded),
-        label: Text(failed ? 'Retry'.tr : 'supplier_payables_load_more'.tr),
-      ),
-    );
-  }
 }

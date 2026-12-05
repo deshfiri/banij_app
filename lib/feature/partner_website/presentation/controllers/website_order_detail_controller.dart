@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/website_order_models.dart';
 
 /// State of one website order: the order, loading/errors, and which action
@@ -11,6 +12,9 @@ class WebsiteOrderDetailController extends ChangeNotifier {
   final String websiteId;
   final String orderId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   /// Called with the order's new list row after a cancel or a return, so
   /// the list shows it without reloading.
@@ -49,7 +53,7 @@ class WebsiteOrderDetailController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      order = await api.order(websiteId, orderId);
+      order = await _rx.order(websiteId, orderId);
     } catch (e) {
       error = e.toString();
     } finally {
@@ -60,20 +64,20 @@ class WebsiteOrderDetailController extends ChangeNotifier {
 
   /// Cancels the (unpaid) order; shows the order it returns.
   Future<String?> cancel() => _run('cancel', () async {
-        order = await api.cancelOrder(websiteId, orderId);
+        order = await _rx.cancelOrder(websiteId, orderId);
       });
 
   /// Asks for a return, then reloads the order (the response carries the
   /// return only). A new attempt gets a new key once this one succeeds.
   Future<String?> requestReturn(ReturnRequestInput input) => _run('return', () async {
-        await api.requestReturn(websiteId, orderId, input);
+        await _rx.requestReturn(websiteId, orderId, input);
         _returnKey = null;
-        order = await api.order(websiteId, orderId);
+        order = await _rx.order(websiteId, orderId);
       });
 
   /// Withdraws a return before the goods come back.
   Future<String?> cancelReturn(OrderReturn ret) => _run(ret.id, () async {
-        order = await api.cancelReturn(websiteId, orderId, ret.id);
+        order = await _rx.cancelReturn(websiteId, orderId, ret.id);
       });
 
   Future<String?> _run(String key, Future<void> Function() action) async {

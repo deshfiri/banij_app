@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/toast.dart';
 import '../../../../../helpers/ui_helpers.dart';
+import '../../controllers/supplier_decline_reason_controller.dart';
 
 /// What the supplier is asked before a fulfilment move is sent.
 abstract final class SupplierFulfilmentDialogs {
@@ -77,34 +79,30 @@ abstract final class SupplierFulfilmentDialogs {
   }
 }
 
-class _DeclineReasonDialog extends StatefulWidget {
+/// The decline dialog, with its own [SupplierDeclineReasonController].
+class _DeclineReasonDialog extends StatelessWidget {
   const _DeclineReasonDialog();
 
   @override
-  State<_DeclineReasonDialog> createState() => _DeclineReasonDialogState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(create: (_) => SupplierDeclineReasonController(), child: const _DeclineReasonForm());
+  }
 }
 
-class _DeclineReasonDialogState extends State<_DeclineReasonDialog> {
-  final _reason = TextEditingController();
-  String? _error;
+/// The required reason field with Cancel and Decline; Decline closes with
+/// the trimmed reason, or shows why it cannot.
+class _DeclineReasonForm extends StatelessWidget {
+  const _DeclineReasonForm();
 
-  @override
-  void dispose() {
-    _reason.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final reason = _reason.text.trim();
-    if (reason.isEmpty) {
-      setState(() => _error = 'supplier_fulfilment_decline_required'.tr);
-      return;
-    }
+  void _submit(BuildContext context) {
+    final reason = context.read<SupplierDeclineReasonController>().submit();
+    if (reason == null) return;
     Navigator.pop(context, reason);
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.watch<SupplierDeclineReasonController>();
     final muted = AppColorsTheme.textMutedColor(context);
 
     return AlertDialog(
@@ -122,19 +120,17 @@ class _DeclineReasonDialogState extends State<_DeclineReasonDialog> {
             Text('supplier_fulfilment_decline_msg'.tr, style: TextStyle(fontSize: 13.sp, height: 1.4, color: muted)),
             UIHelper.verticalSpace(12.h),
             TextField(
-              controller: _reason,
+              controller: controller.reason,
               autofocus: true,
               minLines: 2,
               maxLines: 4,
               maxLength: 1000,
               textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) {
-                if (_error != null) setState(() => _error = null);
-              },
+              onChanged: (_) => controller.clearError(),
               style: TextStyle(fontSize: 13.5.sp, color: AppColorsTheme.textMainColor(context)),
               decoration: InputDecoration(
                 hintText: 'supplier_fulfilment_decline_hint'.tr,
-                errorText: _error,
+                errorText: controller.error,
                 filled: true,
                 fillColor: AppColorsTheme.inputFill(context),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
@@ -157,7 +153,7 @@ class _DeclineReasonDialogState extends State<_DeclineReasonDialog> {
           child: Text('Cancel'.tr, style: TextStyle(color: muted)),
         ),
         TextButton(
-          onPressed: _submit,
+          onPressed: () => _submit(context),
           child: Text(
             'supplier_fulfilment_action_decline'.tr,
             style: const TextStyle(color: errorRed, fontWeight: FontWeight.w800),

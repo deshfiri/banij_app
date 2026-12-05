@@ -1,6 +1,7 @@
 import 'package:rxdart/rxdart.dart';
 
 import '../../../networks/rx_base.dart';
+import '../../../networks/rx_request.dart';
 import '../model/supplier_allocation_model.dart';
 import 'supplier_allocation_api.dart';
 
@@ -26,4 +27,9 @@ final class SupplierAllocationRx extends RxResponseInt<SupplierAllocationPageMod
       return handleErrorWithReturn(error);
     }
   }
+
+  /// One allocated line (`GET /supplier/allocations/{item}`). Kept off the
+  /// list stream.
+  Future<SupplierAllocationModel> fetchAllocation(String item) =>
+      rxRequest('Allocation detail request', () => _api.fetchAllocation(item));
 }

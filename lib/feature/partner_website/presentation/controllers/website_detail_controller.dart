@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/partner_website_models.dart';
 
 /// State of the website detail screen: the website, loading/errors, and
@@ -9,6 +10,9 @@ import '../../model/partner_website_models.dart';
 class WebsiteDetailController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   WebsiteDetailController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
@@ -25,7 +29,7 @@ class WebsiteDetailController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      detail = await api.detail(websiteId);
+      detail = await _rx.detail(websiteId);
     } catch (e) {
       error = e.toString();
     } finally {
@@ -34,16 +38,16 @@ class WebsiteDetailController extends ChangeNotifier {
     }
   }
 
-  Future<String?> payCharge(WebsiteCharge charge) => _run(charge.id, (d) => api.payCharge(d, charge.id));
+  Future<String?> payCharge(WebsiteCharge charge) => _run(charge.id, (d) => _rx.payCharge(d, charge.id));
 
-  Future<String?> renewDomain(WebsiteDomain domain) => _run(domain.id, (d) => api.renewDomain(d, domain.id));
+  Future<String?> renewDomain(WebsiteDomain domain) => _run(domain.id, (d) => _rx.renewDomain(d, domain.id));
 
-  Future<String?> renewHosting(WebsiteHosting hosting) => _run(hosting.id, (d) => api.renewHosting(d, hosting.id));
+  Future<String?> renewHosting(WebsiteHosting hosting) => _run(hosting.id, (d) => _rx.renewHosting(d, hosting.id));
 
-  Future<String?> sync() => _run('sync', api.sync);
+  Future<String?> sync() => _run('sync', _rx.sync);
 
   Future<String?> setMaintenance(bool enabled, {String? message}) =>
-      _run('maintenance', (d) => api.setMaintenance(d, enabled: enabled, message: message));
+      _run('maintenance', (d) => _rx.setMaintenance(d, enabled: enabled, message: message));
 
   /// Runs a write that returns the website and shows it straight away (no
   /// refetch, as the guide recommends).

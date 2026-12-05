@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/partner_website_models.dart';
 
 /// State of a website's categories: add, rename, show/hide, remove and
@@ -8,6 +9,9 @@ import '../../model/partner_website_models.dart';
 class WebsiteCategoriesController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   WebsiteCategoriesController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
@@ -25,7 +29,7 @@ class WebsiteCategoriesController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      categories = await api.categories(websiteId);
+      categories = await _rx.categories(websiteId);
     } catch (e) {
       error = e.toString();
     } finally {
@@ -35,18 +39,18 @@ class WebsiteCategoriesController extends ChangeNotifier {
   }
 
   Future<String?> add(String name) => _save(() async {
-        final created = await api.addCategory(websiteId, name);
+        final created = await _rx.addCategory(websiteId, name);
         categories = [...categories, created];
       });
 
   Future<String?> rename(WebsiteCategory category, String name) =>
-      _row(category.id, () async => _replace(await api.updateCategory(websiteId, category.id, name: name)));
+      _row(category.id, () async => _replace(await _rx.updateCategory(websiteId, category.id, name: name)));
 
   Future<String?> setActive(WebsiteCategory category, bool active) =>
-      _row(category.id, () async => _replace(await api.updateCategory(websiteId, category.id, isActive: active)));
+      _row(category.id, () async => _replace(await _rx.updateCategory(websiteId, category.id, isActive: active)));
 
   Future<String?> remove(WebsiteCategory category) => _row(category.id, () async {
-        await api.removeCategory(websiteId, category.id);
+        await _rx.removeCategory(websiteId, category.id);
         categories = categories.where((c) => c.id != category.id).toList();
       });
 
@@ -61,7 +65,7 @@ class WebsiteCategoriesController extends ChangeNotifier {
     categories = list;
     _notify();
     final error = await _save(() async {
-      categories = await api.reorderCategories(websiteId, list.map((c) => c.id).toList());
+      categories = await _rx.reorderCategories(websiteId, list.map((c) => c.id).toList());
     });
     if (error != null) {
       categories = before;

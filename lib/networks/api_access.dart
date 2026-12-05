@@ -12,6 +12,13 @@ import '../feature/business/data/referrals_rx.dart';
 import '../feature/business/data/supplier_allocation_rx.dart';
 import '../feature/business/data/supplier_dashboard_rx.dart';
 import '../feature/business/data/supplier_fulfilment_rx.dart';
+import '../feature/business/data/supplier_listing_batch_rx.dart';
+import '../feature/business/data/supplier_listing_rx.dart';
+import '../feature/business/data/supplier_offer_rx.dart';
+import '../feature/business/data/supplier_payable_rx.dart';
+import '../feature/business/data/supplier_stock_rx.dart';
+import '../feature/business/data/supplier_wallet_rx.dart';
+import '../feature/business/data/supplier_withdrawal_rx.dart';
 import '../feature/business/data/verification_history_rx.dart';
 import '../feature/dashboard/data/address_rx.dart';
 import '../feature/dashboard/data/catalog_rx.dart';
@@ -43,6 +50,7 @@ import '../feature/finance/data/withdrawal_options_rx.dart';
 import '../feature/notification/data/notification_rx.dart';
 import '../feature/package/data/package_rx.dart';
 import '../feature/package/data/subscription_rx.dart';
+import '../feature/partner_website/data/partner_website_rx.dart';
 
 LoginRx loginRxObj = LoginRx();
 
@@ -67,7 +75,14 @@ NotificationRx notificationRxObj = NotificationRx();
 KycRx kycRxObj = KycRx();
 VerificationHistoryRx verificationHistoryRxObj = VerificationHistoryRx();
 
-SupplierDashboardRx supplierDashboardRxObj = SupplierDashboardRx();
+SupplierDashboardRx supplierDashboardRxObj = SupplierDashboardRx.instance;
+SupplierWalletRx supplierWalletRxObj = SupplierWalletRx.instance;
+SupplierListingRx supplierListingRxObj = SupplierListingRx.instance;
+SupplierListingBatchRx supplierListingBatchRxObj = SupplierListingBatchRx.instance;
+SupplierOfferRx supplierOfferRxObj = SupplierOfferRx.instance;
+SupplierStockRx supplierStockRxObj = SupplierStockRx.instance;
+SupplierPayableRx supplierPayableRxObj = SupplierPayableRx.instance;
+SupplierWithdrawalRx supplierWithdrawalRxObj = SupplierWithdrawalRx.instance;
 SupplierAllocationRx supplierAllocationRxObj = SupplierAllocationRx.instance;
 SupplierFulfilmentRx supplierFulfilmentRxObj = SupplierFulfilmentRx.instance;
 
@@ -104,3 +119,4 @@ SubscriptionRx subscriptionRxObj = SubscriptionRx();
 InvoiceRx invoiceRxObj = InvoiceRx.instance;
 InvoiceDetailRx invoiceDetailRxObj = InvoiceDetailRx.instance;
 ReceiptRx receiptRxObj = ReceiptRx.instance;
+PartnerWebsiteRx partnerWebsiteRxObj = PartnerWebsiteRx.instance;

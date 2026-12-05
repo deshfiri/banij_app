@@ -2,19 +2,25 @@ import 'dart:developer';
 
 import 'package:rxdart/rxdart.dart';
 
-import 'supplier_endpoints.dart';
 import '../../../networks/rx_base.dart';
 import '../model/supplier_dashboard_model.dart';
 import 'supplier_dashboard_api.dart';
+import 'supplier_endpoints.dart';
+import 'supplier_stock_api.dart';
+import 'supplier_wallet_api.dart';
 
 final class SupplierDashboardRx extends RxResponseInt<SupplierDashboardData?> {
+  static final SupplierDashboardRx _singleton = SupplierDashboardRx._internal();
   final SupplierDashboardApi _api = SupplierDashboardApi.instance;
+  final SupplierWalletApi _walletApi = SupplierWalletApi.instance;
+  final SupplierStockApi _stockApi = SupplierStockApi.instance;
 
-  SupplierDashboardRx()
+  SupplierDashboardRx._internal()
       : super(
           empty: null,
           dataFetcher: BehaviorSubject<SupplierDashboardData?>(),
         );
+  static SupplierDashboardRx get instance => _singleton;
 
   ValueStream<SupplierDashboardData?> get dashboardData => dataFetcher.stream;
 
@@ -24,7 +30,7 @@ final class SupplierDashboardRx extends RxResponseInt<SupplierDashboardData?> {
   /// whole dashboard.
   Future<SupplierDashboardData> fetchDashboard() async {
     try {
-      final walletRequest = _orNull(_api.fetchWallet());
+      final walletRequest = _orNull(_walletApi.fetchWallet());
       final profile = await _api.fetchProfile();
       final counts = profile.isOperational ? await _fetchCounts() : SupplierActivityCounts.none;
 
@@ -38,7 +44,7 @@ final class SupplierDashboardRx extends RxResponseInt<SupplierDashboardData?> {
   Future<SupplierActivityCounts> _fetchCounts() async {
     Future<int?> listings(String status) =>
         _orNull<int?>(_api.fetchTotal(SupplierEndPoints.listings(status: status)));
-    final stockRequest = _orNull(_api.fetchStock());
+    final stockRequest = _orNull(_stockApi.fetchStock());
     final totals = await Future.wait([
       listings('approved'),
       listings('partially_approved'),

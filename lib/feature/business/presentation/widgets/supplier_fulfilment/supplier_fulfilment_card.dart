@@ -21,8 +21,7 @@ String _labelFor(String key, String fallback, String raw) {
 }
 
 /// "Mark ready", "Decline"… for an advance action.
-String supplierFulfilmentActionLabel(String action) =>
-    _labelFor('supplier_fulfilment_action_$action', '', action);
+String supplierFulfilmentActionLabel(String action) => _labelFor('supplier_fulfilment_action_$action', '', action);
 
 /// The commitment's status in the app's language (API label as fallback).
 String supplierFulfilmentStatusLabel(SupplierFulfilmentModel commitment) =>
@@ -33,27 +32,27 @@ String supplierSupplyModeLabel(SupplierFulfilmentModel commitment) =>
     _labelFor('supplier_supply_mode_${commitment.supplyMode}', commitment.supplyModeLabel, commitment.supplyMode);
 
 IconData _statusIcon(String status) => switch (status) {
-      'awaiting_confirmation' => Icons.hourglass_top_rounded,
-      'confirmed' => Icons.thumb_up_alt_outlined,
-      'preparing' => Icons.inventory_outlined,
-      'ready' => Icons.check_circle_outline_rounded,
-      'failed' => Icons.error_outline_rounded,
-      'cancelled' => Icons.cancel_outlined,
-      _ => Icons.assignment_outlined,
-    };
+  'awaiting_confirmation' => Icons.hourglass_top_rounded,
+  'confirmed' => Icons.thumb_up_alt_outlined,
+  'preparing' => Icons.inventory_outlined,
+  'ready' => Icons.check_circle_outline_rounded,
+  'failed' => Icons.error_outline_rounded,
+  'cancelled' => Icons.cancel_outlined,
+  _ => Icons.assignment_outlined,
+};
 
 IconData _supplyModeIcon(String mode) => switch (mode) {
-      'on_demand' => Icons.precision_manufacturing_outlined,
-      'pre_order' => Icons.event_outlined,
-      _ => Icons.inventory_2_outlined,
-    };
+  'on_demand' => Icons.precision_manufacturing_outlined,
+  'pre_order' => Icons.event_outlined,
+  _ => Icons.inventory_2_outlined,
+};
 
 IconData _actionIcon(String action) => switch (action) {
-      SupplierFulfilmentAction.confirm => Icons.check_rounded,
-      SupplierFulfilmentAction.startPreparing => Icons.play_arrow_rounded,
-      SupplierFulfilmentAction.markReady => Icons.task_alt_rounded,
-      _ => Icons.arrow_forward_rounded,
-    };
+  SupplierFulfilmentAction.confirm => Icons.check_rounded,
+  SupplierFulfilmentAction.startPreparing => Icons.play_arrow_rounded,
+  SupplierFulfilmentAction.markReady => Icons.task_alt_rounded,
+  _ => Icons.arrow_forward_rounded,
+};
 
 String _dateTime(DateTime value) => DateFormat('d MMM yyyy, h:mm a').format(value.toLocal());
 
@@ -68,6 +67,9 @@ class SupplierFulfilmentCard extends StatelessWidget {
   final bool busy;
   final ValueChanged<String> onAction;
 
+  /// Opens the commitment's detail.
+  final VoidCallback? onTap;
+
   /// Now, for deadlines (tests pass a fixed time).
   final DateTime? now;
 
@@ -77,6 +79,7 @@ class SupplierFulfilmentCard extends StatelessWidget {
     required this.onAction,
     this.busy = false,
     this.now,
+    this.onTap,
   });
 
   @override
@@ -102,114 +105,129 @@ class SupplierFulfilmentCard extends StatelessWidget {
             ...commitment.availableActions.where((a) => a != SupplierFulfilmentAction.decline),
           ];
 
-    return Container(
-      padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
+    return Material(
+      color: AppColorsTheme.cardBg(context),
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: radius,
-        border: Border.all(color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.16), width: 1.w),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Status icon, product, reference · SKU, status and supply mode.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: Container(
+          padding: EdgeInsets.all(14.w),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.16), width: 1.w),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 40.w,
-                height: 40.w,
-                decoration: BoxDecoration(
-                  color: toneColor.withValues(alpha: isDark ? 0.2 : 0.12),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Icon(_statusIcon(commitment.status), color: toneColor, size: 20.sp),
-              ),
-              UIHelper.horizontalSpace(12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      commitment.productName.isEmpty ? commitment.reference : commitment.productName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        height: 1.25,
-                        fontWeight: FontWeight.w900,
-                        color: AppColorsTheme.textMainColor(context),
-                      ),
+              // Status icon, product, reference · SKU, status and supply mode.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40.w,
+                    height: 40.w,
+                    decoration: BoxDecoration(
+                      color: toneColor.withValues(alpha: isDark ? 0.2 : 0.12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
-                    if (subtitle.isNotEmpty) ...[
-                      UIHelper.verticalSpace(3.h),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, color: muted),
-                      ),
-                    ],
-                    UIHelper.verticalSpace(7.h),
-                    Wrap(
-                      spacing: 6.w,
-                      runSpacing: 6.h,
+                    child: Icon(_statusIcon(commitment.status), color: toneColor, size: 20.sp),
+                  ),
+                  UIHelper.horizontalSpace(12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (statusLabel.isNotEmpty) SupplierStatusPill(label: statusLabel, tone: commitment.statusTone),
-                        if (supplyMode.isNotEmpty)
-                          SupplierStatusPill(label: supplyMode, tone: 'neutral', icon: _supplyModeIcon(commitment.supplyMode)),
+                        Text(
+                          commitment.productName.isEmpty ? commitment.reference : commitment.productName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            height: 1.25,
+                            fontWeight: FontWeight.w900,
+                            color: AppColorsTheme.textMainColor(context),
+                          ),
+                        ),
+                        if (subtitle.isNotEmpty) ...[
+                          UIHelper.verticalSpace(3.h),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 11.sp, color: muted),
+                          ),
+                        ],
+                        UIHelper.verticalSpace(7.h),
+                        Wrap(
+                          spacing: 6.w,
+                          runSpacing: 6.h,
+                          children: [
+                            if (statusLabel.isNotEmpty)
+                              SupplierStatusPill(label: statusLabel, tone: commitment.statusTone),
+                            if (supplyMode.isNotEmpty)
+                              SupplierStatusPill(
+                                label: supplyMode,
+                                tone: 'neutral',
+                                icon: _supplyModeIcon(commitment.supplyMode),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              UIHelper.verticalSpace(12.h),
+              // Quantity · lead time · due.
+              Container(
+                padding: EdgeInsets.symmetric(vertical: 10.h),
+                decoration: BoxDecoration(
+                  color: AppColorsTheme.innerCardBg(context),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _Figure(
+                          label: 'supplier_payable_quantity'.tr,
+                          value: commitment.quantity?.toString() ?? '—',
+                        ),
+                      ),
+                      VerticalDivider(width: 1, thickness: 1, color: border),
+                      Expanded(
+                        child: _Figure(
+                          label: 'supplier_fulfilment_lead_time'.tr,
+                          value: lead == null ? '—' : 'supplier_fulfilment_lead_days'.trParams({'count': '$lead'}),
+                        ),
+                      ),
+                      VerticalDivider(width: 1, thickness: 1, color: border),
+                      Expanded(
+                        child: _Figure(
+                          label: 'supplier_fulfilment_due'.tr,
+                          value: due == null ? '—' : DateFormat('d MMM yyyy').format(due.toLocal()),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              ..._notes(context),
+              if (actions.isNotEmpty) ...[
+                UIHelper.verticalSpace(14.h),
+                Row(
+                  children: [
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0) UIHelper.horizontalSpace(10.w),
+                      Expanded(child: _actionButton(context, actions[i])),
+                    ],
+                  ],
+                ),
+              ],
             ],
           ),
-          UIHelper.verticalSpace(12.h),
-          // Quantity · lead time · due.
-          Container(
-            padding: EdgeInsets.symmetric(vertical: 10.h),
-            decoration: BoxDecoration(
-              color: AppColorsTheme.innerCardBg(context),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _Figure(label: 'supplier_payable_quantity'.tr, value: commitment.quantity?.toString() ?? '—'),
-                  ),
-                  VerticalDivider(width: 1, thickness: 1, color: border),
-                  Expanded(
-                    child: _Figure(
-                      label: 'supplier_fulfilment_lead_time'.tr,
-                      value: lead == null ? '—' : 'supplier_fulfilment_lead_days'.trParams({'count': '$lead'}),
-                    ),
-                  ),
-                  VerticalDivider(width: 1, thickness: 1, color: border),
-                  Expanded(
-                    child: _Figure(
-                      label: 'supplier_fulfilment_due'.tr,
-                      value: due == null ? '—' : DateFormat('d MMM yyyy').format(due.toLocal()),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          ..._notes(context),
-          if (actions.isNotEmpty) ...[
-            UIHelper.verticalSpace(14.h),
-            Row(
-              children: [
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) UIHelper.horizontalSpace(10.w),
-                  Expanded(child: _actionButton(context, actions[i])),
-                ],
-              ],
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -220,34 +238,43 @@ class SupplierFulfilmentCard extends StatelessWidget {
     final confirmationDue = commitment.confirmationDue;
     if (commitment.isAwaitingConfirmation && confirmationDue != null) {
       final overdue = confirmationDue.isBefore(now ?? DateTime.now());
-      notes.add(_Note(
-        icon: overdue ? Icons.warning_amber_rounded : Icons.timer_outlined,
-        color: overdue ? errorRed : warningYellow,
-        text: (overdue ? 'supplier_fulfilment_confirm_overdue' : 'supplier_fulfilment_confirm_by')
-            .trParams({'date': _dateTime(confirmationDue)}),
-      ));
+      notes.add(
+        _Note(
+          icon: overdue ? Icons.warning_amber_rounded : Icons.timer_outlined,
+          color: overdue ? errorRed : warningYellow,
+          text: (overdue ? 'supplier_fulfilment_confirm_overdue' : 'supplier_fulfilment_confirm_by').trParams({
+            'date': _dateTime(confirmationDue),
+          }),
+        ),
+      );
     }
     final expectedReady = commitment.expectedReady;
     if (expectedReady != null && !commitment.isTerminal) {
-      notes.add(_Note(
-        icon: Icons.event_available_outlined,
-        color: infoBlue,
-        text: 'supplier_fulfilment_expected_ready'.trParams({'date': _dateTime(expectedReady)}),
-      ));
+      notes.add(
+        _Note(
+          icon: Icons.event_available_outlined,
+          color: infoBlue,
+          text: 'supplier_fulfilment_expected_ready'.trParams({'date': _dateTime(expectedReady)}),
+        ),
+      );
     }
     if (commitment.failedReason.isNotEmpty) {
-      notes.add(_Note(
-        icon: Icons.error_outline_rounded,
-        color: errorRed,
-        text: 'supplier_fulfilment_failed_reason'.trParams({'reason': commitment.failedReason}),
-      ));
+      notes.add(
+        _Note(
+          icon: Icons.error_outline_rounded,
+          color: errorRed,
+          text: 'supplier_fulfilment_failed_reason'.trParams({'reason': commitment.failedReason}),
+        ),
+      );
     }
     if (commitment.cancelledReason.isNotEmpty) {
-      notes.add(_Note(
-        icon: Icons.block_rounded,
-        color: AppColorsTheme.textMutedColor(context),
-        text: 'supplier_fulfilment_cancelled_reason'.trParams({'reason': commitment.cancelledReason}),
-      ));
+      notes.add(
+        _Note(
+          icon: Icons.block_rounded,
+          color: AppColorsTheme.textMutedColor(context),
+          text: 'supplier_fulfilment_cancelled_reason'.trParams({'reason': commitment.cancelledReason}),
+        ),
+      );
     }
     return [
       for (final note in notes) ...[UIHelper.verticalSpace(10.h), note],
@@ -264,7 +291,11 @@ class SupplierFulfilmentCard extends StatelessWidget {
           icon: Icon(Icons.close_rounded, size: 16.sp),
           label: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(label, maxLines: 1, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800)),
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800),
+            ),
           ),
           style: OutlinedButton.styleFrom(
             foregroundColor: errorRed,
@@ -304,7 +335,11 @@ class _Figure extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w600, color: AppColorsTheme.textMutedColor(context)),
+            style: TextStyle(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w600,
+              color: AppColorsTheme.textMutedColor(context),
+            ),
           ),
           UIHelper.verticalSpace(3.h),
           FittedBox(
@@ -312,7 +347,11 @@ class _Figure extends StatelessWidget {
             child: Text(
               value,
               maxLines: 1,
-              style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w900, color: AppColorsTheme.textMainColor(context)),
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w900,
+                color: AppColorsTheme.textMainColor(context),
+              ),
             ),
           ),
         ],

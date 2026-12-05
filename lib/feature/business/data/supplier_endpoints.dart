@@ -36,7 +36,8 @@ final class SupplierEndPoints {
       "/supplier/listing-lots/$lot/submission";
   static String withdrawals() => "/supplier/withdrawals";
   static String withdrawalOptions() => "/supplier/withdrawals/options";
-  static String withdrawalDetail(String id) => "/supplier/withdrawals/$id";
+  static String withdrawalDetail(String id) =>
+      "/supplier/withdrawals/${Uri.encodeComponent(id)}";
   static String payables({String? status, int? page}) {
     final queryParameters = <String, String>{
       if (status != null && status.isNotEmpty) 'status': status,
@@ -53,9 +54,17 @@ final class SupplierEndPoints {
   static String allocations({int? page}) =>
       page == null ? "/supplier/allocations" : "/supplier/allocations?page=$page";
 
+  /// One allocated line with the reversals on its payable.
+  static String allocation(String item) =>
+      "/supplier/allocations/${Uri.encodeComponent(item)}";
+
   /// The supplier's fulfilment commitments, newest first, 20 to a page.
   static String fulfilment({int? page}) =>
       page == null ? "/supplier/fulfilment" : "/supplier/fulfilment?page=$page";
+
+  /// One commitment with its status history.
+  static String fulfilmentCommitment(String commitment) =>
+      "/supplier/fulfilment/${Uri.encodeComponent(commitment)}";
 
   /// Moves a commitment on (`confirm`, `decline`, `start_preparing`,
   /// `mark_ready`).

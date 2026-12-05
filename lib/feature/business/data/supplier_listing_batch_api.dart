@@ -8,9 +8,9 @@ import '../model/supplier_listing_batch_model.dart';
 import 'supplier_endpoints.dart';
 
 final class SupplierListingBatchApi {
-  static final SupplierListingBatchApi instance = SupplierListingBatchApi._();
-
-  SupplierListingBatchApi._();
+  static final SupplierListingBatchApi _singleton = SupplierListingBatchApi._internal();
+  SupplierListingBatchApi._internal();
+  static SupplierListingBatchApi get instance => _singleton;
 
   Future<List<SupplierListingBatchModel>> fetchBatches() async {
     final response = await getHttp(SupplierEndPoints.listingBatches());

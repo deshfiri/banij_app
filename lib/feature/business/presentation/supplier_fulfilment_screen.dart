@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
+import '../../../helpers/all_routes.dart';
 import '../../../helpers/error_message.dart';
 import '../../../helpers/toast.dart';
 import '../../../helpers/ui_helpers.dart';
@@ -14,6 +15,7 @@ import '../model/supplier_fulfilment_model.dart';
 import 'controllers/supplier_fulfilment_controller.dart';
 import 'widgets/supplier_fulfilment/supplier_fulfilment_card.dart';
 import 'widgets/supplier_fulfilment/supplier_fulfilment_dialogs.dart';
+import 'widgets/supplier_load_more_button.dart';
 
 /// Fulfilment (Operations › Fulfilment): the supplier's commitments, newest
 /// first, each with the moves allowed now (confirm, decline, start
@@ -128,12 +130,21 @@ class _SupplierFulfilmentView extends StatelessWidget {
       itemCount: items.length + (showFooter ? 1 : 0),
       separatorBuilder: (_, _) => UIHelper.verticalSpace(12.h),
       itemBuilder: (context, index) {
-        if (index >= items.length) return _LoadMore(controller: controller);
+        if (index >= items.length) {
+          return SupplierLoadMoreButton(
+            isLoading: controller.isLoadingMore,
+            failed: controller.loadMoreFailed,
+            onLoadMore: controller.loadMore,
+          );
+        }
         final commitment = items[index];
         return SupplierFulfilmentCard(
           commitment: commitment,
           busy: controller.busyIds.contains(commitment.id),
           onAction: (action) => _runAction(context, controller, commitment, action),
+          onTap: commitment.id.isEmpty
+              ? null
+              : () => Navigator.pushNamed(context, Routes.supplierFulfilmentDetailScreen, arguments: commitment.id),
         );
       },
     );
@@ -194,27 +205,5 @@ class _SupplierFulfilmentView extends StatelessWidget {
         message.contains('DioException') || message.contains('Failure') ? 'supplier_fulfilment_update_failed'.tr : message,
       );
     }
-  }
-}
-
-class _LoadMore extends StatelessWidget {
-  final SupplierFulfilmentController controller;
-
-  const _LoadMore({required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    final loading = controller.isLoadingMore;
-    final failed = controller.loadMoreFailed;
-    return Center(
-      child: TextButton.icon(
-        onPressed: loading ? null : controller.loadMore,
-        style: TextButton.styleFrom(foregroundColor: primaryOrange),
-        icon: loading
-            ? SizedBox(width: 16.w, height: 16.w, child: const CircularProgressIndicator(strokeWidth: 2))
-            : Icon(failed ? Icons.refresh_rounded : Icons.expand_more_rounded),
-        label: Text(failed ? 'Retry'.tr : 'supplier_payables_load_more'.tr),
-      ),
-    );
   }
 }

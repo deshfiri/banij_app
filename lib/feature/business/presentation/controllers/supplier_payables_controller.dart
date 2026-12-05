@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/supplier_dashboard_api.dart';
+import '../../../../networks/api_access.dart';
 import '../../model/supplier_dashboard_model.dart';
 import '../../model/supplier_payable_model.dart';
 
@@ -8,10 +8,6 @@ import '../../model/supplier_payable_model.dart';
 /// wallet's `payable_totals`), the paged payables list and the stage it is
 /// filtered to.
 class SupplierPayablesController extends ChangeNotifier {
-  final SupplierDashboardApi api;
-
-  SupplierPayablesController({SupplierDashboardApi? api}) : api = api ?? SupplierDashboardApi.instance;
-
   /// The stages the total cards show and filter by, in settlement order.
   static const List<String> stages = ['pending', 'eligible', 'settled'];
 
@@ -126,14 +122,14 @@ class SupplierPayablesController extends ChangeNotifier {
 
   String? get _statusParam => selectedStatus.isEmpty ? null : selectedStatus;
 
-  /// One page of payables (`GET /supplier/payables`).
+  /// One page of payables through the Rx (`GET /supplier/payables`).
   @protected
   Future<SupplierPayablesPageModel> fetchPage({String? status, required int page}) =>
-      api.fetchPayables(status: status, page: page);
+      supplierPayableRxObj.fetchPayables(status: status, page: page);
 
-  /// Totals by stage (`GET /supplier/wallet`).
+  /// Totals by stage through the wallet Rx (`GET /supplier/wallet`).
   @protected
-  Future<SupplierPayableTotals> fetchTotals() async => (await api.fetchWallet()).payables;
+  Future<SupplierPayableTotals> fetchTotals() async => (await supplierWalletRxObj.fetchWallet()).payables;
 
   void _notify() {
     if (!_disposed) notifyListeners();

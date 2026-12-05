@@ -43,8 +43,8 @@ String supplierOrderStatusLabel(String status) {
 
 /// One allocated order line: product, order reference and date with the
 /// order status; quantity, the supplier's rate and the gross amount; then
-/// the payable with its status and net amount. Tapping opens the payable
-/// ([onTap]) when there is one.
+/// the payable with its status and net amount. Tapping opens the line's
+/// detail ([onTap]).
 class SupplierAllocationCard extends StatelessWidget {
   final SupplierAllocationModel allocation;
   final VoidCallback? onTap;
@@ -175,6 +175,7 @@ class SupplierAllocationCard extends StatelessWidget {
                         style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w600, color: muted),
                       ),
                     ),
+                    if (onTap != null) Icon(Icons.chevron_right_rounded, size: 20.sp, color: muted),
                   ],
                 )
               else

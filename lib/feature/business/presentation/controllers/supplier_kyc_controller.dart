@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../helpers/error_message.dart';
-import '../../data/kyc_api.dart';
+import '../../../../networks/api_access.dart';
 import '../../model/kyc_detail_model.dart';
 
 /// State of the Application & KYC details screen: the KYC round with its
@@ -28,10 +28,7 @@ class SupplierKycController extends ChangeNotifier {
       if (request == _request) detail = result;
     } catch (e) {
       debugPrint('KYC details request failed: $e');
-      if (request == _request) {
-        final message = e.apiErrorMessage;
-        error = message.contains('DioException') || message.contains('Failure') ? '' : message;
-      }
+      if (request == _request) error = e.readableApiError;
     } finally {
       if (request == _request) {
         isLoading = false;
@@ -40,9 +37,9 @@ class SupplierKycController extends ChangeNotifier {
     }
   }
 
-  /// `GET /kyc`.
+  /// The round through the Rx (`GET /kyc`).
   @protected
-  Future<KycDetailModel> fetchDetail() => KycApi.instance.fetchDetail();
+  Future<KycDetailModel> fetchDetail() => kycRxObj.fetchDetail();
 
   void _notify() {
     if (!_disposed) notifyListeners();

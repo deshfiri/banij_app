@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/website_settings_models.dart';
 
 /// State of the website settings screen: the loaded settings, the form
@@ -11,6 +12,9 @@ import '../../model/website_settings_models.dart';
 class WebsiteSettingsController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   WebsiteSettingsController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance {
     for (final field in _textFields) {
@@ -106,7 +110,7 @@ class WebsiteSettingsController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final loaded = await api.settings(websiteId);
+      final loaded = await _rx.settings(websiteId);
       final keepDraft = isDirty;
       page = loaded;
       if (!keepDraft) _fill(loaded.settings);
@@ -125,7 +129,7 @@ class WebsiteSettingsController extends ChangeNotifier {
     if (page == null || _busy.contains('save')) return null;
     fieldErrors = const {};
     return _run('save', () async {
-      final saved = await api.saveSettings(websiteId, draft);
+      final saved = await _rx.saveSettings(websiteId, draft);
       page = page!.copyWith(settings: saved);
       _fill(saved);
     });
@@ -154,20 +158,20 @@ class WebsiteSettingsController extends ChangeNotifier {
     final problem = checkImage(fileName: fileName, bytes: bytes);
     if (problem != null) return problem;
     return _run(asset.path, () async {
-      _apply(await api.uploadImage(websiteId, asset, filePath: filePath, fileName: fileName));
+      _apply(await _rx.uploadImage(websiteId, asset, filePath: filePath, fileName: fileName));
     });
   }
 
   Future<String?> removeImage(WebsiteImageAsset asset) async {
     if (page == null || _busy.contains(asset.path)) return null;
-    return _run(asset.path, () async => _apply(await api.removeImage(websiteId, asset)));
+    return _run(asset.path, () async => _apply(await _rx.removeImage(websiteId, asset)));
   }
 
   Future<String?> setSmsVerification(bool enabled) async {
     final current = page;
     if (current == null || current.smsVerification.locked || _busy.contains('sms')) return null;
     return _run('sms', () async {
-      final updated = await api.setSmsVerification(websiteId, enabled: enabled);
+      final updated = await _rx.setSmsVerification(websiteId, enabled: enabled);
       page = page!.copyWith(settings: _merge(updated), smsVerification: current.smsVerification.withChoice(enabled));
     });
   }
@@ -175,7 +179,7 @@ class WebsiteSettingsController extends ChangeNotifier {
   Future<String?> setMaintenance(bool enabled, {String? message}) async {
     if (page == null || _busy.contains('maintenance')) return null;
     return _run('maintenance', () async {
-      _apply(await api.setStoreMaintenance(websiteId, enabled: enabled, message: message));
+      _apply(await _rx.setStoreMaintenance(websiteId, enabled: enabled, message: message));
     });
   }
 

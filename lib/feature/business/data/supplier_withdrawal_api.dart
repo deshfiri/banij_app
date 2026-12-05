@@ -4,14 +4,16 @@ import 'package:dio/dio.dart';
 
 import '../../../networks/dio/dio.dart';
 import '../../../networks/exception_handler/data_source.dart';
+import '../model/supplier_withdrawal_detail_model.dart';
 import '../model/supplier_withdrawal_model.dart';
 import 'supplier_endpoints.dart';
 
-class SupplierWithdrawalApi {
-  SupplierWithdrawalApi._();
+final class SupplierWithdrawalApi {
+  static final SupplierWithdrawalApi _singleton = SupplierWithdrawalApi._internal();
+  SupplierWithdrawalApi._internal();
+  static SupplierWithdrawalApi get instance => _singleton;
 
-  static final SupplierWithdrawalApi instance = SupplierWithdrawalApi._();
-
+  /// `GET /supplier/withdrawals`: the supplier's withdrawal requests.
   Future<List<SupplierWithdrawalModel>> fetchWithdrawals() async {
     final response = await getHttp(SupplierEndPoints.withdrawals());
     final json = _responseJson(response);
@@ -30,11 +32,20 @@ class SupplierWithdrawalApi {
         .toList(growable: false);
   }
 
+  /// `GET /supplier/withdrawals/{withdrawal}`: one withdrawal with where it
+  /// is paid and its status history. `404` for another supplier's.
+  Future<SupplierWithdrawalDetailModel> fetchWithdrawal(String id) async {
+    final response = await getHttp(SupplierEndPoints.withdrawalDetail(id));
+    return SupplierWithdrawalDetailModel.fromJson(_responseJson(response));
+  }
+
+  /// `GET /supplier/withdrawals/options`: balance, limits and payout methods.
   Future<SupplierWithdrawalOptionsModel> fetchOptions() async {
     final response = await getHttp(SupplierEndPoints.withdrawalOptions());
     return SupplierWithdrawalOptionsModel.fromJson(_responseJson(response));
   }
 
+  /// `POST /supplier/withdrawals`: asks for [amount] to [payoutMethodId].
   Future<Map<String, dynamic>> requestWithdrawal({
     required double amount,
     required String payoutMethodId,

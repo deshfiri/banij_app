@@ -1,14 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/supplier_dashboard_api.dart';
+import '../../../../networks/api_access.dart';
 import '../../model/supplier_stock_model.dart';
 
+/// State of the Stock screen: every offer's stock and which offers have an
+/// update being sent.
 class SupplierStockController extends ChangeNotifier {
-  final SupplierDashboardApi api;
-
-  SupplierStockController({SupplierDashboardApi? api})
-    : api = api ?? SupplierDashboardApi.instance;
-
   List<SupplierStockOfferModel> offers = const [];
   final Set<String> submittingOfferIds = {};
   bool isLoading = false;
@@ -22,7 +19,7 @@ class SupplierStockController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final result = await api.fetchStockOffers();
+      final result = await fetchOffers();
       if (request == _requestId) offers = result;
     } catch (e) {
       if (request == _requestId) error = e.toString();
@@ -43,17 +40,22 @@ class SupplierStockController extends ChangeNotifier {
     submittingOfferIds.add(offerId);
     _notify();
     try {
-      await api.submitStockUpdate(
-        offerId: offerId,
-        quantity: quantity,
-        note: note,
-      );
+      await sendUpdate(offerId: offerId, quantity: quantity, note: note);
       await refresh();
     } finally {
       submittingOfferIds.remove(offerId);
       _notify();
     }
   }
+
+  /// Every offer's stock through the Rx (`GET /supplier/stock`).
+  @protected
+  Future<List<SupplierStockOfferModel>> fetchOffers() => supplierStockRxObj.fetchStockOffers();
+
+  /// `POST /supplier/offers/{offer}/stock-updates` through the Rx.
+  @protected
+  Future<void> sendUpdate({required String offerId, required int quantity, String? note}) =>
+      supplierStockRxObj.submitStockUpdate(offerId: offerId, quantity: quantity, note: note);
 
   void _notify() {
     if (!_disposed) notifyListeners();

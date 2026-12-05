@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/partner_website_api.dart';
+import '../../data/partner_website_rx.dart';
 import '../../model/website_integration_models.dart';
 
 /// State of the storefront connection screen: the integration, loading and
@@ -9,6 +10,9 @@ import '../../model/website_integration_models.dart';
 class WebsiteIntegrationController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
+
+  /// Requests go through the Rx over [api].
+  late final PartnerWebsiteRx _rx = PartnerWebsiteRx.of(api);
 
   WebsiteIntegrationController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
@@ -29,7 +33,7 @@ class WebsiteIntegrationController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      integration = await api.integration(websiteId);
+      integration = await _rx.integration(websiteId);
     } catch (e) {
       error = e.toString();
     } finally {
@@ -41,12 +45,12 @@ class WebsiteIntegrationController extends ChangeNotifier {
   /// Sends a failed delivery again, with the same event id; shows the
   /// integration the API returns.
   Future<String?> retry(IntegrationDelivery delivery) => _run(delivery.eventId, () async {
-        integration = await api.retryDelivery(websiteId, delivery.eventId);
+        integration = await _rx.retryDelivery(websiteId, delivery.eventId);
       });
 
   /// Pushes the catalogue and stock to the storefront now.
   Future<String?> sync() => _run('sync', () async {
-        await api.syncStorefront(websiteId);
+        await _rx.syncStorefront(websiteId);
         syncedAt = DateTime.now();
       });
 
