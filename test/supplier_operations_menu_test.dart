@@ -16,12 +16,14 @@ void main() {
       'supplier_op_allocations',
       'supplier_op_fulfilment',
       'supplier_op_addresses',
+      'supplier_op_kyc',
     ]);
     expect(
       SupplierOperationItem.all[2].routeName,
       Routes.supplierMyProductsScreen,
     );
     expect(SupplierOperationItem.all[3].routeName, Routes.supplierStockScreen);
+    expect(SupplierOperationItem.all.last.routeName, Routes.supplierKycScreen);
   });
 
   for (final dark in [false, true]) {
@@ -54,8 +56,8 @@ void main() {
           expect(find.text(item.titleKey.tr), findsOneWidget);
           expect(find.byIcon(item.icon), findsOneWidget);
         }
-        // Listings, batches, products, stock and addresses use app routes.
-        expect(find.byType(InkWell), findsNWidgets(5));
+        // Listings, batches, products, stock, addresses and KYC use app routes.
+        expect(find.byType(InkWell), findsNWidgets(6));
         expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
       },
     );

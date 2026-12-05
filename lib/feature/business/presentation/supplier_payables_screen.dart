@@ -2,100 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../data/supplier_dashboard_api.dart';
 import '../model/supplier_payable_model.dart';
+import 'controllers/supplier_payables_controller.dart';
+import 'widgets/supplier_payables/supplier_payable_total_cards.dart';
 
-class SupplierPayablesScreen extends StatefulWidget {
-  const SupplierPayablesScreen({super.key});
+/// Supplier payables: the standard header, the Pending / Eligible / Settled
+/// totals (tap one to filter the list to it) and the paged payables list.
+/// Pass a [controller] to drive it from outside (tests); otherwise it
+/// creates one and loads on open.
+class SupplierPayablesScreen extends StatelessWidget {
+  final SupplierPayablesController? controller;
 
-  @override
-  State<SupplierPayablesScreen> createState() => _SupplierPayablesScreenState();
-}
-
-class _SupplierPayablesScreenState extends State<SupplierPayablesScreen> {
-  List<SupplierPayableModel> _items = const [];
-  List<SupplierPayableStatusModel> _statuses = const [];
-  String _selectedStatus = '';
-  String? _error;
-  bool _isLoading = true;
-  bool _isLoadingMore = false;
-  bool _hasMore = false;
-  bool _loadMoreFailed = false;
-  int _page = 1;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetch();
-  }
-
-  Future<void> _fetch({String? status, bool showLoader = true}) async {
-    final nextStatus = status ?? _selectedStatus;
-    if (showLoader && mounted) {
-      setState(() {
-        _isLoading = true;
-        _error = null;
-        _selectedStatus = nextStatus;
-      });
-    }
-
-    try {
-      final result = await SupplierDashboardApi.instance.fetchPayables(
-        status: nextStatus.isEmpty ? null : nextStatus,
-        page: 1,
-      );
-      if (!mounted) return;
-      setState(() {
-        _items = result.items;
-        if (result.statuses.isNotEmpty) _statuses = result.statuses;
-        _hasMore = result.hasMore;
-        _page = result.currentPage ?? 1;
-        _loadMoreFailed = false;
-        _error = null;
-      });
-    } catch (error) {
-      debugPrint('Supplier payables request failed: $error');
-      if (mounted) setState(() => _error = error.toString());
-    } finally {
-      if (mounted && showLoader) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _loadMore() async {
-    if (_isLoadingMore || !_hasMore) return;
-    setState(() {
-      _isLoadingMore = true;
-      _loadMoreFailed = false;
-    });
-
-    try {
-      final nextPage = _page + 1;
-      final result = await SupplierDashboardApi.instance.fetchPayables(
-        status: _selectedStatus.isEmpty ? null : _selectedStatus,
-        page: nextPage,
-      );
-      if (!mounted) return;
-      setState(() {
-        _items = [..._items, ...result.items];
-        _hasMore = result.hasMore;
-        _page = result.currentPage ?? nextPage;
-      });
-    } catch (error) {
-      debugPrint('Loading more supplier payables failed: $error');
-      if (mounted) setState(() => _loadMoreFailed = true);
-    } finally {
-      if (mounted) setState(() => _isLoadingMore = false);
-    }
-  }
+  const SupplierPayablesScreen({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
+    final controller = this.controller;
+    if (controller != null) {
+      return ChangeNotifierProvider.value(
+        value: controller,
+        child: const _SupplierPayablesView(),
+      );
+    }
+    return ChangeNotifierProvider(
+      create: (_) => SupplierPayablesController()..refresh(),
+      child: const _SupplierPayablesView(),
+    );
+  }
+}
+
+class _SupplierPayablesView extends StatelessWidget {
+  const _SupplierPayablesView();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<SupplierPayablesController>();
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -106,15 +55,12 @@ class _SupplierPayablesScreenState extends State<SupplierPayablesScreen> {
               title: 'supplier_payables'.tr,
               subtitle: 'supplier_payables_subtitle'.tr,
             ),
-            if (_statuses.isNotEmpty) ...[
-              UIHelper.verticalSpace(12.h),
-              _buildStatusFilters(context),
-            ],
             Expanded(
               child: RefreshIndicator(
                 color: primaryOrange,
-                onRefresh: () => _fetch(showLoader: false),
-                child: _buildPayablesList(context),
+                backgroundColor: AppColorsTheme.cardBg(context),
+                onRefresh: () => controller.refresh(showLoader: false),
+                child: _buildList(context, controller),
               ),
             ),
           ],
@@ -123,133 +69,91 @@ class _SupplierPayablesScreenState extends State<SupplierPayablesScreen> {
     );
   }
 
-  Widget _buildStatusFilters(BuildContext context) {
-    return SizedBox(
-      height: 38.h,
-      child: ListView(
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        scrollDirection: Axis.horizontal,
-        children: [
-          _StatusFilterChip(
-            label: 'supplier_payables_all'.tr,
-            selected: _selectedStatus.isEmpty,
-            onTap: () => _fetch(status: ''),
-          ),
-          for (final status in _statuses)
-            Padding(
-              padding: EdgeInsets.only(left: 8.w),
-              child: _StatusFilterChip(
-                label: status.label,
-                selected: _selectedStatus == status.value,
-                onTap: () => _fetch(status: status.value),
-              ),
-            ),
+  /// Totals and the active filter on top of the rows (or a loading, error
+  /// or empty state), all in one scroll so pull to refresh works anywhere.
+  Widget _buildList(BuildContext context, SupplierPayablesController controller) {
+    final padding = EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 28.h);
+    final activeStage = SupplierPayableStage.of(controller.selectedStatus);
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SupplierPayableTotalCards(
+          totalFor: controller.totalFor,
+          selected: controller.selectedStatus,
+          onSelect: controller.toggleStatus,
+        ),
+        if (activeStage != null) ...[
+          UIHelper.verticalSpace(12.h),
+          SupplierPayableFilterPill(stage: activeStage, onClear: () => controller.loadList(status: '')),
         ],
-      ),
+        UIHelper.verticalSpace(16.h),
+      ],
     );
-  }
 
-  Widget _buildPayablesList(BuildContext context) {
-    if (_isLoading && _items.isEmpty) {
-      return ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
-        itemCount: 4,
-        separatorBuilder: (_, _) => UIHelper.verticalSpace(10.h),
-        itemBuilder: (_, _) => const _PayableShimmer(),
-      );
-    }
-
-    if (_error != null && _items.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(24.w),
-        children: [
+    final items = controller.items;
+    if (items.isEmpty) {
+      final List<Widget> state;
+      if (controller.isLoading) {
+        state = [
+          for (var i = 0; i < 4; i++) ...[
+            if (i > 0) UIHelper.verticalSpace(10.h),
+            const _PayableShimmer(),
+          ],
+        ];
+      } else if (controller.error != null) {
+        state = [
           SizedBox(
-            height: 280.h,
+            height: 240.h,
             child: EmptyStateWidget(
               icon: Icons.error_outline_rounded,
               message: 'supplier_payables_load_error'.tr,
-              subtitle: _error,
+              subtitle: controller.error,
             ),
           ),
           Center(
             child: TextButton.icon(
-              onPressed: () => _fetch(),
+              onPressed: () => controller.loadList(),
               icon: const Icon(Icons.refresh_rounded),
               label: Text('Retry'.tr),
             ),
           ),
-        ],
-      );
-    }
-
-    if (_items.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(24.w),
-        children: [
+        ];
+      } else {
+        state = [
           SizedBox(
-            height: 280.h,
+            height: 240.h,
             child: EmptyStateWidget(
               icon: Icons.receipt_long_outlined,
               message: 'supplier_payables_empty'.tr,
             ),
           ),
-        ],
+        ];
+      }
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: padding,
+        children: [header, ...state],
       );
     }
 
-    final showFooter = _hasMore || _isLoadingMore || _loadMoreFailed;
+    final showFooter = controller.hasMore || controller.isLoadingMore || controller.loadMoreFailed;
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 28.h),
-      itemCount: _items.length + (showFooter ? 1 : 0),
-      separatorBuilder: (_, _) => UIHelper.verticalSpace(10.h),
+      padding: padding,
+      itemCount: 1 + items.length + (showFooter ? 1 : 0),
+      separatorBuilder: (_, index) => index == 0 ? const SizedBox.shrink() : UIHelper.verticalSpace(10.h),
       itemBuilder: (context, index) {
-        if (index >= _items.length) {
+        if (index == 0) return header;
+        final row = index - 1;
+        if (row >= items.length) {
           return _LoadMorePayables(
-            isLoading: _isLoadingMore,
-            failed: _loadMoreFailed,
-            onTap: _loadMore,
+            isLoading: controller.isLoadingMore,
+            failed: controller.loadMoreFailed,
+            onTap: controller.loadMore,
           );
         }
-        return _SupplierPayableTile(payable: _items[index]);
+        return _SupplierPayableTile(payable: items[row]);
       },
-    );
-  }
-}
-
-class _StatusFilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _StatusFilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      labelStyle: TextStyle(
-        fontSize: 11.sp,
-        fontWeight: FontWeight.w700,
-        color: selected ? Colors.white : AppColorsTheme.textMainColor(context),
-      ),
-      selectedColor: primaryOrange,
-      backgroundColor: AppColorsTheme.cardBg(context),
-      side: BorderSide(
-        color: selected ? primaryOrange : AppColorsTheme.borderColor(context),
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
-      visualDensity: VisualDensity.compact,
-      padding: EdgeInsets.symmetric(horizontal: 5.w),
     );
   }
 }
@@ -374,14 +278,17 @@ class _SupplierPayableTile extends StatelessWidget {
                     color: AppColorsTheme.textMutedColor(context),
                   ),
                   UIHelper.horizontalSpace(5.w),
-                  Text(
-                    '${'supplier_payable_quantity'.tr}: ${payable.quantity}',
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: AppColorsTheme.textMutedColor(context),
+                  Expanded(
+                    child: Text(
+                      '${'supplier_payable_quantity'.tr}: ${payable.quantity}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        color: AppColorsTheme.textMutedColor(context),
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 18.sp,

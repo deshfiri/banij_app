@@ -102,7 +102,7 @@ class SupplierEarningsCard extends StatelessWidget {
               ),
             ],
           ),
-          UIHelper.verticalSpace(8.h),
+          UIHelper.verticalSpace(14.h),
           _PayablesPieChart(stages: stages, total: payables.formattedSum),
           UIHelper.verticalSpace(16.h),
           GridView.count(
@@ -145,7 +145,10 @@ class _Stage {
   double get amount => money?.amount ?? 0;
 }
 
-/// A compact, professional earnings donut with a real center total.
+/// The earnings donut (filling its box, with the total in the middle) beside
+/// its legend, so the card stays short while the chart stays large. Stacks
+/// only on very narrow widths. Boxed in its own surface when shown alone
+/// ([isPreview], below the wallet error).
 class _PayablesPieChart extends StatelessWidget {
   final List<_Stage> stages;
   final String total;
@@ -166,12 +169,13 @@ class _PayablesPieChart extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 420;
-        final chartSize = compact
-            ? (constraints.maxWidth * 0.46).clamp(118.0, 142.0).toDouble()
-            : (constraints.maxWidth * 0.30).clamp(132.0, 154.0).toDouble();
-        final donutRadius = compact ? 18.r : 20.r;
-        final centerRadius = compact ? 31.r : 34.r;
+        final sideBySide = constraints.maxWidth >= 240;
+        final chartSize = sideBySide
+            ? (constraints.maxWidth * 0.5).clamp(130.0, 170.0).toDouble()
+            : (constraints.maxWidth * 0.75).clamp(130.0, 170.0).toDouble();
+        // Ring and hole sized from the box, so the donut fills it.
+        final donutRadius = chartSize * 0.15;
+        final centerRadius = chartSize * 0.33;
 
         final chartSlices = !hasData
             ? [
@@ -241,7 +245,7 @@ class _PayablesPieChart extends StatelessWidget {
                                       ? 'Preview'
                                       : 'supplier_payables_total'.tr,
                                   style: TextStyle(
-                                    fontSize: 8.5.sp,
+                                    fontSize: 9.5.sp,
                                     fontWeight: FontWeight.w700,
                                     color: AppColorsTheme.textMutedColor(
                                       context,
@@ -252,7 +256,7 @@ class _PayablesPieChart extends StatelessWidget {
                                   total,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 10.5.sp,
+                                    fontSize: 13.sp,
                                     height: 1.15,
                                     fontWeight: FontWeight.w900,
                                     color: AppColorsTheme.textMainColor(
@@ -268,7 +272,7 @@ class _PayablesPieChart extends StatelessWidget {
                           'no_earnings_yet'.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 10.sp,
+                            fontSize: 11.sp,
                             height: 1.2,
                             fontWeight: FontWeight.w800,
                             color: AppColorsTheme.textMutedColor(context),
@@ -285,44 +289,48 @@ class _PayablesPieChart extends StatelessWidget {
           children: [for (final stage in stages) _StageLegendRow(stage: stage)],
         );
 
+        final content = sideBySide
+            ? Row(
+                children: [
+                  chart,
+                  UIHelper.horizontalSpace(14.w),
+                  Expanded(child: legend),
+                ],
+              )
+            : Column(
+                children: [chart, UIHelper.verticalSpace(10.h), legend],
+              );
+
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: Container(
-              padding: EdgeInsets.all(12.w),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColorsTheme.cardBg(context)
-                    : const Color(0xFFFFFCFA),
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(
-                  color: isDark
-                      ? const Color(0xFF374151)
-                      : primaryOrange.withValues(alpha: 0.20),
-                  width: 1.w,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: primaryOrange.withValues(
-                      alpha: isDark ? 0.05 : 0.045,
-                    ),
-                    blurRadius: 12.r,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: compact
-                  ? Column(
-                      children: [chart, UIHelper.verticalSpace(10.h), legend],
-                    )
-                  : Row(
-                      children: [
-                        chart,
-                        UIHelper.horizontalSpace(16.w),
-                        Expanded(child: legend),
+            child: !isPreview
+                ? content
+                : Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColorsTheme.cardBg(context)
+                          : const Color(0xFFFFFCFA),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(
+                        color: isDark
+                            ? const Color(0xFF374151)
+                            : primaryOrange.withValues(alpha: 0.20),
+                        width: 1.w,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: primaryOrange.withValues(
+                            alpha: isDark ? 0.05 : 0.045,
+                          ),
+                          blurRadius: 12.r,
+                          offset: const Offset(0, 4),
+                        ),
                       ],
                     ),
-            ),
+                    child: content,
+                  ),
           ),
         );
       },
@@ -337,49 +345,60 @@ class _StageLegendRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final indent = 18.w;
+
+    // Dot and stage name, the amount underneath (fits beside the donut).
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.h),
-      child: Row(
+      padding: EdgeInsets.symmetric(vertical: 6.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 10.w,
-            height: 10.w,
-            decoration: BoxDecoration(
-              color: stage.color,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: stage.color.withValues(alpha: 0.4),
-                  blurRadius: 4.r,
-                  offset: const Offset(0, 1),
+          Row(
+            children: [
+              Container(
+                width: 10.w,
+                height: 10.w,
+                decoration: BoxDecoration(
+                  color: stage.color,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: stage.color.withValues(alpha: 0.4),
+                      blurRadius: 4.r,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          UIHelper.horizontalSpace(8.w),
-          Expanded(
-            child: Text(
-              stage.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColorsTheme.textMainColor(context),
               ),
-            ),
+              SizedBox(width: indent - 10.w),
+              Expanded(
+                child: Text(
+                  stage.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColorsTheme.textMutedColor(context),
+                  ),
+                ),
+              ),
+            ],
           ),
-          UIHelper.horizontalSpace(8.w),
-          Flexible(
-            child: Text(
-              (stage.money ?? SupplierMoney.zero).display,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 11.5.sp,
-                fontWeight: FontWeight.w900,
-                color: AppColorsTheme.textMainColor(context),
+          UIHelper.verticalSpace(2.h),
+          Padding(
+            padding: EdgeInsets.only(left: indent),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                (stage.money ?? SupplierMoney.zero).display,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w900,
+                  color: AppColorsTheme.textMainColor(context),
+                ),
               ),
             ),
           ),

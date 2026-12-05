@@ -52,5 +52,10 @@ class SupplierOperationItem {
       icon: Icons.location_on_outlined,
       routeName: Routes.addressesScreen,
     ),
+    SupplierOperationItem(
+      titleKey: 'supplier_op_kyc',
+      icon: Icons.verified_user_outlined,
+      routeName: Routes.supplierKycScreen,
+    ),
   ];
 }
