@@ -43,7 +43,6 @@ class _SupplierFulfilmentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<SupplierFulfilmentController>();
-    final total = controller.total;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -54,7 +53,6 @@ class _SupplierFulfilmentView extends StatelessWidget {
             HeroPageHeader(
               title: 'supplier_op_fulfilment'.tr,
               subtitle: 'supplier_fulfilment_subtitle'.tr,
-              trailing: total == null ? null : HeroCountPill(label: 'supplier_fulfilment_count'.trParams({'count': '$total'})),
             ),
             Expanded(
               child: RefreshIndicator(
