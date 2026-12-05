@@ -48,4 +48,17 @@ final class SupplierEndPoints {
 
   static String payable(String id) =>
       "/supplier/payables/${Uri.encodeComponent(id)}";
+
+  /// Order lines allocated to the supplier, newest first, 20 to a page.
+  static String allocations({int? page}) =>
+      page == null ? "/supplier/allocations" : "/supplier/allocations?page=$page";
+
+  /// The supplier's fulfilment commitments, newest first, 20 to a page.
+  static String fulfilment({int? page}) =>
+      page == null ? "/supplier/fulfilment" : "/supplier/fulfilment?page=$page";
+
+  /// Moves a commitment on (`confirm`, `decline`, `start_preparing`,
+  /// `mark_ready`).
+  static String advanceFulfilment(String commitment) =>
+      "/supplier/fulfilment/${Uri.encodeComponent(commitment)}/advance";
 }

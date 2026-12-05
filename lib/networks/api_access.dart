@@ -9,7 +9,9 @@ import '../feature/auth/data/two_factor_challenge_rx.dart';
 import '../feature/business/data/business_rx.dart';
 import '../feature/business/data/kyc_rx.dart';
 import '../feature/business/data/referrals_rx.dart';
+import '../feature/business/data/supplier_allocation_rx.dart';
 import '../feature/business/data/supplier_dashboard_rx.dart';
+import '../feature/business/data/supplier_fulfilment_rx.dart';
 import '../feature/business/data/verification_history_rx.dart';
 import '../feature/dashboard/data/address_rx.dart';
 import '../feature/dashboard/data/catalog_rx.dart';
@@ -66,6 +68,8 @@ KycRx kycRxObj = KycRx();
 VerificationHistoryRx verificationHistoryRxObj = VerificationHistoryRx();
 
 SupplierDashboardRx supplierDashboardRxObj = SupplierDashboardRx();
+SupplierAllocationRx supplierAllocationRxObj = SupplierAllocationRx.instance;
+SupplierFulfilmentRx supplierFulfilmentRxObj = SupplierFulfilmentRx.instance;
 
 MyProductRx myProductRxObj = MyProductRx();
 OrderRx orderRxObj = OrderRx();

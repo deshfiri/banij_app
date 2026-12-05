@@ -23,6 +23,8 @@ void main() {
       Routes.supplierMyProductsScreen,
     );
     expect(SupplierOperationItem.all[3].routeName, Routes.supplierStockScreen);
+    expect(SupplierOperationItem.all[4].routeName, Routes.supplierAllocationsScreen);
+    expect(SupplierOperationItem.all[5].routeName, Routes.supplierFulfilmentScreen);
     expect(SupplierOperationItem.all.last.routeName, Routes.supplierKycScreen);
   });
 
@@ -56,8 +58,8 @@ void main() {
           expect(find.text(item.titleKey.tr), findsOneWidget);
           expect(find.byIcon(item.icon), findsOneWidget);
         }
-        // Listings, batches, products, stock, addresses and KYC use app routes.
-        expect(find.byType(InkWell), findsNWidgets(6));
+        // Every operation opens an app screen.
+        expect(find.byType(InkWell), findsNWidgets(SupplierOperationItem.all.length));
         expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
       },
     );

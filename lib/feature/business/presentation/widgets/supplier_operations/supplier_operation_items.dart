@@ -42,10 +42,12 @@ class SupplierOperationItem {
     SupplierOperationItem(
       titleKey: 'supplier_op_allocations',
       icon: Icons.content_paste_search_outlined,
+      routeName: Routes.supplierAllocationsScreen,
     ),
     SupplierOperationItem(
       titleKey: 'supplier_op_fulfilment',
       icon: Icons.assignment_turned_in_outlined,
+      routeName: Routes.supplierFulfilmentScreen,
     ),
     SupplierOperationItem(
       titleKey: 'supplier_op_addresses',

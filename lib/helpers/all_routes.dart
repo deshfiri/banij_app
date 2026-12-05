@@ -22,6 +22,8 @@ import '../feature/business/presentation/supplier_listing_batches_screen.dart';
 import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
 import '../feature/business/presentation/supplier_withdrawals_screen.dart';
 import '../feature/business/presentation/supplier_payout_methods_screen.dart';
+import '../feature/business/presentation/supplier_allocations_screen.dart';
+import '../feature/business/presentation/supplier_fulfilment_screen.dart';
 import '../feature/business/presentation/supplier_kyc_screen.dart';
 import '../feature/business/presentation/supplier_payables_screen.dart';
 import '../feature/business/presentation/supplier_payable_detail_screen.dart';
@@ -99,6 +101,8 @@ final class Routes {
   static const String supplierPayoutMethodsScreen = '/supplierPayoutMethods';
   static const String supplierPayablesScreen = '/supplierPayables';
   static const String supplierKycScreen = '/supplierKyc';
+  static const String supplierAllocationsScreen = '/supplierAllocations';
+  static const String supplierFulfilmentScreen = '/supplierFulfilment';
   static const String supplierPayableDetailScreen = '/supplierPayableDetail';
   static const String supplierOfferDetailScreen = '/supplierOfferDetail';
   static const String payoutMethodsScreen = '/payoutMethodsScreen';
@@ -577,6 +581,26 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const SupplierKycScreen(),
+                settings: settings,
+              );
+      case Routes.supplierAllocationsScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierAllocationsScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierAllocationsScreen(),
+                settings: settings,
+              );
+      case Routes.supplierFulfilmentScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const SupplierFulfilmentScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const SupplierFulfilmentScreen(),
                 settings: settings,
               );
       case Routes.supplierPayableDetailScreen:
