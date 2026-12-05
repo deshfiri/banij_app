@@ -68,7 +68,6 @@ class _SupplierPayoutMethodsScreenState
           HeroPageHeader(
             title: 'Payout methods'.tr,
             subtitle: _intro.tr,
-            scaleOverride: 1,
           ),
           Expanded(
             child: RefreshIndicator(

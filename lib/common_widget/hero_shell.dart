@@ -18,6 +18,10 @@ class HeroSurface extends StatelessWidget {
 
   const HeroSurface({super.key, required this.child});
 
+  /// Space above and below the content, inside the safe area.
+  static const double topPadding = 2;
+  static const double bottomPadding = 14;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -50,7 +54,7 @@ class HeroSurface extends StatelessWidget {
             SafeArea(
               bottom: false,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(side, 2, side, 14),
+                padding: EdgeInsets.fromLTRB(side, topPadding, side, bottomPadding),
                 child: child,
               ),
             ),

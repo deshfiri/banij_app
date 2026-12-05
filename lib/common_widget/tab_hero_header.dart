@@ -47,6 +47,9 @@ class TabHeroHeader extends StatelessWidget {
   /// Unscaled size of the leading tile / avatar.
   static const double leadingSize = 44;
 
+  /// Unscaled space between the top bar and the title block.
+  static const double _gap = 12;
+
   @override
   Widget build(BuildContext context) {
     final scale = heroScale(context);
@@ -57,7 +60,14 @@ class TabHeroHeader extends StatelessWidget {
     // size, whatever the actual text: the header never changes height.
     final textHeight =
         textScaler.scale(titleSize) * 1.25 + 3 * scale + textScaler.scale(subtitleSize) * 1.35 * 2 + 4;
-    final blockHeight = math.max(textHeight, leadingSize * scale);
+    // Tall enough that the whole header matches [HeroPageHeader]: a tab and
+    // the screens it opens share one header size. The content stays centred.
+    final pageHeight = heroPageContentHeight(context) -
+        HeroSurface.topPadding -
+        HeroSurface.bottomPadding -
+        HeroTopBar.heightOf(context) -
+        _gap * scale;
+    final blockHeight = math.max(math.max(textHeight, leadingSize * scale), pageHeight);
     final unreadCount = context.select<NotificationProvider, int>((p) => p.unreadCount);
     final lead = leading ?? (icon != null ? HeroIconTile(icon: icon!, size: leadingSize) : null);
 
@@ -79,7 +89,7 @@ class TabHeroHeader extends StatelessWidget {
               );
             },
           ),
-          SizedBox(height: 12 * scale),
+          SizedBox(height: _gap * scale),
           SizedBox(
             height: blockHeight,
             child: Row(

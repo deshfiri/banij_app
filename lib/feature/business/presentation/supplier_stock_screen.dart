@@ -47,7 +47,6 @@ class _SupplierStockView extends StatelessWidget {
           HeroPageHeader(
             title: 'supplier_stock_title'.tr,
             subtitle: 'supplier_stock_subtitle'.tr,
-            scaleOverride: heroScale(context),
           ),
           Expanded(
             child: RefreshIndicator(

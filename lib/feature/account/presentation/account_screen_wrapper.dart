@@ -15,7 +15,9 @@ class AccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColorsTheme.background(context),
+      // The header runs up under the status bar like every other screen's.
       body: SafeArea(
+        top: false,
         child: AccountScreenBody(initialTab: initialTab),
       ),
       bottomNavigationBar: CustomBottomNavBar(

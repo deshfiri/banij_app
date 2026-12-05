@@ -107,4 +107,51 @@ void main() {
       width: 320,
     );
   });
+
+  // A tab and the screens it opens share one header size, on any phone, at
+  // any text size and under a status bar.
+  for (final (width, textScale) in [(320.0, 1.0), (360.0, 1.0), (390.0, 1.3), (430.0, 1.0)]) {
+    testWidgets('tab header matches the page header (w$width, text ×$textScale)', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.padding = const FakeViewPadding(top: 47 * 2);
+      addTearDown(tester.view.resetPadding);
+
+      final tab = await heightOf(
+        tester,
+        TabHeroHeader(
+          title: 'Operations',
+          subtitle: 'Listings, stock, allocated orders and fulfilment.',
+          icon: Icons.local_shipping_rounded,
+          trailing: const HeroCountPill(label: 'Supplier'),
+          onOpenDrawer: () {},
+          onProfile: () {},
+        ),
+        width: width,
+      );
+
+      // The supplier's Account / Profile header (avatar, name, email, status).
+      final account = await heightOf(
+        tester,
+        const AccountHeroHeader(fallbackName: 'Rahim Traders', fallbackEmail: 'rahim@example.com'),
+        width: width,
+      );
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<NotificationProvider>(
+          create: (_) => NotificationProvider(),
+          child: GetMaterialApp(
+            home: Scaffold(
+              body: Column(children: [HeroPageHeader(title: 'Stock & availability', subtitle: 'Keep your offers up to date.')]),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final page = tester.getSize(find.byType(HeroPageHeader)).height;
+      expect(page, moreOrLessEquals(tab, epsilon: 0.01));
+      expect(page, moreOrLessEquals(account, epsilon: 0.01));
+    });
+  }
 }

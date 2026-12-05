@@ -22,6 +22,22 @@ double heroSidePadding(BuildContext context) {
 /// Content width cap on tablets; matches the 720px page bodies.
 const double _kHeroMaxContentWidth = 720;
 
+/// Height of [HeroPageHeader]'s fixed title block at [scale]: one title
+/// line, a gap and two subtitle lines at the user's text size, plus a
+/// little room for font line-box rounding.
+double _heroTitleBlockHeight(BuildContext context, double scale) {
+  final textScaler = MediaQuery.textScalerOf(context);
+  return textScaler.scale(22 * scale) * 1.25 + 4 + textScaler.scale(12.5 * scale) * 1.4 * 2 + 6;
+}
+
+/// Height of a [HeroPageHeader] below the status bar (without a `bottom`):
+/// padding, top bar, gap and title block. The tab heroes size themselves to
+/// it, so every screen's header is the same size (the dashboards aside).
+double heroPageContentHeight(BuildContext context) {
+  final scale = heroScale(context);
+  return 6 + 48 * scale + 14 * scale + _heroTitleBlockHeight(context, scale) + 20;
+}
+
 /// The standard header for every screen except the dashboards: brand
 /// gradient (orange in light mode, navy in dark) with rounded bottom
 /// corners; a top bar with a round back button, the white Banij logo in the
@@ -68,16 +84,9 @@ class HeroPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = scaleOverride ?? heroScale(context);
-    final textScaler = MediaQuery.textScalerOf(context);
     final titleSize = 22 * scale;
     final subtitleSize = 12.5 * scale;
-    // Title line + gap + two subtitle lines at the user's text size, plus a
-    // little room for font line-box rounding.
-    final textBlockHeight =
-        textScaler.scale(titleSize) * 1.25 +
-        4 +
-        textScaler.scale(subtitleSize) * 1.4 * 2 +
-        6;
+    final textBlockHeight = _heroTitleBlockHeight(context, scale);
     final side = heroSidePadding(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
