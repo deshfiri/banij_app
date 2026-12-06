@@ -83,7 +83,7 @@ abstract final class _NewBatchActions {
     try {
       await controller.create();
       if (!context.mounted) return;
-      ToastUtil.showSuccessMessage('Listing batch created');
+      ToastUtil.showSuccessMessage('Listing batch created'.tr);
       Navigator.pop(context, true);
     } catch (error) {
       if (!context.mounted) return;

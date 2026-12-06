@@ -8,12 +8,11 @@ import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/toast.dart';
-import '../../../helpers/ui_helpers.dart';
-import '../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 import '../data/partner_website_api.dart';
 import '../model/partner_website_models.dart';
 import 'controllers/website_categories_controller.dart';
 import 'widgets/partner_ui.dart';
+import 'widgets/website_categories/website_category_tile.dart';
 
 /// A website's categories (step 5): add, rename, show/hide, remove, and
 /// drag to arrange (the whole order is saved in one write).
@@ -155,65 +154,14 @@ class _CategoriesView extends StatelessWidget {
       onReorderItem: (from, to) => _report(c.move(from, to)),
       itemBuilder: (_, index) {
         final category = c.categories[index];
-        return Container(
+        return WebsiteCategoryTile(
           key: ValueKey(category.id),
-          margin: EdgeInsets.only(bottom: 10.h),
-          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
-          decoration: DashboardCardDecoration.of(context, radius: 14),
-          child: Row(
-            children: [
-              ReorderableDragStartListener(
-                index: index,
-                child: Padding(
-                  padding: EdgeInsets.all(8.w),
-                  child: Icon(Icons.drag_indicator_rounded, color: AppColorsTheme.textMutedColor(context)),
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      category.name,
-                      style: TextStyle(
-                        fontSize: 13.5.sp,
-                        fontWeight: FontWeight.w800,
-                        color: category.isActive ? AppColorsTheme.textMainColor(context) : AppColorsTheme.textMutedColor(context),
-                      ),
-                    ),
-                    UIHelper.verticalSpace(2.h),
-                    Text(
-                      '${category.productsCount} ${'products'.tr}${category.isActive ? '' : ' · ${'Hidden'.tr}'}',
-                      style: TextStyle(fontSize: 11.sp, color: AppColorsTheme.textMutedColor(context)),
-                    ),
-                  ],
-                ),
-              ),
-              if (c.isBusy(category.id))
-                Padding(
-                  padding: EdgeInsets.all(12.w),
-                  child: SizedBox.square(dimension: 18.sp, child: const CircularProgressIndicator(strokeWidth: 2, color: primaryOrange)),
-                )
-              else ...[
-                Tooltip(
-                  message: (category.isActive ? 'Shown on the storefront' : 'Hidden from the storefront').tr,
-                  child: Switch.adaptive(
-                    value: category.isActive,
-                    activeTrackColor: primaryOrange,
-                    onChanged: (v) => _report(c.setActive(category, v)),
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  icon: Icon(Icons.more_vert_rounded, color: AppColorsTheme.textMutedColor(context)),
-                  onSelected: (action) => action == 'rename' ? _rename(context, c, category) : _remove(context, c, category),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'rename', child: Text('Rename'.tr)),
-                    PopupMenuItem(value: 'remove', child: Text('Remove'.tr, style: const TextStyle(color: errorRed))),
-                  ],
-                ),
-              ],
-            ],
-          ),
+          category: category,
+          index: index,
+          busy: c.isBusy(category.id),
+          onActiveChanged: (v) => _report(c.setActive(category, v)),
+          onRename: () => _rename(context, c, category),
+          onRemove: () => _remove(context, c, category),
         );
       },
     );

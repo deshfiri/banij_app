@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 
 import '../../data/partner_website_api.dart';
 import '../../data/partner_website_rx.dart';
@@ -6,7 +8,8 @@ import '../../model/partner_website_models.dart';
 
 /// State of a website's product list: pages, filters, the publishing
 /// allowance, and per-row actions (publish, edit, remove). Actions return
-/// null on success or a message to show.
+/// null on success or a message to show. Owns the search box's text, which
+/// reaches [search] once typing pauses.
 class WebsiteProductsController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
@@ -16,6 +19,8 @@ class WebsiteProductsController extends ChangeNotifier {
 
   WebsiteProductsController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
+  /// The search box's text; [onSearchChanged] applies it after a pause.
+  final TextEditingController searchController = TextEditingController();
   List<WebsiteProduct> products = const [];
   PublishingAllowance publishing = const PublishingAllowance();
   List<FilterOption> statuses = const [];
@@ -30,6 +35,7 @@ class WebsiteProductsController extends ChangeNotifier {
   int _requestId = 0;
   final Set<String> _busy = {};
   bool _disposed = false;
+  Timer? _searchDebounce;
 
   bool get hasMore => _hasMore;
   bool isBusy(String selectionId) => _busy.contains(selectionId);
@@ -82,6 +88,13 @@ class WebsiteProductsController extends ChangeNotifier {
     if (value.trim() == search) return;
     search = value.trim();
     refresh();
+  }
+
+  /// What the search box types: applies [value] once typing pauses for
+  /// 400 ms (each keystroke restarts the wait).
+  void onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () => setSearch(value));
   }
 
   void setStatus(String? value) {
@@ -165,6 +178,8 @@ class WebsiteProductsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _searchDebounce?.cancel();
+    searchController.dispose();
     super.dispose();
   }
 }

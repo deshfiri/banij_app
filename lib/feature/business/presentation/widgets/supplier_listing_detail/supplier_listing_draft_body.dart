@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
@@ -37,7 +38,7 @@ class SupplierListingDraftBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Variations',
+                'supplier_listing_variations'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w900,
@@ -69,9 +70,9 @@ class SupplierListingDraftBody extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
-                  child: const Text(
-                    'Submit for review',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                  child: Text(
+                    'submit_for_review'.tr,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
@@ -89,9 +90,9 @@ class SupplierListingDraftBody extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
-                  child: const Text(
-                    'Archive draft',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                  child: Text(
+                    'Archive draft'.tr,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
               ),

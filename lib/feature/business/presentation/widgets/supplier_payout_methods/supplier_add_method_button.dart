@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../../common_widget/hero_page_header.dart';
 import '../../../../../constants/color.dart';
@@ -13,7 +14,7 @@ class SupplierAddMethodButton extends StatelessWidget {
     final scale = heroScale(context);
 
     return Semantics(
-      label: 'Add payout method',
+      label: 'add_payout_method'.tr,
       button: true,
       enabled: false,
       child: SizedBox(

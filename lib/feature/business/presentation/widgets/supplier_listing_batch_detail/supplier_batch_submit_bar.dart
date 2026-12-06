@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 
@@ -28,7 +29,7 @@ class SupplierBatchSubmitBar extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Submit batch for review',
+              'Submit batch for review'.tr,
               style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800),
             ),
           ),

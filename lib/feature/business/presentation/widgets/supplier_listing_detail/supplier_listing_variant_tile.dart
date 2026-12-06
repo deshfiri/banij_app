@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
@@ -36,7 +37,7 @@ class SupplierListingVariantTile extends StatelessWidget {
                 Text(
                   variant.label.isEmpty
                       ? (variant.supplierSku.isEmpty
-                            ? 'Variation'
+                            ? 'Variation'.tr
                             : variant.supplierSku)
                       : variant.label,
                   maxLines: 1,
@@ -67,7 +68,7 @@ class SupplierListingVariantTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
-              variant.statusLabel.isEmpty ? 'Pending' : variant.statusLabel,
+              variant.statusLabel.isEmpty ? 'supplier_batch_item_status_pending'.tr : variant.statusLabel,
               style: TextStyle(
                 fontSize: 9.5.sp,
                 fontWeight: FontWeight.w800,

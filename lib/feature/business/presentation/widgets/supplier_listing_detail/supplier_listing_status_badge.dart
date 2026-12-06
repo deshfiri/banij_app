@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../model/supplier_listing_model.dart';
@@ -36,7 +37,7 @@ class SupplierListingStatusBadge extends StatelessWidget {
         border: Border.all(color: statusColor.withValues(alpha: 0.40)),
       ),
       child: Text(
-        listing.statusLabel.isEmpty ? 'Draft' : listing.statusLabel,
+        listing.statusLabel.isEmpty ? 'draft'.tr : listing.statusLabel,
         style: TextStyle(
           fontSize: 10.sp,
           fontWeight: FontWeight.w800,

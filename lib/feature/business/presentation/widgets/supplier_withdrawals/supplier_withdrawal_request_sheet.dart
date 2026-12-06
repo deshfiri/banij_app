@@ -70,11 +70,11 @@ class _WithdrawalRequestView extends StatelessWidget {
       if (!context.mounted) return;
       Navigator.pop(context);
       ToastUtil.showSuccessMessage(
-        'Withdrawal request submitted successfully!',
+        'Withdrawal request submitted successfully!'.tr,
       );
       onSubmitted();
     } on SupplierWithdrawalRequestInvalid catch (invalid) {
-      ToastUtil.showErrorMessage(invalid.message);
+      ToastUtil.showErrorMessage(invalid.message.tr);
     } catch (error) {
       ToastUtil.showErrorMessage(error.apiErrorMessage);
     }
@@ -127,7 +127,7 @@ class _WithdrawalRequestView extends StatelessWidget {
             ),
             UIHelper.verticalSpace(16.h),
             Text(
-              'Withdrawal amount (BDT)',
+              'Withdrawal amount (BDT)'.tr,
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
@@ -169,7 +169,7 @@ class _WithdrawalRequestView extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  controller.isSubmitting ? 'Submitting...' : 'Submit request',
+                  controller.isSubmitting ? 'submitting'.tr : 'Submit request'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w800,
@@ -222,7 +222,7 @@ class _PayoutMethodSelector extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Payout destination',
+                'Payout destination'.tr,
                 style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
@@ -231,7 +231,7 @@ class _PayoutMethodSelector extends StatelessWidget {
               ),
             ),
             Semantics(
-              label: 'Add payout method',
+              label: 'add_payout_method'.tr,
               child: CircleAvatar(
                 radius: 18.r,
                 backgroundColor: primaryOrange.withValues(alpha: 0.12),
@@ -264,7 +264,7 @@ class _PayoutMethodSelector extends StatelessWidget {
                 UIHelper.horizontalSpace(10.w),
                 Expanded(
                   child: Text(
-                    'No payout methods available',
+                    'No payout methods available'.tr,
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: AppColorsTheme.textMutedColor(context),
@@ -385,7 +385,7 @@ class _PayoutMethodCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20.r),
                         ),
                         child: Text(
-                          'Default',
+                          'Default'.tr,
                           style: TextStyle(
                             fontSize: 9.sp,
                             fontWeight: FontWeight.w700,

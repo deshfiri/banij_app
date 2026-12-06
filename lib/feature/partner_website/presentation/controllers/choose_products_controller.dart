@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../data/partner_website_api.dart';
@@ -30,6 +32,7 @@ class ChooseProductsController extends ChangeNotifier {
   bool _hasMore = false;
   int _requestId = 0;
   bool _disposed = false;
+  Timer? _searchDebounce;
 
   bool get hasMore => _hasMore;
   ChooseState stateOf(String slug) => _states[slug] ?? ChooseState.idle;
@@ -80,6 +83,13 @@ class ChooseProductsController extends ChangeNotifier {
     refresh();
   }
 
+  /// What the search box types: applies [value] once typing pauses for
+  /// 400 ms (each keystroke restarts the wait).
+  void onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () => setSearch(value));
+  }
+
   /// Reads the product's detail (its `public_id`, and whether this website
   /// already sells it), then selects it. Null on success or a message.
   Future<String?> add(DropshippingProduct product) async {
@@ -114,6 +124,7 @@ class ChooseProductsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _searchDebounce?.cancel();
     super.dispose();
   }
 }

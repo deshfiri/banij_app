@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common_widget/gradient_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/ui_helpers.dart';
@@ -15,6 +14,7 @@ import 'website_settings_actions.dart';
 import 'widgets/partner_ui.dart' show PartnerErrorView;
 import 'widgets/website_settings/settings_brand_panel.dart';
 import 'widgets/website_settings/settings_form_fields.dart';
+import 'widgets/website_settings/settings_save_bar.dart';
 import 'widgets/website_settings/settings_section.dart';
 import 'widgets/website_settings/settings_store_controls.dart';
 
@@ -55,6 +55,9 @@ class WebsiteSettingsScreen extends StatelessWidget {
   }
 }
 
+/// The page: the header with its section chips, the section cards in one
+/// form, and the save bar. Stateful only to keep the form's key and the
+/// chips' scroll targets across rebuilds.
 class _WebsiteSettingsView extends StatefulWidget {
   final String? initialName;
   final SettingsImagePicker? pickImage;
@@ -106,7 +109,7 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
           ),
           bottomNavigationBar: page == null
               ? null
-              : _SaveBar(
+              : SettingsSaveBar(
                   dirty: controller.isDirty,
                   saving: controller.isBusy('save'),
                   onSave: actions.save,
@@ -209,88 +212,6 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
                   maintenanceMessage: settings.maintenanceMessage,
                   maintenanceBusy: controller.isBusy('maintenance'),
                   onMaintenanceChanged: actions.setMaintenance,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Bottom bar: whether there are unsaved changes, Discard, and Save
-/// settings.
-class _SaveBar extends StatelessWidget {
-  final bool dirty;
-  final bool saving;
-  final VoidCallback onSave;
-  final VoidCallback onDiscard;
-
-  const _SaveBar({required this.dirty, required this.saving, required this.onSave, required this.onDiscard});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = dirty ? warningYellow : successGreen;
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        border: Border(top: BorderSide(color: AppColorsTheme.borderColor(context))),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12.r, offset: const Offset(0, -3))],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(dirty ? Icons.edit_note_rounded : Icons.cloud_done_rounded, size: 16.sp, color: color),
-                        UIHelper.horizontalSpace(5.w),
-                        Flexible(
-                          child: Text(
-                            (dirty ? 'Unsaved changes' : 'All changes saved').tr,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w800, color: color),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (dirty)
-                      GestureDetector(
-                        onTap: saving ? null : onDiscard,
-                        child: Padding(
-                          padding: EdgeInsets.only(top: 3.h),
-                          child: Text(
-                            'Discard'.tr,
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w700,
-                              decoration: TextDecoration.underline,
-                              color: AppColorsTheme.textMutedColor(context),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              UIHelper.horizontalSpace(12.w),
-              SizedBox(
-                width: 170.w,
-                child: GradientButton(
-                  label: 'Save settings'.tr,
-                  height: 46.h,
-                  fontSize: 14.sp,
-                  isLoading: saving,
-                  onPressed: onSave,
                 ),
               ),
             ],

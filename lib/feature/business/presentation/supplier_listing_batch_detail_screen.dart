@@ -141,7 +141,7 @@ abstract final class _BatchDetailActions {
     try {
       await controller.submit();
       if (!context.mounted) return;
-      ToastUtil.showSuccessMessage('Batch submitted for review');
+      ToastUtil.showSuccessMessage('Batch submitted for review'.tr);
       await controller.refresh(showLoader: false);
     } catch (error) {
       if (!context.mounted) return;

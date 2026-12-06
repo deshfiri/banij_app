@@ -117,9 +117,9 @@ class _WalletContent extends StatelessWidget {
                       ),
                       UIHelper.verticalSpace(10.h),
                       if (wallet.recentEntries.isEmpty)
-                        const EmptyStateWidget(
+                        EmptyStateWidget(
                           icon: Icons.receipt_long_outlined,
-                          message: 'No wallet transactions yet',
+                          message: 'No wallet transactions yet'.tr,
                         )
                       else
                         for (final entry in wallet.recentEntries)

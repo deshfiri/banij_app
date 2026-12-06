@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -123,7 +124,7 @@ abstract final class _ListingDetailActions {
     try {
       await controller.submit();
       if (!context.mounted) return;
-      ToastUtil.showSuccessMessage('Listing submitted for review');
+      ToastUtil.showSuccessMessage('Listing submitted for review'.tr);
       await controller.refresh(showLoader: false);
     } catch (error) {
       if (!context.mounted) return;
@@ -136,7 +137,7 @@ abstract final class _ListingDetailActions {
     try {
       await controller.archive();
       if (!context.mounted) return;
-      ToastUtil.showSuccessMessage('Draft archived');
+      ToastUtil.showSuccessMessage('Draft archived'.tr);
       Navigator.pop(context, true);
     } catch (error) {
       if (!context.mounted) return;

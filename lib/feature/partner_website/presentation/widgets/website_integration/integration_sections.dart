@@ -7,6 +7,14 @@ import '../../../../../helpers/ui_helpers.dart';
 import '../../../model/website_integration_models.dart';
 import '../partner_ui.dart';
 import '../website_orders/order_ui.dart';
+import 'integration_copy_row.dart';
+import 'integration_empty.dart';
+import 'integration_note.dart';
+import 'integration_show_more.dart';
+
+export 'integration_copy_row.dart';
+export 'integration_empty.dart';
+export 'integration_note.dart';
 
 typedef CopyText = void Function(String text, String what);
 
@@ -66,15 +74,17 @@ class _CredentialRow extends StatelessWidget {
                 style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w800, color: main),
               ),
             ),
-            OrderToneChip(
-              label: c.statusLabel ?? (c.isActive ? 'Active'.tr : _humanise(c.status)),
-              tone: tone,
-            ),
+            OrderToneChip(label: c.statusLabel ?? (c.isActive ? 'Active'.tr : _humanise(c.status)), tone: tone),
           ],
         ),
         if (c.keyId != null) ...[
           UIHelper.verticalSpace(10.h),
-          IntegrationCopyRow(label: 'Key ID'.tr, value: c.keyId!, mono: true, onCopy: () => onCopy(c.keyId!, 'Key ID'.tr)),
+          IntegrationCopyRow(
+            label: 'Key ID'.tr,
+            value: c.keyId!,
+            mono: true,
+            onCopy: () => onCopy(c.keyId!, 'Key ID'.tr),
+          ),
         ],
         UIHelper.verticalSpace(8.h),
         Wrap(
@@ -86,12 +96,16 @@ class _CredentialRow extends StatelessWidget {
               icon: Icons.history_rounded,
               text: '${'Last used'.tr}: ${c.lastUsedAt == null ? 'Never'.tr : PartnerUi.dateTime(c.lastUsedAt)}',
             ),
-            if (c.expiresAt != null) OrderFact(icon: Icons.event_busy_rounded, text: '${'Expires'.tr} ${PartnerUi.date(c.expiresAt)}'),
+            if (c.expiresAt != null)
+              OrderFact(icon: Icons.event_busy_rounded, text: '${'Expires'.tr} ${PartnerUi.date(c.expiresAt)}'),
           ],
         ),
         if (c.hint == null && c.keyId == null) ...[
           UIHelper.verticalSpace(4.h),
-          Text('The secret is never shown in the app.'.tr, style: TextStyle(fontSize: 11.sp, color: muted)),
+          Text(
+            'The secret is never shown in the app.'.tr,
+            style: TextStyle(fontSize: 11.sp, color: muted),
+          ),
         ],
       ],
     );
@@ -126,7 +140,11 @@ class IntegrationWebhookView extends StatelessWidget {
             Expanded(
               child: Text(
                 'Delivery address'.tr,
-                style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
+                style: TextStyle(
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w800,
+                  color: AppColorsTheme.textMainColor(context),
+                ),
               ),
             ),
             OrderToneChip(label: (w.isActive ? 'Active' : 'Paused').tr, tone: w.isActive ? 'success' : 'warning'),
@@ -139,8 +157,10 @@ class IntegrationWebhookView extends StatelessWidget {
           spacing: 12.w,
           runSpacing: 4.h,
           children: [
-            if (w.secretHint != null) OrderFact(icon: Icons.password_rounded, text: '${'Signing secret'.tr} ••••${w.secretHint}'),
-            if (w.rotatedAt != null) OrderFact(icon: Icons.autorenew_rounded, text: '${'Rotated'.tr} ${PartnerUi.date(w.rotatedAt)}'),
+            if (w.secretHint != null)
+              OrderFact(icon: Icons.password_rounded, text: '${'Signing secret'.tr} ••••${w.secretHint}'),
+            if (w.rotatedAt != null)
+              OrderFact(icon: Icons.autorenew_rounded, text: '${'Rotated'.tr} ${PartnerUi.date(w.rotatedAt)}'),
           ],
         ),
         if (w.previousSecretExpiresAt != null) ...[
@@ -175,7 +195,7 @@ class IntegrationFailuresView extends StatelessWidget {
         text: 'Nothing is waiting to be retried.'.tr,
       );
     }
-    return _ShowMore(
+    return IntegrationShowMore(
       count: failures.length,
       builder: (i) => _DeliveryRow(
         delivery: failures[i],
@@ -206,7 +226,10 @@ class IntegrationDeliveriesView extends StatelessWidget {
         text: 'Nothing has been sent to this storefront yet.'.tr,
       );
     }
-    return _ShowMore(count: deliveries.length, builder: (i) => _DeliveryRow(delivery: deliveries[i]));
+    return IntegrationShowMore(
+      count: deliveries.length,
+      builder: (i) => _DeliveryRow(delivery: deliveries[i]),
+    );
   }
 }
 
@@ -245,7 +268,11 @@ class _DeliveryRow extends StatelessWidget {
             children: [
               Text(
                 d.eventLabel,
-                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w800,
+                  color: AppColorsTheme.textMainColor(context),
+                ),
               ),
               UIHelper.verticalSpace(3.h),
               Wrap(
@@ -254,15 +281,30 @@ class _DeliveryRow extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (label.isNotEmpty) OrderToneChip(label: label, tone: tone, dense: true),
-                  if (d.responseCode != null) Text('HTTP ${d.responseCode}', style: TextStyle(fontSize: 11.sp, color: muted)),
+                  if (d.responseCode != null)
+                    Text(
+                      'HTTP ${d.responseCode}',
+                      style: TextStyle(fontSize: 11.sp, color: muted),
+                    ),
                   if (d.attempts != null)
-                    Text('${d.attempts} ${(d.attempts == 1 ? 'attempt' : 'attempts').tr}', style: TextStyle(fontSize: 11.sp, color: muted)),
-                  Text(PartnerUi.dateTime(d.at), style: TextStyle(fontSize: 11.sp, color: muted)),
+                    Text(
+                      '${d.attempts} ${(d.attempts == 1 ? 'attempt' : 'attempts').tr}',
+                      style: TextStyle(fontSize: 11.sp, color: muted),
+                    ),
+                  Text(
+                    PartnerUi.dateTime(d.at),
+                    style: TextStyle(fontSize: 11.sp, color: muted),
+                  ),
                 ],
               ),
               if (d.error != null) ...[
                 UIHelper.verticalSpace(4.h),
-                Text(d.error!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.sp, color: errorRed)),
+                Text(
+                  d.error!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.sp, color: errorRed),
+                ),
               ],
               if (d.eventId.isNotEmpty) ...[
                 UIHelper.verticalSpace(2.h),
@@ -309,7 +351,7 @@ class IntegrationCallsView extends StatelessWidget {
     }
     final main = AppColorsTheme.textMainColor(context);
     final muted = AppColorsTheme.textMutedColor(context);
-    return _ShowMore(
+    return IntegrationShowMore(
       count: calls.length,
       builder: (i) {
         final call = calls[i];
@@ -323,7 +365,10 @@ class IntegrationCallsView extends StatelessWidget {
                 width: 44.w,
                 padding: EdgeInsets.symmetric(vertical: 4.h),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8.r)),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
                 child: Text(
                   call.statusCode?.toString() ?? '—',
                   style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w900, color: color),
@@ -335,14 +380,24 @@ class IntegrationCallsView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text.rich(
-                      TextSpan(children: [
-                        if (call.method.isNotEmpty)
-                          TextSpan(text: '${call.method} ', style: const TextStyle(fontWeight: FontWeight.w900, color: infoBlue)),
-                        TextSpan(text: call.path),
-                      ]),
+                      TextSpan(
+                        children: [
+                          if (call.method.isNotEmpty)
+                            TextSpan(
+                              text: '${call.method} ',
+                              style: const TextStyle(fontWeight: FontWeight.w900, color: infoBlue),
+                            ),
+                          TextSpan(text: call.path),
+                        ],
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w700, fontFamily: 'monospace', color: main),
+                      style: TextStyle(
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'monospace',
+                        color: main,
+                      ),
                     ),
                     UIHelper.verticalSpace(2.h),
                     Text(
@@ -367,119 +422,6 @@ class IntegrationCallsView extends StatelessWidget {
   }
 }
 
-/// Centred empty state, as on the website: icon, title, one line.
-class IntegrationEmpty extends StatelessWidget {
-  final IconData icon;
-  final Color? iconColor;
-  final String title;
-  final String text;
-
-  const IntegrationEmpty({super.key, required this.icon, required this.title, required this.text, this.iconColor});
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppColorsTheme.textMutedColor(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.h),
-      child: Column(
-        children: [
-          Container(
-            width: 46.w,
-            height: 46.w,
-            decoration: BoxDecoration(
-              color: AppColorsTheme.innerCardBg(context),
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: AppColorsTheme.borderColor(context)),
-            ),
-            child: Icon(icon, size: 20.sp, color: iconColor ?? muted),
-          ),
-          UIHelper.verticalSpace(10.h),
-          Text(title, style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context))),
-          UIHelper.verticalSpace(3.h),
-          Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.sp, height: 1.35, color: muted)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Label and a value with a copy button.
-class IntegrationCopyRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool mono;
-  final VoidCallback onCopy;
-
-  const IntegrationCopyRow({super.key, required this.label, required this.value, required this.onCopy, this.mono = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppColorsTheme.textMutedColor(context);
-    return Container(
-      padding: EdgeInsets.only(left: 12.w),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.innerCardBg(context),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColorsTheme.borderColor(context)),
-      ),
-      child: Row(
-        children: [
-          Text('$label  ', style: TextStyle(fontSize: 11.sp, color: muted)),
-          Expanded(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12.5.sp,
-                fontWeight: FontWeight.w700,
-                fontFamily: mono ? 'monospace' : null,
-                color: AppColorsTheme.textMainColor(context),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Copy'.tr,
-            onPressed: onCopy,
-            icon: Icon(Icons.copy_rounded, size: 16.sp, color: primaryOrange),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A tinted note line.
-class IntegrationNote extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String text;
-
-  const IntegrationNote({super.key, required this.icon, required this.color, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(10.w),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 15.sp, color: color),
-          UIHelper.horizontalSpace(8.w),
-          Expanded(
-            child: Text(text, style: TextStyle(fontSize: 11.5.sp, height: 1.35, color: AppColorsTheme.textMainColor(context))),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _IconBox extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -488,50 +430,10 @@ class _IconBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.all(7.w),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10.r)),
-        child: Icon(icon, size: 16.sp, color: color),
-      );
-}
-
-/// The first five rows, then "Show all (n)".
-class _ShowMore extends StatefulWidget {
-  final int count;
-  final Widget Function(int index) builder;
-
-  const _ShowMore({required this.count, required this.builder});
-
-  @override
-  State<_ShowMore> createState() => _ShowMoreState();
-}
-
-class _ShowMoreState extends State<_ShowMore> {
-  static const _initial = 5;
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = _all ? widget.count : widget.count.clamp(0, _initial);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < shown; i++) ...[
-          if (i > 0) Divider(height: 20.h, color: AppColorsTheme.borderColor(context)),
-          widget.builder(i),
-        ],
-        if (widget.count > _initial)
-          Padding(
-            padding: EdgeInsets.only(top: 6.h),
-            child: TextButton.icon(
-              onPressed: () => setState(() => _all = !_all),
-              icon: Icon(_all ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18.sp),
-              label: Text(_all ? 'Show less'.tr : '${'Show all'.tr} (${widget.count})'),
-              style: TextButton.styleFrom(foregroundColor: primaryOrange),
-            ),
-          ),
-      ],
-    );
-  }
+    padding: EdgeInsets.all(7.w),
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10.r)),
+    child: Icon(icon, size: 16.sp, color: color),
+  );
 }
 
 String _humanise(String value) {

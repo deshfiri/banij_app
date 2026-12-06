@@ -82,10 +82,14 @@ final class EndPoints {
   static String wholesaleCheckoutConfirmation() =>
       "/wholesale/checkout/confirmation";
   static String wholesaleOrders() => "/wholesale/orders";
-  static String wholesaleOrderPayment(String order) => "/wholesale/orders/$order/payment";
-  static String wholesaleOrderPaymentReturn(String order) => "/wholesale/orders/$order/payment/return";
-  static String wholesaleOrderPaymentFailed(String order) => "/wholesale/orders/$order/payment/failed";
-  static String wholesaleOrderPaymentCancelled(String order) => "/wholesale/orders/$order/payment/cancelled";
+  static String wholesaleOrderPayment(String order) =>
+      "/wholesale/orders/$order/payment";
+  static String wholesaleOrderPaymentReturn(String order) =>
+      "/wholesale/orders/$order/payment/return";
+  static String wholesaleOrderPaymentFailed(String order) =>
+      "/wholesale/orders/$order/payment/failed";
+  static String wholesaleOrderPaymentCancelled(String order) =>
+      "/wholesale/orders/$order/payment/cancelled";
   static String checkout() => "/checkout";
   static String checkoutCoupon() => "/checkout/coupon";
   static String checkoutPayment() => "/checkout/payment";

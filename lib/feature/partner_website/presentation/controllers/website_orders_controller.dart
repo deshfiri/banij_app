@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 
 import '../../data/partner_website_api.dart';
 import '../../data/partner_website_rx.dart';
@@ -6,7 +8,8 @@ import '../../model/partner_website_models.dart' show FilterOption;
 import '../../model/website_order_models.dart';
 
 /// State of a website's order list: pages (20 each, newest first), search,
-/// the status filter, and the statuses the API offers.
+/// the status filter, and the statuses the API offers. Owns the search
+/// box's text, which reaches [search] once typing pauses.
 class WebsiteOrdersController extends ChangeNotifier {
   final String websiteId;
   final PartnerWebsiteApi api;
@@ -16,6 +19,8 @@ class WebsiteOrdersController extends ChangeNotifier {
 
   WebsiteOrdersController(this.websiteId, {PartnerWebsiteApi? api}) : api = api ?? PartnerWebsiteApi.instance;
 
+  /// The search box's text; [onSearchChanged] applies it after a pause.
+  final TextEditingController searchController = TextEditingController();
   List<WebsiteOrderSummary> orders = const [];
   List<FilterOption> statuses = const [];
   String? websiteName;
@@ -30,6 +35,7 @@ class WebsiteOrdersController extends ChangeNotifier {
   bool _hasMore = false;
   int _requestId = 0;
   bool _disposed = false;
+  Timer? _searchDebounce;
 
   bool get hasMore => _hasMore;
   bool get isFiltered => search.isNotEmpty || status != null;
@@ -86,13 +92,38 @@ class WebsiteOrdersController extends ChangeNotifier {
     refresh();
   }
 
+  /// What the search box types: applies [value] once typing pauses for
+  /// 400 ms (each keystroke restarts the wait).
+  void onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () => setSearch(value));
+  }
+
+  /// The keyboard's search key: drops any search still waiting and applies
+  /// [value] at once.
+  void submitSearch(String value) {
+    _searchDebounce?.cancel();
+    setSearch(value);
+  }
+
+  /// The search box's clear button: drops any search still waiting and
+  /// shows every order at once.
+  void clearSearch() {
+    _searchDebounce?.cancel();
+    setSearch('');
+  }
+
   void setStatus(String? value) {
     if (value == status) return;
     status = value;
     refresh();
   }
 
+  /// Empties the search box (always) and drops the search and status
+  /// filters, reloading only when one was set.
   void clearFilters() {
+    _searchDebounce?.cancel();
+    searchController.clear();
     if (!isFiltered) return;
     search = '';
     status = null;
@@ -115,6 +146,8 @@ class WebsiteOrdersController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _searchDebounce?.cancel();
+    searchController.dispose();
     super.dispose();
   }
 }

@@ -165,13 +165,13 @@ abstract final class _NewListingActions {
     if (controller.isSaving) return;
     final error = controller.validationError();
     if (error != null) {
-      ToastUtil.showErrorMessage(error);
+      ToastUtil.showErrorMessage(error.tr);
       return;
     }
     try {
       await controller.submit();
       if (!context.mounted) return;
-      ToastUtil.showSuccessMessage('Listing draft saved');
+      ToastUtil.showSuccessMessage('Listing draft saved'.tr);
       Navigator.pop(context, true);
     } catch (error) {
       if (!context.mounted) return;

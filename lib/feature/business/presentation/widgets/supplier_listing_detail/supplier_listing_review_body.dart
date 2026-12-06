@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
@@ -36,7 +37,7 @@ class SupplierListingReviewBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Variations',
+                'supplier_listing_variations'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w900,
@@ -72,7 +73,7 @@ class SupplierListingReviewBody extends StatelessWidget {
               UIHelper.horizontalSpace(8.w),
               Expanded(
                 child: Text(
-                  'This request is being reviewed and cannot be changed.',
+                  'This request is being reviewed and cannot be changed.'.tr,
                   style: TextStyle(
                     fontSize: 11.5.sp,
                     color: AppColorsTheme.textMutedColor(context),
@@ -91,7 +92,7 @@ class SupplierListingReviewBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Review history',
+                  'Review history'.tr,
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w900,

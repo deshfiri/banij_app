@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,8 +15,10 @@ import 'choose_products_screen.dart';
 import 'controllers/website_products_controller.dart';
 import 'website_categories_screen.dart';
 import 'widgets/edit_website_product_sheet.dart';
+import 'widgets/partner_load_more_spinner.dart';
 import 'widgets/partner_ui.dart';
 import 'widgets/website_product_card.dart';
+import 'widgets/website_products/website_product_filters.dart';
 
 /// What a website sells (step 6 of the partner websites guide): search and
 /// filter its products, publish / unpublish, edit price and details, stop
@@ -61,74 +61,56 @@ class WebsiteProductsScreen extends StatelessWidget {
   }
 }
 
-class _ProductsView extends StatefulWidget {
+/// The page: the header (with Categories), the filters, the products and
+/// the Choose products button.
+class _ProductsView extends StatelessWidget {
   final String websiteId;
   final String websiteName;
 
   const _ProductsView({required this.websiteId, required this.websiteName});
-
-  @override
-  State<_ProductsView> createState() => _ProductsViewState();
-}
-
-class _ProductsViewState extends State<_ProductsView> {
-  final _scroll = ScrollController();
-  final _search = TextEditingController();
-  Timer? _debounce;
-
-  WebsiteProductsController get _controller =>
-      context.read<WebsiteProductsController>();
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300)
-        _controller.loadMore();
-    });
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _scroll.dispose();
-    _search.dispose();
-    super.dispose();
-  }
-
-  void _onSearch(String value) {
-    _debounce?.cancel();
-    _debounce = Timer(
-      const Duration(milliseconds: 400),
-      () => _controller.setSearch(value),
-    );
-  }
 
   String _subtitle(WebsiteProductsController c) {
     final limit = c.publishing.limit;
     final count = limit == null
         ? '${c.publishing.used} ${'published'.tr}'
         : '${c.publishing.used} ${'of'.tr} $limit ${'published'.tr}';
-    return '${widget.websiteName} · $count';
+    return '$websiteName · $count';
   }
 
   /// Products added on Choose products (`POST`) show at once, then the list
   /// reloads from the server (`GET`) so counts, filters and order are right.
-  Future<void> _chooseProducts() async {
+  Future<void> _chooseProducts(BuildContext context) async {
+    final controller = context.read<WebsiteProductsController>();
     final added = await ChooseProductsScreen.open(
       context,
-      websiteId: widget.websiteId,
-      api: _controller.api,
+      websiteId: websiteId,
+      api: controller.api,
     );
-    if (!mounted || added.isEmpty) return;
+    if (!context.mounted || added.isEmpty) return;
     for (final selection in added) {
-      _controller.addSelection(selection);
+      controller.addSelection(selection);
     }
-    await _controller.refresh();
+    await controller.refresh();
   }
 
-  Future<void> _togglePublished(WebsiteProduct product) async {
-    final error = await _controller.togglePublished(product);
+  /// Opens Categories, then reloads them for the edit form.
+  Future<void> _openCategories(BuildContext context) async {
+    final controller = context.read<WebsiteProductsController>();
+    await WebsiteCategoriesScreen.open(
+      context,
+      websiteId: websiteId,
+      websiteName: websiteName,
+      api: controller.api,
+    );
+    if (context.mounted) controller.loadCategories(force: true);
+  }
+
+  Future<void> _togglePublished(
+    BuildContext context,
+    WebsiteProduct product,
+  ) async {
+    final controller = context.read<WebsiteProductsController>();
+    final error = await controller.togglePublished(product);
     if (error != null) {
       ToastUtil.showErrorMessage(error.tr);
     } else {
@@ -138,19 +120,21 @@ class _ProductsViewState extends State<_ProductsView> {
     }
   }
 
-  Future<void> _edit(WebsiteProduct product) async {
-    final categories = await _controller.loadCategories();
-    if (!mounted) return;
+  Future<void> _edit(BuildContext context, WebsiteProduct product) async {
+    final controller = context.read<WebsiteProductsController>();
+    final categories = await controller.loadCategories();
+    if (!context.mounted) return;
     final saved = await EditWebsiteProductSheet.show(
       context,
       product: product,
       categories: categories,
-      onSave: (changes) => _controller.update(product, changes),
+      onSave: (changes) => controller.update(product, changes),
     );
     if (saved) ToastUtil.showSuccessMessage('Product saved.'.tr);
   }
 
-  Future<void> _remove(WebsiteProduct product) async {
+  Future<void> _remove(BuildContext context, WebsiteProduct product) async {
+    final controller = context.read<WebsiteProductsController>();
     final ok = await PartnerUi.confirm(
       context,
       title: 'Stop selling this product?'.tr,
@@ -160,7 +144,7 @@ class _ProductsViewState extends State<_ProductsView> {
       destructive: true,
     );
     if (!ok) return;
-    final error = await _controller.remove(product);
+    final error = await controller.remove(product);
     if (error != null) {
       ToastUtil.showErrorMessage(error);
     } else {
@@ -177,7 +161,7 @@ class _ProductsViewState extends State<_ProductsView> {
       child: Scaffold(
         backgroundColor: AppColorsTheme.background(context),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: _chooseProducts,
+          onPressed: () => _chooseProducts(context),
           backgroundColor: primaryOrange,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded),
@@ -194,33 +178,81 @@ class _ProductsViewState extends State<_ProductsView> {
               trailing: HeroIconButton(
                 icon: Icons.category_outlined,
                 tooltip: 'Categories'.tr,
-                onTap: () async {
-                  await WebsiteCategoriesScreen.open(
-                    context,
-                    websiteId: widget.websiteId,
-                    websiteName: widget.websiteName,
-                    api: _controller.api,
-                  );
-                  if (mounted) _controller.loadCategories(force: true);
-                },
+                onTap: () => _openCategories(context),
               ),
             ),
-            _Filters(controller: c, search: _search, onSearch: _onSearch),
-            Expanded(child: _list(c)),
+            WebsiteProductFilters(
+              searchController: c.searchController,
+              onSearchChanged: c.onSearchChanged,
+              statuses: c.statuses,
+              status: c.status,
+              onStatusSelected: c.setStatus,
+            ),
+            Expanded(
+              child: _ProductsList(
+                onTogglePublished: (product) =>
+                    _togglePublished(context, product),
+                onEdit: (product) => _edit(context, product),
+                onRemove: (product) => _remove(context, product),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _list(WebsiteProductsController c) {
+/// The products with pull to refresh: a spinner on the first load, the
+/// error or empty message in their place, else the cards (a grid when wide)
+/// and a spinner while more pages remain. Stateful only to own the list's
+/// [ScrollController], which loads the next page when the list nears its
+/// end.
+class _ProductsList extends StatefulWidget {
+  final ValueChanged<WebsiteProduct> onTogglePublished;
+  final ValueChanged<WebsiteProduct> onEdit;
+  final ValueChanged<WebsiteProduct> onRemove;
+
+  const _ProductsList({
+    required this.onTogglePublished,
+    required this.onEdit,
+    required this.onRemove,
+  });
+
+  @override
+  State<_ProductsList> createState() => _ProductsListState();
+}
+
+class _ProductsListState extends State<_ProductsList> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) {
+        context.read<WebsiteProductsController>().loadMore();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.watch<WebsiteProductsController>();
     if (c.isLoading && c.products.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(color: primaryOrange),
       );
     }
-    if (c.error != null && c.products.isEmpty)
+    if (c.error != null && c.products.isEmpty) {
       return PartnerErrorView(message: c.error!, onRetry: c.refresh);
+    }
 
     return RefreshIndicator(
       color: primaryOrange,
@@ -284,140 +316,16 @@ class _ProductsViewState extends State<_ProductsView> {
 
   Widget _gridItem(WebsiteProductsController c, int index) {
     if (index >= c.products.length) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Center(
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: primaryOrange,
-          ),
-        ),
-      );
+      return const PartnerLoadMoreSpinner(padding: EdgeInsets.all(16));
     }
     final product = c.products[index];
     return WebsiteProductCard(
       product: product,
       busy: c.isBusy(product.id),
       publishBlocked: c.publishing.isFull,
-      onTogglePublished: () => _togglePublished(product),
-      onEdit: () => _edit(product),
-      onRemove: () => _remove(product),
-    );
-  }
-}
-
-/// Search field and status chips (from the API's `statuses`).
-class _Filters extends StatelessWidget {
-  final WebsiteProductsController controller;
-  final TextEditingController search;
-  final ValueChanged<String> onSearch;
-
-  const _Filters({
-    required this.controller,
-    required this.search,
-    required this.onSearch,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final statuses = controller.statuses.isNotEmpty
-        ? controller.statuses
-        : const [
-            FilterOption('selected', 'Selected'),
-            FilterOption('published', 'Published'),
-            FilterOption('unpublished', 'Unpublished'),
-          ];
-
-    Widget chip(String label, String? value) {
-      final selected = controller.status == value;
-      return Padding(
-        padding: EdgeInsets.only(right: 8.w),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: selected,
-          showCheckmark: false,
-          selectedColor: primaryOrange,
-          backgroundColor: AppColorsTheme.cardBg(context),
-          side: BorderSide(
-            color: selected
-                ? primaryOrange
-                : AppColorsTheme.borderColor(context),
-          ),
-          labelStyle: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w700,
-            color: selected
-                ? Colors.white
-                : AppColorsTheme.textMainColor(context),
-          ),
-          onSelected: (_) => controller.setStatus(value),
-        ),
-      );
-    }
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth > 1200
-            ? 1200.0
-            : constraints.maxWidth;
-        return Center(
-          child: SizedBox(
-            width: width,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
-              child: Container(
-                padding: EdgeInsets.all(10.w),
-                decoration: BoxDecoration(
-                  color: AppColorsTheme.cardBg(context),
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(
-                    color: AppColorsTheme.borderColor(context),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: search,
-                      onChanged: onSearch,
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        hintText: 'Search by product name or SKU'.tr,
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        filled: true,
-                        fillColor: AppColorsTheme.innerCardBg(context),
-                        isDense: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(color: primaryOrange),
-                        ),
-                      ),
-                    ),
-                    UIHelper.verticalSpace(8.h),
-                    SizedBox(
-                      height: 36.h,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          chip('All'.tr, null),
-                          for (final s in statuses) chip(s.label.tr, s.value),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+      onTogglePublished: () => widget.onTogglePublished(product),
+      onEdit: () => widget.onEdit(product),
+      onRemove: () => widget.onRemove(product),
     );
   }
 }

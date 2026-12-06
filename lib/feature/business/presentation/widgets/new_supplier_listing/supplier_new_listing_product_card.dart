@@ -46,12 +46,12 @@ class SupplierNewListingProductCard extends StatelessWidget {
         SupplierNewListingField(
           label: '${'supplier_listing_product_name'.tr} *',
           controller: productName,
-          hint: 'e.g. Organic green tea',
+          hint: 'e.g. Organic green tea'.tr,
         ),
         SupplierNewListingField(
           label: 'supplier_listing_description'.tr,
           controller: description,
-          hint: 'Describe the product',
+          hint: 'Describe the product'.tr,
           maxLines: 4,
         ),
         Row(
@@ -100,7 +100,7 @@ class SupplierNewListingProductCard extends StatelessWidget {
         SupplierNewListingField(
           label: 'supplier_listing_note'.tr,
           controller: reviewNote,
-          hint: 'Add a note for the reviewer',
+          hint: 'Add a note for the reviewer'.tr,
           maxLines: 3,
         ),
       ],

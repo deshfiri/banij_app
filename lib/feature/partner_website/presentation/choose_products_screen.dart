@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,11 +8,11 @@ import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/toast.dart';
-import '../../../helpers/ui_helpers.dart';
-import '../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 import '../data/partner_website_api.dart';
 import '../model/partner_website_models.dart';
 import 'controllers/choose_products_controller.dart';
+import 'widgets/choose_products/catalogue_product_card.dart';
+import 'widgets/partner_load_more_spinner.dart';
 import 'widgets/partner_ui.dart';
 
 /// Pick dropshipping catalogue products for a website (step 6A). Added
@@ -30,10 +27,16 @@ class ChooseProductsScreen extends StatelessWidget {
   const ChooseProductsScreen({super.key, required this.websiteId, this.api});
 
   /// The selections made (empty when none).
-  static Future<List<WebsiteProduct>> open(BuildContext context, {required String websiteId, PartnerWebsiteApi? api}) async {
+  static Future<List<WebsiteProduct>> open(
+    BuildContext context, {
+    required String websiteId,
+    PartnerWebsiteApi? api,
+  }) async {
     final added = await Navigator.push<List<WebsiteProduct>>(
       context,
-      MaterialPageRoute(builder: (_) => ChooseProductsScreen(websiteId: websiteId, api: api)),
+      MaterialPageRoute(
+        builder: (_) => ChooseProductsScreen(websiteId: websiteId, api: api),
+      ),
     );
     return added ?? const [];
   }
@@ -47,42 +50,21 @@ class ChooseProductsScreen extends StatelessWidget {
   }
 }
 
-class _ChooseView extends StatefulWidget {
+/// The page: the header, the search box, the catalogue and, once something
+/// is added, Done. Leaving any way pops with the selections.
+class _ChooseView extends StatelessWidget {
   const _ChooseView();
 
-  @override
-  State<_ChooseView> createState() => _ChooseViewState();
-}
+  void _close(BuildContext context) =>
+      Navigator.pop(context, List<WebsiteProduct>.of(context.read<ChooseProductsController>().added));
 
-class _ChooseViewState extends State<_ChooseView> {
-  final _scroll = ScrollController();
-  Timer? _debounce;
-
-  ChooseProductsController get _controller => context.read<ChooseProductsController>();
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _controller.loadMore();
-    });
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _close() => Navigator.pop(context, List<WebsiteProduct>.of(_controller.added));
-
-  Future<void> _add(DropshippingProduct product) async {
-    final error = await _controller.add(product);
-    if (!mounted) return;
+  Future<void> _add(BuildContext context, DropshippingProduct product) async {
+    final controller = context.read<ChooseProductsController>();
+    final error = await controller.add(product);
+    if (!context.mounted) return;
     if (error != null) {
       ToastUtil.showErrorMessage(error.tr);
-    } else if (_controller.stateOf(product.slug) == ChooseState.added) {
+    } else if (controller.stateOf(product.slug) == ChooseState.added) {
       ToastUtil.showSuccessMessage('Added. Set its price and publish it.'.tr);
     }
   }
@@ -93,7 +75,7 @@ class _ChooseViewState extends State<_ChooseView> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _close();
+        if (!didPop) _close(context);
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
@@ -104,15 +86,12 @@ class _ChooseViewState extends State<_ChooseView> {
               HeroPageHeader(
                 title: 'Choose products'.tr,
                 subtitle: c.added.isEmpty ? 'From the dropshipping catalogue'.tr : '${c.added.length} ${'added'.tr}',
-                onBack: _close,
+                onBack: () => _close(context),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 6.h),
                 child: TextField(
-                  onChanged: (v) {
-                    _debounce?.cancel();
-                    _debounce = Timer(const Duration(milliseconds: 400), () => _controller.setSearch(v));
-                  },
+                  onChanged: c.onSearchChanged,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: 'Search the catalogue'.tr,
@@ -120,13 +99,22 @@ class _ChooseViewState extends State<_ChooseView> {
                     filled: true,
                     fillColor: AppColorsTheme.cardBg(context),
                     isDense: true,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: BorderSide(color: AppColorsTheme.borderColor(context))),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: BorderSide(color: AppColorsTheme.borderColor(context))),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: const BorderSide(color: primaryOrange)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                      borderSide: BorderSide(color: AppColorsTheme.borderColor(context)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                      borderSide: BorderSide(color: AppColorsTheme.borderColor(context)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                      borderSide: const BorderSide(color: primaryOrange),
+                    ),
                   ),
                 ),
               ),
-              Expanded(child: _list(c)),
+              Expanded(child: _ChooseList(onAdd: (product) => _add(context, product))),
             ],
           ),
           bottomNavigationBar: c.added.isEmpty
@@ -135,14 +123,17 @@ class _ChooseViewState extends State<_ChooseView> {
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
                     child: ElevatedButton(
-                      onPressed: _close,
+                      onPressed: () => _close(context),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryOrange,
                         foregroundColor: Colors.white,
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
                       ),
-                      child: Text('${'Done'.tr} · ${c.added.length} ${'added'.tr}', style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800)),
+                      child: Text(
+                        '${'Done'.tr} · ${c.added.length} ${'added'.tr}',
+                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ),
                 ),
@@ -150,90 +141,65 @@ class _ChooseViewState extends State<_ChooseView> {
       ),
     );
   }
+}
 
-  Widget _list(ChooseProductsController c) {
+/// The catalogue: a spinner on the first load, the error or "No products
+/// found" in its place, else the cards and a spinner while more pages
+/// remain. Stateful only to own the list's [ScrollController], which loads
+/// the next page when the list nears its end.
+class _ChooseList extends StatefulWidget {
+  final ValueChanged<DropshippingProduct> onAdd;
+
+  const _ChooseList({required this.onAdd});
+
+  @override
+  State<_ChooseList> createState() => _ChooseListState();
+}
+
+class _ChooseListState extends State<_ChooseList> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) {
+        context.read<ChooseProductsController>().loadMore();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.watch<ChooseProductsController>();
     if (c.isLoading && c.products.isEmpty) return const Center(child: CircularProgressIndicator(color: primaryOrange));
     if (c.error != null && c.products.isEmpty) return PartnerErrorView(message: c.error!, onRetry: c.refresh);
     if (c.products.isEmpty) {
-      return EmptyStateWidget(icon: Icons.search_off_rounded, message: 'No products found'.tr, subtitle: 'Try another search.'.tr);
+      return EmptyStateWidget(
+        icon: Icons.search_off_rounded,
+        message: 'No products found'.tr,
+        subtitle: 'Try another search.'.tr,
+      );
     }
     return ListView.builder(
       controller: _scroll,
       padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 24.h),
       itemCount: c.products.length + (c.hasMore ? 1 : 0),
       itemBuilder: (_, index) {
-        if (index >= c.products.length) {
-          return Padding(padding: EdgeInsets.all(16.w), child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: primaryOrange)));
-        }
+        if (index >= c.products.length) return const PartnerLoadMoreSpinner();
         final product = c.products[index];
-        return _CatalogueCard(product: product, state: c.stateOf(product.slug), onAdd: () => _add(product));
+        return CatalogueProductCard(
+          product: product,
+          state: c.stateOf(product.slug),
+          onAdd: () => widget.onAdd(product),
+        );
       },
-    );
-  }
-}
-
-class _CatalogueCard extends StatelessWidget {
-  final DropshippingProduct product;
-  final ChooseState state;
-  final VoidCallback onAdd;
-
-  const _CatalogueCard({required this.product, required this.state, required this.onAdd});
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppColorsTheme.textMutedColor(context);
-    final range = [product.minimumPrice?.display, product.maximumPrice?.display].whereType<String>().join(' – ');
-    final size = 60.w;
-    final placeholder = Container(width: size, height: size, color: AppColorsTheme.innerCardBg(context), child: Icon(Icons.image_outlined, color: muted));
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 10.h),
-      padding: EdgeInsets.all(12.w),
-      decoration: DashboardCardDecoration.of(context, radius: 16),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10.r),
-            child: product.imageUrl == null
-                ? placeholder
-                : CachedNetworkImage(
-                    imageUrl: product.imageUrl!,
-                    width: size,
-                    height: size,
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) => placeholder,
-                    errorWidget: (_, _, _) => placeholder,
-                  ),
-          ),
-          UIHelper.horizontalSpace(10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(product.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context))),
-                UIHelper.verticalSpace(2.h),
-                Text(
-                  [product.sku, product.category].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.sp, color: muted),
-                ),
-                if (product.suggestedPrice != null) ...[
-                  UIHelper.verticalSpace(4.h),
-                  Text('${'Suggested'.tr} ${product.suggestedPrice!.display}', style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w800, color: primaryOrange)),
-                ],
-                if (range.isNotEmpty) Text(range, style: TextStyle(fontSize: 10.5.sp, color: muted)),
-              ],
-            ),
-          ),
-          UIHelper.horizontalSpace(8.w),
-          switch (state) {
-            ChooseState.added => PartnerStatusChip(label: 'Added'.tr, status: 'published', icon: Icons.check_circle_outline_rounded),
-            ChooseState.alreadySelected => PartnerStatusChip(label: 'On your website'.tr, status: 'active', icon: Icons.storefront_outlined),
-            _ => PartnerActionButton(label: 'Add'.tr, icon: Icons.add_rounded, filled: true, busy: state == ChooseState.adding, onPressed: onAdd),
-          },
-        ],
-      ),
     );
   }
 }

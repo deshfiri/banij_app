@@ -30,7 +30,7 @@ class SupplierNewListingVariationCard extends StatelessWidget {
               child: SupplierNewListingField(
                 label: 'supplier_listing_variation_label'.tr,
                 controller: variation.label,
-                hint: 'Variation label',
+                hint: 'supplier_listing_variation_label'.tr,
               ),
             ),
             UIHelper.horizontalSpace(10.w),
@@ -72,7 +72,7 @@ class SupplierNewListingVariationCard extends StatelessWidget {
               child: SupplierNewListingField(
                 label: 'supplier_listing_minimum'.tr,
                 controller: variation.minimum,
-                hint: 'Minimum quantity',
+                hint: 'Minimum quantity'.tr,
                 keyboardType: TextInputType.number,
               ),
             ),
@@ -81,7 +81,7 @@ class SupplierNewListingVariationCard extends StatelessWidget {
               child: SupplierNewListingField(
                 label: 'supplier_listing_lead_time'.tr,
                 controller: variation.leadTime,
-                hint: 'Days',
+                hint: 'Days'.tr,
                 keyboardType: TextInputType.number,
               ),
             ),
@@ -93,7 +93,7 @@ class SupplierNewListingVariationCard extends StatelessWidget {
               child: SupplierNewListingField(
                 label: 'supplier_listing_warranty'.tr,
                 controller: variation.warranty,
-                hint: 'Warranty',
+                hint: 'supplier_listing_warranty'.tr,
               ),
             ),
             UIHelper.horizontalSpace(10.w),
@@ -101,7 +101,7 @@ class SupplierNewListingVariationCard extends StatelessWidget {
               child: SupplierNewListingField(
                 label: 'supplier_listing_returns'.tr,
                 controller: variation.returnConditions,
-                hint: 'Return conditions',
+                hint: 'supplier_listing_returns'.tr,
               ),
             ),
           ],

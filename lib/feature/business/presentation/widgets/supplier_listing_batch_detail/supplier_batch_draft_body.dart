@@ -52,7 +52,7 @@ class SupplierBatchDraftBody extends StatelessWidget {
               ),
               UIHelper.verticalSpace(8.h),
               Text(
-                'Add every product you want reviewed together, then submit them all at once. Nothing is sent to our team until you submit the whole batch.',
+                'Add every product you want reviewed together, then submit them all at once. Nothing is sent to our team until you submit the whole batch.'.tr,
                 style: TextStyle(
                   fontSize: 12.5.sp,
                   height: 1.45,

@@ -19,7 +19,7 @@ class SupplierPayoutMethodTile extends StatelessWidget {
         ? method.label
         : method.typeLabel.isNotEmpty
         ? method.typeLabel
-        : 'Payout method';
+        : 'Payout method'.tr;
     final details = [
       if (method.typeLabel.isNotEmpty && method.typeLabel != title)
         method.typeLabel,

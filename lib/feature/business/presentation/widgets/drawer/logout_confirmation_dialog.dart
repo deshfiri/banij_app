@@ -76,7 +76,7 @@ class _LogoutDialogView extends StatelessWidget {
 
     if (AuthRouting.hasSupplierSession) {
       await controller.logoutSupplier();
-      ToastUtil.showSuccessMessage('Logged out successfully');
+      ToastUtil.showSuccessMessage('Logged out successfully'.tr);
       NavigationService.navigateToReplacementUntil(Routes.onboardingScreen);
       return;
     }
