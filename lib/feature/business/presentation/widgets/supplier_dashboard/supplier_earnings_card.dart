@@ -7,64 +7,31 @@ import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 import '../../../model/supplier_dashboard_model.dart';
-import 'supplier_dashboard_states.dart';
 
-/// Payables by stage as a pie chart, then available and reserved balances.
+/// Payables by stage as a pie chart, then available and reserved balances,
+/// from `GET /supplier/dashboard` (all zero before the supplier is
+/// operational or has a wallet).
 class SupplierEarningsCard extends StatelessWidget {
-  /// Null when the wallet request failed: shows a retry instead.
-  final SupplierWalletModel? wallet;
-  final VoidCallback onRetry;
+  final SupplierPayableTotals payables;
+
+  /// Null when the supplier has no wallet yet.
+  final SupplierWalletBalances? balances;
 
   const SupplierEarningsCard({
     super.key,
-    required this.wallet,
-    required this.onRetry,
+    required this.payables,
+    required this.balances,
   });
 
   @override
   Widget build(BuildContext context) {
-    final wallet = this.wallet;
-    if (wallet == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SupplierInlineError(
-            message: 'supplier_earnings_error'.tr,
-            onRetry: onRetry,
-          ),
-          UIHelper.verticalSpace(12.h),
-          _PayablesPieChart(
-            stages: [
-              _Stage(
-                'supplier_payable_pending'.tr,
-                warningYellow,
-                const SupplierMoney(amount: 1200, formatted: '৳1,200'),
-              ),
-              _Stage(
-                'supplier_payable_eligible'.tr,
-                primaryOrange,
-                const SupplierMoney(amount: 2800, formatted: '৳2,800'),
-              ),
-              _Stage(
-                'supplier_payable_settled'.tr,
-                successGreen,
-                const SupplierMoney(amount: 2200, formatted: '৳2,200'),
-              ),
-            ],
-            total: '৳6,200',
-            isPreview: true,
-          ),
-        ],
-      );
-    }
-
-    final payables = wallet.payables;
+    final payables = this.payables;
     final stages = [
       _Stage('supplier_payable_pending'.tr, warningYellow, payables.pending),
       _Stage('supplier_payable_eligible'.tr, primaryOrange, payables.eligible),
       _Stage('supplier_payable_settled'.tr, successGreen, payables.settled),
     ];
-    final balances = wallet.balances;
+    final balances = this.balances;
 
     return Container(
       padding: EdgeInsets.all(16.w),
@@ -147,25 +114,18 @@ class _Stage {
 
 /// The earnings donut (filling its box, with the total in the middle) beside
 /// its legend, so the card stays short while the chart stays large. Stacks
-/// only on very narrow widths. Boxed in its own surface when shown alone
-/// ([isPreview], below the wallet error).
+/// only on very narrow widths.
 class _PayablesPieChart extends StatelessWidget {
   final List<_Stage> stages;
   final String total;
-  final bool isPreview;
 
-  const _PayablesPieChart({
-    required this.stages,
-    required this.total,
-    this.isPreview = false,
-  });
+  const _PayablesPieChart({required this.stages, required this.total});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final visibleStages = stages.where((stage) => stage.amount > 0).toList();
     final hasData = visibleStages.isNotEmpty;
-    final hasPreview = isPreview && hasData;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -241,9 +201,7 @@ class _PayablesPieChart extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  hasPreview
-                                      ? 'Preview'
-                                      : 'supplier_payables_total'.tr,
+                                  'supplier_payables_total'.tr,
                                   style: TextStyle(
                                     fontSize: 9.5.sp,
                                     fontWeight: FontWeight.w700,
@@ -304,33 +262,7 @@ class _PayablesPieChart extends StatelessWidget {
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: !isPreview
-                ? content
-                : Container(
-                    padding: EdgeInsets.all(12.w),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColorsTheme.cardBg(context)
-                          : const Color(0xFFFFFCFA),
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFF374151)
-                            : primaryOrange.withValues(alpha: 0.20),
-                        width: 1.w,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryOrange.withValues(
-                            alpha: isDark ? 0.05 : 0.045,
-                          ),
-                          blurRadius: 12.r,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: content,
-                  ),
+            child: content,
           ),
         );
       },

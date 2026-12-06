@@ -237,6 +237,12 @@ class PartnerWebsiteApi {
 
   // ── Plumbing ──────────────────────────────────────────────────────────
 
+  /// [_withQuery] and [_send] for the other partner APIs (customers), so
+  /// every partner call builds its query and reads errors the same way.
+  static String withQuery(String path, Map<String, String> query) => _withQuery(path, query);
+
+  static Future<Map<String, dynamic>> sendJson(Future<Response> Function() request) => _send(request);
+
   static String _withQuery(String path, Map<String, String> query) =>
       query.isEmpty ? path : '$path?${Uri(queryParameters: query).query}';
 

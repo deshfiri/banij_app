@@ -33,3 +33,22 @@ void supplierEnsureSuccess(Response response) {
     throw DataSource.DEFAULT.getFailure();
   }
 }
+
+/// `POST` [path] (with [data] as the body, if any) and throws unless it was
+/// accepted, the same way as [supplierGetJson]: a server `message` (or
+/// `error`) is thrown as an [Exception] so it can be shown as it is.
+Future<Response> supplierPost(String path, [dynamic data]) async {
+  try {
+    final Response response = await postHttp(path, data);
+    supplierEnsureSuccess(response);
+    return response;
+  } on DioException catch (dioError) {
+    final body = dioError.response?.data;
+    if (body is Map && body.containsKey('message')) {
+      throw Exception(body['message'].toString());
+    } else if (body is Map && body.containsKey('error')) {
+      throw Exception(body['error'].toString());
+    }
+    rethrow;
+  }
+}

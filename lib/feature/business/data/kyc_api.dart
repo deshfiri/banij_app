@@ -1,11 +1,8 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 
 import '../../../networks/dio/dio.dart';
 import '../../../networks/endpoints.dart';
 import '../../../networks/exception_handler/data_source.dart';
-import '../model/kyc_detail_model.dart';
 import '../model/kyc_model.dart';
 
 final class KycApi {
@@ -134,15 +131,5 @@ final class KycApi {
     if (data is Map<String, dynamic>) return KycResponseModel.fromJson(data);
     if (data is String && data.isNotEmpty) return KycResponseModel.fromRawJson(data);
     return KycResponseModel();
-  }
-
-  /// `GET /kyc` read for the Application & KYC details screen: status,
-  /// reviewer feedback and the documents supplied.
-  Future<KycDetailModel> fetchDetail() async {
-    final response = await getHttp(EndPoints.kycForm());
-    final data = response.data;
-    final json = data is String && data.isNotEmpty ? jsonDecode(data) : data;
-    if (json is Map) return KycDetailModel.fromJson(Map<String, dynamic>.from(json));
-    throw const FormatException('The KYC response is not an object.');
   }
 }

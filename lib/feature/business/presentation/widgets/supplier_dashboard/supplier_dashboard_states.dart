@@ -90,36 +90,3 @@ class SupplierDashboardErrorCard extends StatelessWidget {
     );
   }
 }
-
-/// Compact card for one section that failed while the rest loaded.
-class SupplierInlineError extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const SupplierInlineError({super.key, required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: DashboardCardDecoration.of(context),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline_rounded, color: errorRed, size: 20.sp),
-          UIHelper.horizontalSpace(10.w),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(fontSize: 12.5.sp, color: AppColorsTheme.textMutedColor(context)),
-            ),
-          ),
-          TextButton(
-            onPressed: onRetry,
-            style: TextButton.styleFrom(foregroundColor: primaryOrange),
-            child: Text('retry'.tr, style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w800)),
-          ),
-        ],
-      ),
-    );
-  }
-}

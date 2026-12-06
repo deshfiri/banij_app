@@ -5,7 +5,6 @@ import 'package:rxdart/rxdart.dart';
 import '../../../networks/rx_base.dart';
 import '../model/supplier_dashboard_model.dart';
 import 'supplier_dashboard_api.dart';
-import 'supplier_endpoints.dart';
 import 'supplier_stock_api.dart';
 import 'supplier_wallet_api.dart';
 
@@ -24,44 +23,28 @@ final class SupplierDashboardRx extends RxResponseInt<SupplierDashboardData?> {
 
   ValueStream<SupplierDashboardData?> get dashboardData => dataFetcher.stream;
 
-  /// Profile and wallet in parallel, then (approved suppliers only) the
-  /// listing, offer and stock figures. Only the profile is required: a
-  /// failed wallet or figure leaves that part empty instead of failing the
-  /// whole dashboard.
+  /// `GET /supplier/dashboard` with the profile and wallet in parallel,
+  /// then (operational suppliers only) the stock list. Only the dashboard
+  /// summary is required: a failed profile, wallet or stock request leaves
+  /// that part empty instead of failing the whole dashboard.
   Future<SupplierDashboardData> fetchDashboard() async {
     try {
+      final profileRequest = _orNull(_api.fetchProfile());
       final walletRequest = _orNull(_walletApi.fetchWallet());
-      final profile = await _api.fetchProfile();
-      final counts = profile.isOperational ? await _fetchCounts() : SupplierActivityCounts.none;
+      final summary = await _api.fetchDashboard();
+      final stock = summary.isOperational ? await _orNull(_stockApi.fetchStock()) : null;
 
-      final data = SupplierDashboardData(profile: profile, wallet: await walletRequest, counts: counts);
+      final data = SupplierDashboardData(
+        summary: summary,
+        profile: await profileRequest,
+        wallet: await walletRequest,
+        stock: stock,
+      );
       return handleSuccessWithReturn(data);
     } catch (error) {
       return handleErrorWithReturn(error);
     }
   }
-
-  Future<SupplierActivityCounts> _fetchCounts() async {
-    Future<int?> listings(String status) =>
-        _orNull<int?>(_api.fetchTotal(SupplierEndPoints.listings(status: status)));
-    final stockRequest = _orNull(_stockApi.fetchStock());
-    final totals = await Future.wait([
-      listings('approved'),
-      listings('partially_approved'),
-      listings('submitted'),
-      listings('under_review'),
-      _orNull<int?>(_api.fetchTotal(SupplierEndPoints.offers())),
-    ]);
-    return SupplierActivityCounts(
-      activeListings: _sum(totals[0], totals[1]),
-      listingsInReview: _sum(totals[2], totals[3]),
-      offers: totals[4],
-      stock: await stockRequest,
-    );
-  }
-
-  /// Null unless both are known.
-  static int? _sum(int? a, int? b) => a == null || b == null ? null : a + b;
 
   static Future<T?> _orNull<T>(Future<T> request) async {
     try {

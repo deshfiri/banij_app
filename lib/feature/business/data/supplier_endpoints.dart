@@ -5,6 +5,25 @@ final class SupplierEndPoints {
   SupplierEndPoints._();
 
   static String me() => "/supplier/auth/me";
+
+  /// Status and, once operational, the headline figures.
+  static String dashboard() => "/supplier/dashboard";
+
+  /// The KYC round: what is asked, what has been given, past decisions.
+  static String kyc() => "/supplier/kyc";
+
+  /// The supplier's notifications, newest first, 20 to a page.
+  static String notifications({int? page}) => page == null
+      ? "/supplier/notifications"
+      : "/supplier/notifications?page=$page";
+
+  /// Marks every unread notification read.
+  static String readAllNotifications() => "/supplier/notifications/read";
+
+  /// Marks one notification read.
+  static String readNotification(String id) =>
+      "/supplier/notifications/${Uri.encodeComponent(id)}/read";
+
   static String wallet() => "/supplier/wallet";
   static String walletTransactions() => "/supplier/wallet/transactions";
   static String offers({int? page}) =>

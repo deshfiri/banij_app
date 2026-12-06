@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../../constants/image_const.dart';
+import '../../../../customers/presentation/customers_screen.dart';
 import '../../orders_screen.dart';
 import '../../products_screen.dart';
 import '../../website_screen.dart';
@@ -69,7 +70,7 @@ class ModuleConfig {
       titleKey: 'hub_customers',
       category: ModuleCategory.sales,
       iconAsset: customersIconAsset,
-      open: (context) => OrdersScreen.open(context, 'hub_customers'.tr),
+      open: (context) => CustomersScreen.open(context),
     ),
     AppModule(
       titleKey: 'hub_orders',

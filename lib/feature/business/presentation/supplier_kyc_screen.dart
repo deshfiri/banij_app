@@ -11,15 +11,21 @@ import '../../../common_widget/hero_shell.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../model/kyc_detail_model.dart';
+import '../model/supplier_kyc_model.dart';
 import 'controllers/supplier_kyc_controller.dart';
+import 'widgets/supplier_kyc/supplier_kyc_history_list.dart';
+import 'widgets/supplier_kyc/supplier_kyc_requirement_list.dart';
+import 'widgets/supplier_kyc/supplier_kyc_ui.dart';
 import 'widgets/supplier_kyc/supplier_kyc_widgets.dart';
 
-/// Application & KYC details (Operations › KYC): the standard header with
-/// the round's status pill, the reviewer's feedback, the documents
-/// supplied, and either a read-only note (with a reviewer, or approved) or
-/// a button to open the application form. Pass a [controller] to drive it
-/// from outside (tests); otherwise it creates one and loads on open.
+/// Application & KYC details (Operations › KYC), from `GET /supplier/kyc`:
+/// the standard header with the round's status pill, the reviewer's
+/// feedback, what is still asked (while the round can change), the
+/// documents given and when they were submitted, then either a read-only
+/// note (with a reviewer, or decided) or a button to open the application
+/// form, and earlier rounds with their decisions. Pass a [controller] to
+/// drive it from outside (tests); otherwise it creates one and loads on
+/// open.
 class SupplierKycScreen extends StatelessWidget {
   final SupplierKycController? controller;
 
@@ -44,8 +50,8 @@ class _SupplierKycView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<SupplierKycController>();
-    final detail = controller.detail;
-    final statusLabel = detail?.statusLabel ?? '';
+    final round = controller.kyc?.round;
+    final statusLabel = round?.statusLabel ?? '';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -58,10 +64,7 @@ class _SupplierKycView extends StatelessWidget {
               subtitle: 'kyc_header_desc'.tr,
               badge: statusLabel.isEmpty
                   ? null
-                  : HeroStatusPill(
-                      label: statusLabel,
-                      tone: detail!.statusTone.isNotEmpty ? detail.statusTone : detail.status,
-                    ),
+                  : HeroStatusPill(label: statusLabel, tone: SupplierKycUi.tone(round!.status)),
             ),
             Expanded(
               child: RefreshIndicator(
@@ -82,8 +85,8 @@ class _SupplierKycView extends StatelessWidget {
   }
 
   List<Widget> _body(BuildContext context, SupplierKycController controller) {
-    final detail = controller.detail;
-    if (detail == null) {
+    final kyc = controller.kyc;
+    if (kyc == null) {
       final error = controller.error;
       if (controller.isLoading || error == null) return const [SupplierKycSkeleton()];
       return [
@@ -105,24 +108,36 @@ class _SupplierKycView extends StatelessWidget {
         ),
       ];
     }
-    return _details(context, detail);
+    return _details(context, kyc);
   }
 
-  List<Widget> _details(BuildContext context, KycDetailModel detail) {
+  List<Widget> _details(BuildContext context, SupplierKycData kyc) {
+    final round = kyc.round;
+    final note = round.decisionNote;
+    final submitted = round.submittedAt;
+    final previous = kyc.previousRounds;
     return [
-      if (detail.feedback.isNotEmpty) ...[
+      if (note != null) ...[
         SupplierKycSection(
           title: 'kyc_reviewer_feedback'.tr,
-          child: SupplierKycFeedbackText(feedback: detail.feedback),
+          child: SupplierKycFeedbackText(feedback: note),
+        ),
+        UIHelper.verticalSpace(16.h),
+      ],
+      if (round.isEditable && kyc.requirements.isNotEmpty) ...[
+        SupplierKycSection(
+          title: 'kyc_what_we_need'.tr,
+          child: SupplierKycRequirementList(requirements: kyc.requirements),
         ),
         UIHelper.verticalSpace(16.h),
       ],
       SupplierKycSection(
         title: 'kyc_documents_title'.tr,
-        child: SupplierKycDocumentList(documents: detail.documents),
+        trailing: submitted == null ? null : 'kyc_submitted_on'.trParams({'date': SupplierKycUi.date(submitted)}),
+        child: SupplierKycDocumentList(documents: round.documents),
       ),
       UIHelper.verticalSpace(18.h),
-      if (detail.isEditable)
+      if (round.isEditable)
         GradientButton(
           label: 'open_application'.tr,
           trailingIcon: Icons.arrow_forward_rounded,
@@ -132,6 +147,13 @@ class _SupplierKycView extends StatelessWidget {
         )
       else
         const SupplierKycReadOnlyNote(),
+      if (previous.isNotEmpty) ...[
+        UIHelper.verticalSpace(24.h),
+        SupplierKycSection(
+          title: 'kyc_previous_rounds'.tr,
+          child: SupplierKycHistoryList(entries: previous),
+        ),
+      ],
     ];
   }
 }

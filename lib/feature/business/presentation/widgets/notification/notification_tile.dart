@@ -117,6 +117,10 @@ class NotificationTile extends StatelessWidget {
                                   style: TextStyle(fontSize: 12.sp, color: muted, height: 1.4),
                                 ),
                               ],
+                              if (item.note != null) ...[
+                                UIHelper.verticalSpace(8.h),
+                                NotificationReviewerNote(note: item.note!, category: category),
+                              ],
                               UIHelper.verticalSpace(10.h),
                               // Hairline in the category colour between body and meta.
                               Divider(height: 1, thickness: 1, color: accent.withValues(alpha: isDark ? 0.16 : 0.12)),
@@ -157,6 +161,55 @@ class NotificationTile extends StatelessWidget {
   }
 
   static const double _barWidth = 5;
+}
+
+/// A reviewer's own note under the message, on a soft tint of the
+/// notification's category colour.
+class NotificationReviewerNote extends StatelessWidget {
+  final String note;
+  final NotificationCategory category;
+
+  const NotificationReviewerNote({super.key, required this.note, required this.category});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = category.accent(context);
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: category.tint(context, strong: false),
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.rate_review_outlined, size: 14.sp, color: accent),
+          UIHelper.horizontalSpace(6.w),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${'notif_reviewer_note'.tr}: ',
+                    style: TextStyle(fontWeight: FontWeight.w800, color: accent),
+                  ),
+                  TextSpan(text: note),
+                ],
+              ),
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5.sp,
+                height: 1.4,
+                color: AppColorsTheme.textMainColor(context),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Category label pill followed by the relative time.

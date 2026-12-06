@@ -12,8 +12,8 @@ import '../../../model/supplier_dashboard_model.dart';
 /// The supplier's three headline figures in one card: active listings,
 /// approved offers and units in stock, side by side ("—" when a figure
 /// could not be loaded). Below them, what needs attention (listings in
-/// review, stock updates awaiting review) or, before approval, why the
-/// figures are still empty.
+/// review, stock updates and withdrawals awaiting review) or, before
+/// approval, why the figures are still empty.
 class SupplierOverviewStats extends StatelessWidget {
   final SupplierActivityCounts counts;
 
@@ -31,6 +31,7 @@ class SupplierOverviewStats extends StatelessWidget {
     final inReview = counts.listingsInReview ?? 0;
     final stock = counts.stock;
     final pendingStock = stock?.pendingUpdates ?? 0;
+    final pendingWithdrawals = counts.withdrawalsPending ?? 0;
     final border = AppColorsTheme.borderColor(context);
 
     final attention = <String>[
@@ -38,6 +39,10 @@ class SupplierOverviewStats extends StatelessWidget {
         'supplier_listings_in_review'.trParams({'count': '$inReview'}),
       if (pendingStock > 0)
         'supplier_stock_pending'.trParams({'count': '$pendingStock'}),
+      if (pendingWithdrawals > 0)
+        'supplier_withdrawals_pending_count'.trParams({
+          'count': '$pendingWithdrawals',
+        }),
     ];
 
     return Container(
@@ -74,7 +79,7 @@ class SupplierOverviewStats extends StatelessWidget {
                     child: _Figure(
                       icon: Icons.inventory_2_outlined,
                       color: primaryOrange,
-                      value: stock?.units,
+                      value: counts.stockUnits,
                       label: 'supplier_stock_available'.tr,
                       dimmed: !isOperational,
                     ),

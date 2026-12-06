@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../helpers/error_message.dart';
 import '../../../../networks/api_access.dart';
-import '../../model/kyc_detail_model.dart';
+import '../../model/supplier_kyc_model.dart';
 
-/// State of the Application & KYC details screen: the KYC round with its
-/// status, reviewer feedback and documents.
+/// State of the Application & KYC screen: the supplier's KYC round with its
+/// status, reviewer feedback and documents, what is still asked, and
+/// earlier rounds (`GET /supplier/kyc`).
 class SupplierKycController extends ChangeNotifier {
-  KycDetailModel? detail;
+  SupplierKycData? kyc;
   bool isLoading = false;
 
   /// Why the last load failed; empty when there is no readable reason.
@@ -24,10 +25,10 @@ class SupplierKycController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final result = await fetchDetail();
-      if (request == _request) detail = result;
+      final result = await fetchKyc();
+      if (request == _request) kyc = result;
     } catch (e) {
-      debugPrint('KYC details request failed: $e');
+      debugPrint('Supplier KYC request failed: $e');
       if (request == _request) error = e.readableApiError;
     } finally {
       if (request == _request) {
@@ -37,9 +38,9 @@ class SupplierKycController extends ChangeNotifier {
     }
   }
 
-  /// The round through the Rx (`GET /kyc`).
+  /// The round through the Rx (`GET /supplier/kyc`).
   @protected
-  Future<KycDetailModel> fetchDetail() => kycRxObj.fetchDetail();
+  Future<SupplierKycData> fetchKyc() => supplierKycRxObj.fetchKyc();
 
   void _notify() {
     if (!_disposed) notifyListeners();

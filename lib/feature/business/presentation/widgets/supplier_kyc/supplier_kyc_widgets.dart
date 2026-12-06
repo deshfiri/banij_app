@@ -5,15 +5,18 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../model/kyc_detail_model.dart';
+import '../../../model/supplier_kyc_model.dart';
 
-/// Card with a title row, a divider and its [child] below ("Reviewer
-/// feedback", "Documents").
+/// Card with a title row (and optional [trailing] text on its right), a
+/// divider and its [child] below ("Reviewer feedback", "Documents").
 class SupplierKycSection extends StatelessWidget {
   final String title;
+
+  /// Short muted text beside the title (e.g. "Submitted 2 Dec 2026").
+  final String? trailing;
   final Widget child;
 
-  const SupplierKycSection({super.key, required this.title, required this.child});
+  const SupplierKycSection({super.key, required this.title, this.trailing, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -30,13 +33,26 @@ class SupplierKycSection extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w800,
-                color: AppColorsTheme.textMainColor(context),
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
+                      color: AppColorsTheme.textMainColor(context),
+                    ),
+                  ),
+                ),
+                if (trailing != null) ...[
+                  UIHelper.horizontalSpace(8.w),
+                  Text(
+                    trailing!,
+                    style: TextStyle(fontSize: 11.5.sp, color: AppColorsTheme.textMutedColor(context)),
+                  ),
+                ],
+              ],
             ),
           ),
           Divider(height: 1, thickness: 1, color: border),
@@ -71,7 +87,7 @@ class SupplierKycFeedbackText extends StatelessWidget {
 /// Every supplied document, one row each with dividers between, or a note
 /// when there are none.
 class SupplierKycDocumentList extends StatelessWidget {
-  final List<KycDocumentFile> documents;
+  final List<SupplierKycDocument> documents;
 
   const SupplierKycDocumentList({super.key, required this.documents});
 
@@ -100,7 +116,7 @@ class SupplierKycDocumentList extends StatelessWidget {
 
 /// File icon, what the document is, and its file name · size.
 class _DocumentRow extends StatelessWidget {
-  final KycDocumentFile document;
+  final SupplierKycDocument document;
 
   const _DocumentRow({required this.document});
 
@@ -108,7 +124,7 @@ class _DocumentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = AppColorsTheme.textMutedColor(context);
     final details = document.details;
-    final title = document.label.isNotEmpty ? document.label : document.fileName;
+    final title = document.label.isNotEmpty ? document.label : document.originalName;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 11.h),

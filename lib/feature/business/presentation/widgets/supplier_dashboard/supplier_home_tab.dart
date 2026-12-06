@@ -65,8 +65,8 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SupplierDashboardHero(
+              summary: data?.summary,
               profile: data?.profile,
-              wallet: data?.wallet,
               fallbackName: appData.read(KkName)?.toString() ?? '',
               unreadCount: unreadCount,
               onMenu: widget.onOpenDrawer,

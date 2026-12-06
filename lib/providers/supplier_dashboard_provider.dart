@@ -15,11 +15,12 @@ class SupplierDashboardProvider extends ChangeNotifier {
   String get activeDrawerItem => _activeDrawerItem;
   int get currentIndex => _currentIndex;
 
-  /// Profile, wallet and activity totals; null until the first load ends.
+  /// The dashboard summary with the profile, wallet and stock; null until
+  /// the first load ends.
   SupplierDashboardData? get data => _data;
   bool get isLoading => _isLoading;
 
-  /// Why the last load failed (the profile request); null otherwise. Empty
+  /// Why the last load failed (`GET /supplier/dashboard`); null otherwise. Empty
   /// when the server gave no readable reason.
   String? get error => _error;
 

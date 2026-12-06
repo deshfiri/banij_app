@@ -3,22 +3,128 @@ import 'package:intl/intl.dart';
 import '../../auth/model/response_model.dart';
 
 /// Everything the supplier dashboard shows, loaded in one go by
-/// `SupplierDashboardRx.fetchDashboard`.
+/// `SupplierDashboardRx.fetchDashboard`. Only [summary] is required; each
+/// other part is null when its request failed.
 class SupplierDashboardData {
-  /// `GET /supplier/auth/me`.
-  final SupplierAccountModel profile;
+  /// `GET /supplier/dashboard`: status and the headline figures.
+  final SupplierDashboardSummary summary;
 
-  /// `GET /supplier/wallet`; null when that request failed.
+  /// `GET /supplier/auth/me`: the name and status tone in the hero.
+  final SupplierAccountModel? profile;
+
+  /// `GET /supplier/wallet`: the recent activity list.
   final SupplierWalletModel? wallet;
-  final SupplierActivityCounts counts;
+
+  /// `GET /supplier/stock` (operational suppliers only): offers holding
+  /// stock and updates awaiting review.
+  final SupplierStockSummary? stock;
 
   const SupplierDashboardData({
-    required this.profile,
-    required this.wallet,
-    this.counts = const SupplierActivityCounts(),
+    required this.summary,
+    this.profile,
+    this.wallet,
+    this.stock,
   });
 
-  bool get walletFailed => wallet == null;
+  /// Null until the supplier is operational.
+  SupplierDashboardSnapshot? get snapshot => summary.snapshot;
+
+  /// The figures card's numbers; zero before the supplier is operational.
+  SupplierActivityCounts get counts {
+    final snapshot = this.snapshot;
+    if (snapshot == null) return SupplierActivityCounts.none;
+    return SupplierActivityCounts(
+      activeListings: snapshot.activeListings,
+      listingsInReview: snapshot.pendingListings,
+      offers: snapshot.activeOffers,
+      stockUnits: snapshot.stockAvailable,
+      withdrawalsPending: snapshot.withdrawalsPending,
+      stock: stock,
+    );
+  }
+}
+
+/// `GET /supplier/dashboard`: where the application stands and, for an
+/// approved supplier, the headline figures.
+class SupplierDashboardSummary {
+  /// draft, verification_pending, kyc_pending, under_review,
+  /// correction_required, approved, rejected, suspended or closed.
+  final String status;
+
+  /// [status] in the supplier's language, ready to show.
+  final String? statusLabel;
+
+  /// Approved and not suspended; only then is there a [snapshot].
+  final bool isOperational;
+  final SupplierDashboardSnapshot? snapshot;
+
+  const SupplierDashboardSummary({
+    required this.status,
+    this.statusLabel,
+    this.isOperational = false,
+    this.snapshot,
+  });
+
+  factory SupplierDashboardSummary.fromJson(Map<String, dynamic> json) {
+    final body = json['data'] is Map ? json['data'] as Map : json;
+    final label = body['status_label']?.toString().trim() ?? '';
+    return SupplierDashboardSummary(
+      status: body['status']?.toString() ?? '',
+      statusLabel: label.isEmpty ? null : label,
+      isOperational: body['is_operational'] == true,
+      snapshot: body['snapshot'] is Map
+          ? SupplierDashboardSnapshot.fromJson(body['snapshot'] as Map)
+          : null,
+    );
+  }
+}
+
+/// The dashboard's figures for an operational supplier.
+class SupplierDashboardSnapshot {
+  /// Listings approved in full or in part.
+  final int activeListings;
+
+  /// Listings submitted, under review or sent back for correction.
+  final int pendingListings;
+  final int activeOffers;
+
+  /// Units of stock held on the supplier's offers, in total.
+  final int stockAvailable;
+
+  /// Withdrawal requests that are requested or under review.
+  final int withdrawalsPending;
+  final SupplierPayableTotals payables;
+
+  /// Null when the supplier has no wallet yet.
+  final SupplierWalletBalances? wallet;
+
+  const SupplierDashboardSnapshot({
+    this.activeListings = 0,
+    this.pendingListings = 0,
+    this.activeOffers = 0,
+    this.stockAvailable = 0,
+    this.withdrawalsPending = 0,
+    this.payables = const SupplierPayableTotals(),
+    this.wallet,
+  });
+
+  factory SupplierDashboardSnapshot.fromJson(Map json) =>
+      SupplierDashboardSnapshot(
+        activeListings: _count(json['active_listings']),
+        pendingListings: _count(json['pending_listings']),
+        activeOffers: _count(json['active_offers']),
+        stockAvailable: _count(json['stock_available']),
+        withdrawalsPending: _count(json['withdrawals_pending']),
+        payables: json['payables'] is Map
+            ? SupplierPayableTotals.fromJson(json['payables'] as Map)
+            : const SupplierPayableTotals(),
+        wallet: json['wallet'] is Map
+            ? SupplierWalletBalances.fromJson(json['wallet'] as Map)
+            : null,
+      );
+
+  static int _count(dynamic value) =>
+      value is num ? value.toInt() : int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
 /// Money as the API sends it:
@@ -161,26 +267,44 @@ class SupplierLedgerEntry {
   String get title => typeLabel.isNotEmpty ? typeLabel : description;
 }
 
-/// The supplier's listing, offer and stock figures for the metric cards.
-/// A null figure could not be loaded (shown as "—").
+/// The supplier's listing, offer, stock and withdrawal figures for the
+/// metric card. A null figure could not be loaded (shown as "—").
 class SupplierActivityCounts {
   /// Listings approved or partially approved.
   final int? activeListings;
 
-  /// Listings submitted or under review.
+  /// Listings submitted, under review or sent back for correction.
   final int? listingsInReview;
 
-  /// Offers the supplier holds (offers exist only once approved).
+  /// Active offers (offers exist only once approved).
   final int? offers;
+
+  /// Units of stock across the offers.
+  final int? stockUnits;
+
+  /// Withdrawal requests that are requested or under review.
+  final int? withdrawalsPending;
+
+  /// `GET /supplier/stock`: offers holding stock and updates awaiting
+  /// review; null when it failed.
   final SupplierStockSummary? stock;
 
-  const SupplierActivityCounts({this.activeListings, this.listingsInReview, this.offers, this.stock});
+  const SupplierActivityCounts({
+    this.activeListings,
+    this.listingsInReview,
+    this.offers,
+    this.stockUnits,
+    this.withdrawalsPending,
+    this.stock,
+  });
 
   /// A supplier who is not operational cannot have any of these yet.
   static const none = SupplierActivityCounts(
     activeListings: 0,
     listingsInReview: 0,
     offers: 0,
+    stockUnits: 0,
+    withdrawalsPending: 0,
     stock: SupplierStockSummary(),
   );
 }

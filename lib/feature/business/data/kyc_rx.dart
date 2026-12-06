@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../networks/rx_base.dart';
-import '../model/kyc_detail_model.dart';
 import '../model/kyc_model.dart';
 import 'kyc_api.dart';
 
@@ -47,10 +46,6 @@ final class KycRx extends RxResponseInt<Response> {
 
   /// `GET /kyc`: the account's current KYC round.
   Future<KycResponseModel> fetchRound() => _api.fetchRound();
-
-  /// `GET /kyc` for the Application & KYC details screen. Kept off the
-  /// upload stream.
-  Future<KycDetailModel> fetchDetail() => _api.fetchDetail();
 
   Future<KycResponseModel> fetchKycRequirements() async {
     try {

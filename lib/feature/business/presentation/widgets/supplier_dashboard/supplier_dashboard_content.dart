@@ -52,7 +52,8 @@ class SupplierDashboardContent extends StatelessWidget {
       return SupplierDashboardErrorCard(message: error, onRetry: onRetry);
     }
 
-    final profile = data.profile;
+    final summary = data.summary;
+    final snapshot = data.snapshot;
     final wallet = data.wallet;
 
     return Column(
@@ -60,8 +61,8 @@ class SupplierDashboardContent extends StatelessWidget {
       children: [
         // 1. Application status (a slim strip once approved)
         SupplierApprovalCard(
-          state: SupplierApprovalState.of(profile.status),
-          statusLabel: profile.statusLabel,
+          state: SupplierApprovalState.of(summary.status),
+          statusLabel: summary.statusLabel,
           onOpenApplication: onOpenApplication,
           onViewHistory: onOpenHistory,
         ),
@@ -74,7 +75,10 @@ class SupplierDashboardContent extends StatelessWidget {
           onAction: onOpenFinance,
         ),
         UIHelper.verticalSpace(12.h),
-        SupplierEarningsCard(wallet: wallet, onRetry: onRetry),
+        SupplierEarningsCard(
+          payables: snapshot?.payables ?? const SupplierPayableTotals(),
+          balances: snapshot?.wallet,
+        ),
         UIHelper.verticalSpace(24.h),
 
         // 3. Shortcuts
@@ -87,12 +91,13 @@ class SupplierDashboardContent extends StatelessWidget {
         ),
         UIHelper.verticalSpace(24.h),
 
-        // 4. Active listings, approved offers, stock available
+        // 4. Active listings, approved offers, stock available, and what
+        // awaits review
         DashboardSectionHeader(title: 'supplier_business_overview'.tr),
         UIHelper.verticalSpace(12.h),
         SupplierOverviewStats(
           counts: data.counts,
-          isOperational: profile.isOperational,
+          isOperational: summary.isOperational,
         ),
         UIHelper.verticalSpace(24.h),
 
