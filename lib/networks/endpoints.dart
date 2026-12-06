@@ -5,7 +5,8 @@
 // const String url = "https://henock.softvencefsd.xyz";
 // import 'package:colten_app/constants/app_constants.dart';
 
-const String url = "https://staging.deshfiri.com/api/mobile/v1";
+// const String url = "https://staging.deshfiri.com/api/mobile/v1";
+const String url = "https://hub.banij.co/api/mobile/v1";
 
 final class NetworkConstants {
   NetworkConstants._();
