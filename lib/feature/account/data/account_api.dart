@@ -70,7 +70,10 @@ final class AccountApi {
     }
   }
 
-  Future<void> deleteAccount({required String currentPassword, required String reason}) async {
+  Future<void> deleteAccount({
+    required String currentPassword,
+    required String reason,
+  }) async {
     try {
       Map<String, dynamic> data = {
         "current_password": currentPassword,
@@ -108,7 +111,9 @@ final class AccountApi {
         } else if (response.data is String) {
           return AccountDeletionInfoModel.fromRawJson(response.data);
         } else {
-          return AccountDeletionInfoModel.fromRawJson(json.encode(response.data));
+          return AccountDeletionInfoModel.fromRawJson(
+            json.encode(response.data),
+          );
         }
       } else {
         throw DataSource.DEFAULT.getFailure();
@@ -141,7 +146,9 @@ final class AccountApi {
       };
       Response response = await putHttp(EndPoints.changepassword(), data);
 
-      if (response.statusCode == 200 || response.statusCode == 201 || response.statusCode==204) {
+      if (response.statusCode == 200 ||
+          response.statusCode == 201 ||
+          response.statusCode == 204) {
         return;
       } else {
         throw DataSource.DEFAULT.getFailure();
