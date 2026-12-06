@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
@@ -20,6 +21,21 @@ Color financeStatusColor(String status) {
     default:
       return primaryOrange;
   }
+}
+
+/// Status as invoice/receipt badges and stamps print it: upper case, in the
+/// app's language for the statuses the app knows ("PAID" / "পরিশোধিত"),
+/// otherwise the API's text upper-cased.
+String financeStatusLabel(String status) {
+  final key = switch (status.toUpperCase()) {
+    'PAID' => 'finance_status_paid',
+    'PENDING' => 'finance_status_pending',
+    'OVERDUE' => 'finance_status_overdue',
+    'VERIFIED' => 'finance_status_verified',
+    'UNKNOWN' => 'finance_status_unknown',
+    _ => null,
+  };
+  return key?.tr ?? status.toUpperCase();
 }
 
 /// App bar with a back button, bold title and an optional orange text action.

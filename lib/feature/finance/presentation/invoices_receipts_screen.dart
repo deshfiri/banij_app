@@ -9,6 +9,7 @@ import '../../../constants/color.dart';
 import '../../../helpers/ui_helpers.dart';
 import '../../../providers/invoice_provider.dart';
 import 'widgets/invoices/finance_list_cards.dart';
+import 'widgets/invoices_receipts/invoices_receipts_tab_bar.dart';
 
 class InvoicesReceiptsScreen extends StatefulWidget {
   final String initialTab; // 'Invoices' or 'Receipts'
@@ -157,43 +158,7 @@ class _InvoicesReceiptsScreenState extends State<InvoicesReceiptsScreen>
                 top: false,
                 child: Column(
                   children: [
-                    UIHelper.verticalSpace(14.h),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Container(
-                        height: 38.h,
-                        decoration: BoxDecoration(
-                          color: AppColorsTheme.innerCardBg(context),
-                          borderRadius: BorderRadius.circular(19.r),
-                        ),
-                        child: TabBar(
-                          controller: _tabController,
-                          dividerColor: Colors.transparent,
-                          indicatorColor: Colors.transparent,
-                          indicator: BoxDecoration(
-                            color: primaryOrange,
-                            borderRadius: BorderRadius.circular(17.r),
-                          ),
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          labelColor: Colors.white,
-                          unselectedLabelColor: AppColorsTheme.textMutedColor(
-                            context,
-                          ),
-                          labelStyle: TextStyle(
-                            fontSize: 11.5.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          unselectedLabelStyle: TextStyle(
-                            fontSize: 11.5.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          tabs: const [
-                            Tab(text: 'Invoices'),
-                            Tab(text: 'Payment Receipts'),
-                          ],
-                        ),
-                      ),
-                    ),
+                    InvoicesReceiptsTabBar(controller: _tabController),
                     UIHelper.verticalSpace(14.h),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20.w),

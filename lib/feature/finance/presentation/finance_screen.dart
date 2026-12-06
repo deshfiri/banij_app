@@ -51,8 +51,10 @@ class FinanceScreenBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final actions = FinanceAction.all;
     final isSupplier = AuthRouting.hasSupplierSession;
+    final actions = FinanceAction.all.where(
+      (action) => !isSupplier || action.showForSupplier,
+    );
     final tiles = [
       for (final action in actions)
         QuickAccessTile(

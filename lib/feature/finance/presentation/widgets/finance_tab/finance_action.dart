@@ -9,11 +9,13 @@ import '../../invoices_receipts_screen.dart';
 class FinanceAction {
   final String titleKey;
   final String iconAsset;
+  final bool showForSupplier;
   final void Function(BuildContext context) open;
 
   const FinanceAction({
     required this.titleKey,
     required this.iconAsset,
+    this.showForSupplier = true,
     required this.open,
   });
 
@@ -47,11 +49,13 @@ class FinanceAction {
     FinanceAction(
       titleKey: 'Invoice',
       iconAsset: invoiceIconAsset,
+      showForSupplier: false,
       open: (ctx) => InvoicesReceiptsScreen.open(ctx, initialTab: 'Invoices'),
     ),
     FinanceAction(
       titleKey: 'Receipts',
       iconAsset: receiptIconAsset,
+      showForSupplier: false,
       open: (ctx) => InvoicesReceiptsScreen.open(ctx, initialTab: 'Receipts'),
     ),
   ];
