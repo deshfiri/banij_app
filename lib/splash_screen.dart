@@ -141,10 +141,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Light mode: white canvas, then an orange wipe with a white logo.
-    // Dark mode follows the app's dark theme instead: navy canvas, then a
-    // soft navy "spotlight" wipe (hero navy → page navy), the white logo and
-    // an orange ring — so it hands over to the dark screens without a flash.
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final lightIcons = _isOrangePhase || isDark;
     // Ring and glow: orange on the light canvas, white on orange, and

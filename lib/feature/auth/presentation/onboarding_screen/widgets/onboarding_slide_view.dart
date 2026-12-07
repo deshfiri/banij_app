@@ -10,21 +10,21 @@ import 'onboarding_slide.dart';
 /// phones, height-limited on short ones — and stays centred.
 class OnboardingSlideView extends StatelessWidget {
   /// Poster assets are 1080 x 1350.
-  static const double posterAspectRatio = 1080 / 1350;
+  static const double posterAspectRatio = 1080 / 1400;
 
   final OnboardingSlide slide;
 
   /// Largest poster width (keeps tablets from blowing posters up).
   final double maxWidth;
 
-  const OnboardingSlideView({super.key, required this.slide, this.maxWidth = 500});
+  const OnboardingSlideView({super.key, required this.slide, this.maxWidth = 600});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       // Small side gap between neighbouring cards; vertical room for the
       // shadow. Fixed sizes so it behaves the same on every screen.
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 12),
+      padding:  EdgeInsets.symmetric(horizontal: 7.h, vertical: 12.h),
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),

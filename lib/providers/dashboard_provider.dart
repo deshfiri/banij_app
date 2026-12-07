@@ -352,7 +352,7 @@ class DashboardProvider extends ChangeNotifier {
     }
   }
 
-  /// `POST /checkout` with the selected gateway (and coupon, if any).
+  /// `POST /checkout` with the selected gateway, address, and coupon (if any).
   /// Returns the gateway `redirect_url`, `''` when there is nothing to open
   /// (already settled), or null after showing the error.
   Future<String?> startCheckoutPayment({String? coupon}) async {
@@ -360,10 +360,34 @@ class DashboardProvider extends ChangeNotifier {
     _isPaying = true;
     notifyListeners();
     try {
+      final addressToUse = selectedAddress ?? _resolveSelectedAddress(addressResponseModel?.data ?? const []);
+
+      if (addressToUse == null) {
+        ToastUtil.showErrorMessage('The address field is required. Please add a shipping address first.'.tr);
+        return null;
+      }
+
+      final line1 = (addressToUse.detailedAddress != null && addressToUse.detailedAddress!.trim().isNotEmpty)
+          ? addressToUse.detailedAddress!.trim()
+          : addressToUse.fullAddressFormatted;
+      final areaId = addressToUse.location?.upazila?.id?.toString() ??
+          addressToUse.location?.district?.id?.toString() ??
+          addressToUse.location?.division?.id?.toString() ??
+          '1';
+
+      final addressObj = <String, dynamic>{
+        if (addressToUse.id != null) 'id': addressToUse.id.toString(),
+        'line_1': line1.isNotEmpty ? line1 : 'Dhaka, Bangladesh',
+        'area_id': areaId,
+      };
+
       final body = <String, dynamic>{
         'gateway': _activationGateway,
         if (coupon != null && coupon.trim().isNotEmpty) 'coupon': coupon.trim(),
+        if (addressToUse.id != null) 'address_id': addressToUse.id.toString(),
+        'address': addressObj,
       };
+
       final result = await checkoutRxObj.pay(body);
       final url = result.redirectUrl;
       if (url == null || url.isEmpty) {

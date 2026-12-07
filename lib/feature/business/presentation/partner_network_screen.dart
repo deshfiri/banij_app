@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
 
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../../../networks/api_access.dart';
-import '../model/referrals_model.dart';
+import '../../../providers/supplier_dashboard_provider.dart';
 import 'widgets/partner_network/partner_network_widgets.dart';
 
 /// Partner Network: partner code/link, summary stats, direct members, earnings.
@@ -18,35 +18,21 @@ class PartnerNetworkScreen extends StatefulWidget {
 }
 
 class _PartnerNetworkScreenState extends State<PartnerNetworkScreen> {
-  ReferralsModel? _referralsModel;
-  bool _isLoading = true;
-
   @override
   void initState() {
     super.initState();
-    _fetchReferrals();
-  }
-
-  /// [showLoader] is false for pull-to-refresh, which keeps the content.
-  Future<void> _fetchReferrals({bool showLoader = true}) async {
-    if (showLoader) setState(() => _isLoading = true);
-    try {
-      final res = await referralsRxObj.fetchReferrals();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        setState(() {
-          _referralsModel = res;
-          _isLoading = false;
-        });
+        context.read<SupplierDashboardProvider>().fetchPartnerNetwork();
       }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<SupplierDashboardProvider>();
+    final isLoading = provider.isLoadingReferrals;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -58,20 +44,21 @@ class _PartnerNetworkScreenState extends State<PartnerNetworkScreen> {
               subtitle:
                   'Your partner code, the businesses in your Partner Network, and what you have earned from the Partner Network programme.',
             ),
-            Expanded(child: _isLoading ? const PartnerNetworkShimmer() : _buildContent()),
+            Expanded(child: isLoading ? const PartnerNetworkShimmer() : _buildContent(provider)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(SupplierDashboardProvider provider) {
+    final referralsModel = provider.referralsModel;
+
     return RefreshIndicator(
       color: primaryOrange,
-      onRefresh: () => _fetchReferrals(showLoader: false),
+      onRefresh: () => provider.fetchPartnerNetwork(refresh: true),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // Keep content readable on tablets.
           final side = constraints.maxWidth > 760 ? (constraints.maxWidth - 720) / 2 : 16.w;
           return SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -79,18 +66,17 @@ class _PartnerNetworkScreenState extends State<PartnerNetworkScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // No fallback code: a made-up code would be copied and shared.
                 PartnerCodeCard(
-                  code: _referralsModel?.code,
-                  link: _referralsModel?.link,
-                  onRetry: _fetchReferrals,
+                  code: referralsModel?.code,
+                  link: referralsModel?.link,
+                  onRetry: () => provider.fetchPartnerNetwork(refresh: true),
                 ),
                 UIHelper.verticalSpace(16.h),
-                PartnerStatsGrid(summary: _referralsModel?.summary),
+                PartnerStatsGrid(summary: referralsModel?.summary),
                 UIHelper.verticalSpace(22.h),
-                PartnerMembersCard(members: _referralsModel?.direct?.data ?? []),
+                PartnerMembersCard(members: referralsModel?.direct?.data ?? []),
                 UIHelper.verticalSpace(14.h),
-                PartnerEarningsCard(earnings: _referralsModel?.earnings?.data ?? []),
+                PartnerEarningsCard(earnings: referralsModel?.earnings?.data ?? []),
               ],
             ),
           );

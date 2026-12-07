@@ -17,6 +17,7 @@ import '../../../providers/packages_provider.dart';
 import '../../../providers/subscription_provider.dart';
 import '../../package/presentation/widgets/subscription/subscription_states.dart';
 import '../model/checkout_response_model.dart';
+import 'widgets/checkout/checkout_address_card.dart';
 import 'widgets/checkout/checkout_attention_card.dart';
 import 'widgets/checkout/checkout_header_widgets.dart';
 import 'widgets/checkout/checkout_payment_flow.dart';
@@ -165,6 +166,8 @@ class _ActivationCheckoutScreenState extends State<ActivationCheckoutScreen> {
     return [
       if (openPayment != null) ...[openPayment, gap()],
       if (data.package != null) ...[CheckoutPackageBanner(package: data.package!), gap()],
+      CheckoutAddressCard(dashboardProvider: provider),
+      gap(),
       _QuoteCard(data: data, couponText: provider.checkoutCoupon),
       gap(),
       CheckoutVoucherSection(dashboardProvider: provider, couponController: _couponController, forActivation: true),

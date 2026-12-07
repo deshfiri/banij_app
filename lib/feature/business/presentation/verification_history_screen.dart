@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
-import '../../../networks/api_access.dart';
-import '../model/verification_history_model.dart';
+import '../../../providers/supplier_dashboard_provider.dart';
 import 'widgets/verification_history/verification_history_widgets.dart';
 
 /// Every KYC verification of this account: status, dates, due date and the
-/// documents that were asked for. Opened from Business tools › Verification.
+/// documents that were asked for.
 class VerificationHistoryScreen extends StatefulWidget {
   const VerificationHistoryScreen({super.key});
 
@@ -20,39 +20,30 @@ class VerificationHistoryScreen extends StatefulWidget {
 }
 
 class _VerificationHistoryScreenState extends State<VerificationHistoryScreen> {
-  bool _isLoading = true;
-  List<VerificationRecordModel> _records = const [];
-
   @override
   void initState() {
     super.initState();
-    _fetchData();
-  }
-
-  Future<void> _fetchData({bool showLoader = true}) async {
-    if (showLoader) setState(() => _isLoading = true);
-    List<VerificationRecordModel> records = const [];
-    try {
-      final response = await verificationHistoryRxObj.fetchVerificationHistory();
-      records = response.data ?? const [];
-    } catch (error) {
-      debugPrint('Verification history failed: $error');
-    }
-    if (!mounted) return;
-    setState(() {
-      _records = records;
-      _isLoading = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<SupplierDashboardProvider>().fetchVerificationHistory();
+      }
     });
   }
 
   void _openKyc() {
     Navigator.pushNamed(context, Routes.kycVerificationScreen).then((_) {
-      if (mounted) _fetchData(showLoader: false);
+      if (mounted) {
+        context.read<SupplierDashboardProvider>().fetchVerificationHistory(refresh: true);
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<SupplierDashboardProvider>();
+    final records = provider.verificationHistoryModel?.data ?? const [];
+    final isLoading = provider.isLoadingHistory;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -66,26 +57,24 @@ class _VerificationHistoryScreenState extends State<VerificationHistoryScreen> {
             Expanded(
               child: RefreshIndicator(
                 color: primaryOrange,
-                onRefresh: () => _fetchData(showLoader: false),
+                onRefresh: () => provider.fetchVerificationHistory(refresh: true),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    // Keep cards readable on tablets.
                     final side = constraints.maxWidth > 760 ? (constraints.maxWidth - 720) / 2 : 16.w;
                     return ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: EdgeInsets.fromLTRB(side, 18.h, side, 24.h),
                       children: [
-                        if (_isLoading)
+                        if (isLoading)
                           const VerificationHistoryShimmer()
-                        else if (_records.isEmpty)
+                        else if (records.isEmpty)
                           const VerificationHistoryEmpty()
                         else ...[
-                          // The API lists the latest verification first.
-                          VerificationSummaryBanner(record: _records.first),
+                          VerificationSummaryBanner(record: records.first),
                           SizedBox(height: 22.h),
-                          VerificationSectionHeading(count: _records.length),
+                          VerificationSectionHeading(count: records.length),
                           SizedBox(height: 12.h),
-                          for (final (index, record) in _records.indexed)
+                          for (final (index, record) in records.indexed)
                             VerificationRecordCard(record: record, highlighted: index == 0),
                         ],
                       ],
