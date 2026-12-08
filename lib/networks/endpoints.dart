@@ -1,9 +1,4 @@
-// ignore_for_file: constant_identifier_names
 
-// const String url = String.fromEnvironment("BASE_URL");
-// const String url = "http://192.168.40.77:8000";
-// const String url = "https://henock.softvencefsd.xyz";
-// import 'package:colten_app/constants/app_constants.dart';
 
 // const String url = "https://staging.deshfiri.com/api/mobile/v1";
 const String url = "https://hub.banij.co/api/mobile/v1";
