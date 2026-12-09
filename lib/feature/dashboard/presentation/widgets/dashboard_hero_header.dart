@@ -1,6 +1,5 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../common_widget/hero_page_header.dart';
@@ -38,9 +37,6 @@ enum GreetingPeriod {
 
   const GreetingPeriod(this.labelKey, this.icon);
 
-  /// From the API's period when it names one, else from the local time
-  /// ([now], for tests): 5–12 morning, 12–17 afternoon, 17–21 evening,
-  /// otherwise night.
   static GreetingPeriod resolve(String? period, {DateTime? now}) {
     final p = (period ?? '').toLowerCase();
     if (p.contains('morning')) return morning;
@@ -61,7 +57,7 @@ enum GreetingPeriod {
 /// or title with a status pill coloured by the account's standing, and two
 /// glass metric cards.
 class DashboardHeroHeader extends StatelessWidget {
-  /// Greeting above the title ("☀ Good morning,"); optional.
+  /// Greeting above the title ("☀ Good morning,").
   final GreetingPeriod? greeting;
   final String title;
   final String? statusLabel;
@@ -104,7 +100,6 @@ class DashboardHeroHeader extends StatelessWidget {
             unreadCount: unreadCount,
             onNotifications: onNotifications,
             avatarName: avatarName,
-            onProfile: onProfile,
           ),
           SizedBox(height: 10 * scale),
           _greetingRow(context, scale),
@@ -125,171 +120,119 @@ class DashboardHeroHeader extends StatelessWidget {
     );
   }
 
-  /// Compact greeting block: the animated time-of-day icon spanning two
-  /// lines — "Good morning," with the status pill, then the full name
-  /// (wrapping to a second line instead of being cut off).
+  /// Greeting block matching screenshot: circular user avatar + "Good morning,"
+  /// + user name with right chevron ("Md Hira >") on left, status pill on right.
   Widget _greetingRow(BuildContext context, double scale) {
     final hasStatus = statusLabel != null && statusLabel!.trim().isNotEmpty;
     return Row(
       children: [
-        if (greeting != null) ...[
-          _GreetingIcon(period: greeting!, scale: scale),
-          SizedBox(width: 10 * scale),
-        ],
+        _HeroAvatar(name: avatarName, scale: scale, onTap: onProfile),
+        SizedBox(width: 10 * scale),
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (greeting != null || hasStatus)
-                Row(
-                  children: [
-                    Expanded(
-                      child: greeting == null
-                          ? const SizedBox.shrink()
-                          : Text(
-                              greeting!.labelKey.tr,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13 * scale,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white.withValues(alpha: 0.9),
-                              ),
-                            ),
-                    ),
-                    if (hasStatus) ...[
-                      SizedBox(width: 8 * scale),
-                      HeroStatusPill(label: statusLabel!, tone: statusTone),
-                    ],
-                  ],
+              if (greeting != null)
+                Text(
+                  greeting!.labelKey.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5 * scale,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
                 ),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 20 * scale,
-                  height: 1.2,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.2,
-                  color: Colors.white,
+              InkWell(
+                onTap: onProfile,
+                borderRadius: BorderRadius.circular(6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18 * scale,
+                          height: 1.2,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.2,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 4 * scale),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20 * scale,
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
+        if (hasStatus) ...[
+          SizedBox(width: 8 * scale),
+          HeroStatusPill(label: statusLabel!, tone: statusTone),
+        ],
       ],
     );
   }
 }
 
-/// Time-of-day icon beside the greeting, styled like the metric tiles
-/// (white tile + orange icon on the orange hero, orange tile + white icon
-/// on the navy hero), with a soft pulsing glow and a gentle loop per period:
-/// the sunrise floats up and down, the sun slowly turns, the moons rock.
-/// Pops in on first show; stays still when the system asks for reduced
-/// motion.
-class _GreetingIcon extends StatefulWidget {
-  final GreetingPeriod period;
+class _HeroAvatar extends StatelessWidget {
+  final String name;
   final double scale;
+  final VoidCallback onTap;
 
-  const _GreetingIcon({required this.period, required this.scale});
-
-  @override
-  State<_GreetingIcon> createState() => _GreetingIconState();
-}
-
-class _GreetingIconState extends State<_GreetingIcon> with SingleTickerProviderStateMixin {
-  late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(seconds: 3));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (reduceMotion) {
-      _loop.stop();
-      _loop.value = 0;
-    } else if (!_loop.isAnimating) {
-      _loop.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _loop.dispose();
-    super.dispose();
-  }
+  const _HeroAvatar({
+    required this.name,
+    required this.scale,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scale = widget.scale;
-    final tile = 34 * scale;
-    final glowColor = isDark ? primaryOrange : Colors.white;
+    final initial = name.trim().isEmpty ? null : name.trim().characters.first.toUpperCase();
 
-    return RepaintBoundary(
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.6, end: 1),
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.elasticOut,
-        builder: (context, pop, child) => Transform.scale(scale: pop, child: child),
-        child: AnimatedBuilder(
-          animation: _loop,
-          builder: (context, _) {
-            final t = _loop.value;
-            final wave = math.sin(2 * math.pi * t); // -1..1
-            final pulse = (1 + wave) / 2; // 0..1
-            return Container(
-              width: tile,
-              height: tile,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isDark ? null : Colors.white,
-                gradient: isDark ? const LinearGradient(colors: [secondaryOrange, primaryOrange]) : null,
-                borderRadius: BorderRadius.circular(11 * scale),
-                boxShadow: [
-                  BoxShadow(
-                    color: glowColor.withValues(alpha: (isDark ? 0.3 : 0.35) + 0.25 * pulse),
-                    blurRadius: 8 + 8 * pulse,
-                    spreadRadius: 1.5 * pulse,
-                  ),
-                ],
-              ),
-              child: _animatedIcon(t, wave, isDark),
-            );
-          },
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 42 * scale,
+        height: 42 * scale,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
+        child: initial == null
+            ? Icon(Icons.person_rounded, color: primaryOrange, size: 24 * scale)
+            : Text(
+                initial,
+                style: TextStyle(
+                  fontSize: 18 * scale,
+                  fontWeight: FontWeight.w900,
+                  color: primaryOrange,
+                ),
+              ),
       ),
     );
   }
-
-  Widget _animatedIcon(double t, double wave, bool isDark) {
-    final icon = Icon(
-      widget.period.icon,
-      size: 21 * widget.scale,
-      color: isDark ? Colors.white : primaryOrange,
-    );
-    switch (widget.period) {
-      case GreetingPeriod.morning:
-        // Sunrise: rises and settles.
-        return Transform.translate(offset: Offset(0, 1.6 * widget.scale * wave), child: icon);
-      case GreetingPeriod.afternoon:
-        // Sun: one ray-step (1/8 turn) per loop, so the turn is seamless.
-        return Transform.rotate(angle: t * math.pi / 4, child: icon);
-      case GreetingPeriod.evening:
-        return Transform.rotate(angle: 0.12 * wave, child: icon);
-      case GreetingPeriod.night:
-        return Transform.rotate(
-          angle: 0.16 * wave,
-          child: Transform.scale(scale: 1 + 0.06 * wave, child: icon),
-        );
-    }
-  }
 }
 
-/// Compact glass card on one row: themed icon tile, title over the value
-/// (which scales down instead of truncating) and a chevron when tappable.
+/// Compact hero metric card styled with hex color #DE7D10 gradient.
 class _MetricCard extends StatelessWidget {
   final DashboardHeroMetric metric;
 
@@ -300,9 +243,7 @@ class _MetricCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = heroScale(context);
     final radius = BorderRadius.circular(16);
-    // Light hero (orange): white tile with an orange icon. Dark hero (navy):
-    // orange tile with a white icon, so the brand colour still shows.
-    final iconColor = isDark ? Colors.white : primaryOrange;
+    const cardColor = Color(0xFFDE7D10);
     final iconSize = 16 * scale;
 
     return Material(
@@ -316,35 +257,49 @@ class _MetricCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: isDark ? 0.10 : 0.24),
-                Colors.white.withValues(alpha: isDark ? 0.04 : 0.12),
-              ],
+              colors: isDark
+                  ? [
+                      cardColor.withValues(alpha: 0.35),
+                      cardColor.withValues(alpha: 0.18),
+                    ]
+                  : [
+                      cardColor,
+                      const Color(0xFFF98E16),
+                    ],
             ),
             borderRadius: radius,
-            border: Border.all(color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.32)),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: isDark ? 0.2 : 0.45),
+              width: 1.w,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: cardColor.withValues(alpha: isDark ? 0.25 : 0.35),
+                blurRadius: 10 * scale,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Row(
             children: [
               Container(
-                width: 30 * scale,
-                height: 30 * scale,
+                width: 32 * scale,
+                height: 32 * scale,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isDark ? null : Colors.white,
-                  gradient: isDark ? const LinearGradient(colors: [secondaryOrange, primaryOrange]) : null,
-                  borderRadius: BorderRadius.circular(9 * scale),
+                  color: Colors.white,
+                  shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: (isDark ? primaryOrange : Colors.black).withValues(alpha: isDark ? 0.3 : 0.08),
+                      color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: metric.iconAsset != null
-                    ? Image.asset(metric.iconAsset!, width: iconSize, height: iconSize, color: iconColor)
-                    : Icon(metric.icon, size: iconSize, color: iconColor),
+                    ? Image.asset(metric.iconAsset!, width: iconSize, height: iconSize, color: cardColor)
+                    : Icon(metric.icon, size: iconSize, color: cardColor),
               ),
               SizedBox(width: 8 * scale),
               Expanded(
@@ -359,7 +314,7 @@ class _MetricCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10.5 * scale,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
                     SizedBox(height: 2 * scale),
@@ -371,7 +326,7 @@ class _MetricCard extends StatelessWidget {
                         maxLines: 1,
                         style: TextStyle(
                           fontSize: 15.5 * scale,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w900,
                           letterSpacing: -0.2,
                           color: Colors.white,
                         ),
@@ -381,7 +336,7 @@ class _MetricCard extends StatelessWidget {
                 ),
               ),
               if (metric.onTap != null)
-                Icon(Icons.chevron_right_rounded, size: 16 * scale, color: Colors.white.withValues(alpha: 0.6)),
+                Icon(Icons.chevron_right_rounded, size: 16 * scale, color: Colors.white.withValues(alpha: 0.85)),
             ],
           ),
         ),

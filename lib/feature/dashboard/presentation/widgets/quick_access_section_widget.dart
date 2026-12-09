@@ -7,12 +7,13 @@ import '../../../../constants/image_const.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../finance/presentation/invoices_receipts_screen.dart';
 import '../all_modules_screen.dart';
-import 'dashboard_card_decoration.dart';
 import '../orders_screen.dart';
 import '../products_screen.dart';
+import '../website_screen.dart';
+import 'dashboard_card_decoration.dart';
 
-/// "Quick Access" header plus the Products / Order / Finance shortcut tiles
-/// wrapped inside a clean dashboard card container.
+/// "Quick Access" header plus the Products / Orders / Finance / My Website
+/// shortcut tiles wrapped inside a clean dashboard card container.
 class QuickAccessSectionWidget extends StatelessWidget {
   const QuickAccessSectionWidget({super.key});
 
@@ -36,6 +37,11 @@ class QuickAccessSectionWidget extends StatelessWidget {
         onTap: () =>
             InvoicesReceiptsScreen.open(context, initialTab: 'Invoices'),
       ),
+      QuickAccessTile(
+        title: 'hub_my_websites'.tr,
+        iconAsset: websiteIconAsset,
+        onTap: () => WebsiteScreen.open(context),
+      ),
     ];
 
     return Padding(
@@ -50,10 +56,15 @@ class QuickAccessSectionWidget extends StatelessWidget {
           ),
           UIHelper.verticalSpace(10.h),
           Container(
-            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 6.w),
+            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
             decoration: DashboardCardDecoration.of(context, radius: 22),
             child: Row(
-              children: [for (final tile in tiles) Expanded(child: tile)],
+              children: [
+                for (final tile in tiles)
+                  Expanded(
+                    child: tile,
+                  ),
+              ],
             ),
           ),
         ],
@@ -155,13 +166,13 @@ class QuickAccessTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16.r),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
+          padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 2.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: EdgeInsets.all(10.w),
+                padding: EdgeInsets.all(9.w),
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppColorsTheme.innerCardBg(context)
@@ -179,8 +190,8 @@ class QuickAccessTile extends StatelessWidget {
                 ),
                 child: Image.asset(
                   iconAsset,
-                  width: 24.w,
-                  height: 24.w,
+                  width: 22.w,
+                  height: 22.w,
                   fit: BoxFit.contain,
                   color: primaryOrange,
                   colorBlendMode: BlendMode.srcIn,
@@ -193,7 +204,7 @@ class QuickAccessTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.sp,
+                  fontSize: 11.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColorsTheme.textMainColor(context),
                 ),

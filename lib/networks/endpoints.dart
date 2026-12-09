@@ -108,4 +108,6 @@ final class EndPoints {
   static String receiptsList() => "/finance/receipts.php";
   static String invoice() => "/invoices";
   static String invoiceDetails(String id) => "/invoices/$id";
+
+
 }

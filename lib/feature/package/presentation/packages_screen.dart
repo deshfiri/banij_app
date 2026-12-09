@@ -9,8 +9,7 @@ import '../../../constants/color.dart';
 import '../../../providers/packages_provider.dart';
 import 'widgets/packages/package_plans_list.dart';
 
-/// Packages: every plan from `GET /packages`, what switching would cost and
-/// any limits the account is over. Opened from Subscription › Change package.
+
 class PackagesScreen extends StatelessWidget {
   const PackagesScreen({super.key});
 
@@ -39,7 +38,7 @@ class PackagesScreen extends StatelessWidget {
                     return ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: EdgeInsets.fromLTRB(side, 18.h, side, 28.h),
-                      children: const [PackagePlansList()],
+                      children: const [PackagePlansList(showCurrentPlan: true)],
                     );
                   },
                 ),

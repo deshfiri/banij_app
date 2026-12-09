@@ -33,8 +33,6 @@ class DashboardHubWidget extends StatefulWidget {
 
 class _DashboardHubWidgetState extends State<DashboardHubWidget> {
   CurrentUserModel? _currentUserModel;
-  Timer? _chartAnimationTimer;
-  int _chartTick = 0;
 
   @override
   void initState() {
@@ -44,18 +42,10 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<NotificationProvider>().fetchNotifications();
     });
-    _chartAnimationTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() {
-          _chartTick++;
-        });
-      }
-    });
   }
 
   @override
   void dispose() {
-    _chartAnimationTimer?.cancel();
     super.dispose();
   }
 
@@ -178,9 +168,6 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
             pt['formatted']?.toString() ?? pt['amount']?.toString() ?? '0';
         final cleanVal = formatted.replaceAll(RegExp(r'[^0-9.]'), '');
         double val = double.tryParse(cleanVal) ?? 0.0;
-        if (i == points.length - 1 && val > 0) {
-          val += (5.0 * math.sin(_chartTick * 0.8));
-        }
         spots.add(FlSpot(i.toDouble(), math.max(0.0, val)));
       }
     }
@@ -473,19 +460,13 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
                   ),
                   PieChart(
                     PieChartData(
-                      sectionsSpace: 3,
+                      sectionsSpace: breakdownList.isEmpty ? 0 : 3,
                       centerSpaceRadius: 28.r,
                       sections: breakdownList.isEmpty
                           ? [
                               PieChartSectionData(
                                 color: primaryOrange,
-                                value: 65,
-                                title: '',
-                                radius: 20.r,
-                              ),
-                              PieChartSectionData(
-                                color: successGreen,
-                                value: 35,
+                                value: 100,
                                 title: '',
                                 radius: 20.r,
                               ),
@@ -501,9 +482,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
                                   breakdownList[index]['value'] as double;
                               return PieChartSectionData(
                                 color: colors[index % colors.length],
-                                value: val > 0
-                                    ? val + (2.0 * math.sin(_chartTick * 0.8))
-                                    : 100,
+                                value: val > 0 ? val : 1.0,
                                 title: '',
                                 radius: 20.r,
                               );
@@ -542,79 +521,71 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
           ),
           UIHelper.verticalSpace(8.h),
           Column(
-            children:
-                (breakdownList.isNotEmpty
-                        ? breakdownList
-                        : [
-                            {
-                              'label': 'Wholesale order',
-                              'formatted': '৳72,100.00',
-                            },
-                            {
-                              'label': 'Account activation',
-                              'formatted': '৳15,000.00',
-                            },
-                          ])
-                    .asMap()
-                    .entries
-                    .map((entry) {
-                      final index = entry.key;
-                      final item = entry.value;
-                      final colors = [
-                        primaryOrange,
-                        successGreen,
-                        infoBlue,
-                        purpleAccent,
-                      ];
-                      final itemColor = colors[index % colors.length];
+            children: (breakdownList.isNotEmpty
+                    ? breakdownList
+                    : [
+                        {
+                          'label': 'No expense data',
+                          'formatted': '৳0.00',
+                        },
+                      ])
+                .asMap()
+                .entries
+                .map((entry) {
+              final index = entry.key;
+              final item = entry.value;
+              final colors = [
+                primaryOrange,
+                successGreen,
+                infoBlue,
+                purpleAccent,
+              ];
+              final itemColor = colors[index % colors.length];
 
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 4.h),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 6.w,
-                                    height: 6.h,
-                                    decoration: BoxDecoration(
-                                      color: itemColor,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  UIHelper.horizontalSpace(4.w),
-                                  Expanded(
-                                    child: Text(
-                                      item['label'].toString().tr,
-                                      style: TextStyle(
-                                        fontSize: 8.5.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColorsTheme.textMainColor(
-                                          context,
-                                        ),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
+              return Padding(
+                padding: EdgeInsets.only(bottom: 4.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6.w,
+                            height: 6.h,
+                            decoration: BoxDecoration(
+                              color: itemColor,
+                              shape: BoxShape.circle,
                             ),
-                            Text(
-                              item['formatted'].toString(),
+                          ),
+                          UIHelper.horizontalSpace(4.w),
+                          Expanded(
+                            child: Text(
+                              item['label'].toString().tr,
                               style: TextStyle(
-                                fontSize: 9.5.sp,
-                                fontWeight: FontWeight.w900,
-                                color: itemColor,
+                                fontSize: 8.5.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColorsTheme.textMainColor(context),
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ],
-                        ),
-                      );
-                    })
-                    .toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      item['formatted'].toString(),
+                      style: TextStyle(
+                        fontSize: 9.5.sp,
+                        fontWeight: FontWeight.w900,
+                        color: itemColor,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
@@ -625,9 +596,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
     return const QuickAccessSectionWidget();
   }
 
-  /// Products / My Products banner art is 1059 x 594. Sizing the cards to
-  /// this ratio shows the whole image on every screen width (a fixed height
-  /// made BoxFit.cover crop the sides, cutting into the banner titles).
+
   static const double _bannerAspectRatio = 1059 / 594;
 
   Widget _buildFeaturedModulesList(BuildContext context) {
@@ -760,7 +729,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
       child: Column(
         children: [
           _buildIntegratedHeroHeader(context),
-          UIHelper.verticalSpace(12.h),
+          UIHelper.verticalSpace(14.h),
 
           _buildAnalyticsSection(context),
 
@@ -770,7 +739,6 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
 
           _buildFeaturedModulesList(context),
           UIHelper.verticalSpace(20.h),
-          // UIHelper.verticalSpace(20.h),
         ],
       ),
     );
