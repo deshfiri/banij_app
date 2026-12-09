@@ -6,11 +6,17 @@ import 'package:provider/provider.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
+import '../../../common_widget/hero_shell.dart';
 import '../../../constants/color.dart';
+import '../../../constants/image_const.dart';
 import '../../../helpers/all_routes.dart';
+import '../../../helpers/home_navigation.dart';
 import '../../../helpers/toast.dart';
+import '../../../networks/api_access.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../providers/dashboard_provider.dart';
+import '../../../providers/notification_provider.dart';
+import '../model/current_user_model.dart';
 import '../model/my_product_model.dart';
 import 'widgets/commerce/add_to_website_sheet.dart';
 import 'widgets/commerce/my_product_ownership_card.dart';
@@ -130,10 +136,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         backgroundColor: AppColorsTheme.background(context),
         body: Column(
           children: [
-            HeroPageHeader(
+            _ProductDetailHeroHeader(
               title: 'Product Details'.tr,
-              subtitle: productName,
+              subtitle: productName ?? 'Item details'.tr,
+              imageAsset: giftBoxImage,
               trailing: product == null || widget.isOwned ? null : _headerActions(),
+              onBack: () => Navigator.maybePop(context),
+              onProfile: () => HomeNavigation.goToAccountTab(context),
             ),
             Expanded(
               child: SafeArea(
@@ -444,5 +453,121 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   static String? _nonEmpty(String? value) {
     final trimmed = value?.trim();
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+}
+
+class _ProductDetailHeroHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String imageAsset;
+  final Widget? trailing;
+  final VoidCallback onBack;
+  final VoidCallback onProfile;
+
+  const _ProductDetailHeroHeader({
+    required this.title,
+    required this.subtitle,
+    required this.imageAsset,
+    this.trailing,
+    required this.onBack,
+    required this.onProfile,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = heroScale(context);
+
+    return HeroSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          StreamBuilder(
+            stream: currentUserRxObj.getCurrentUserData,
+            builder: (context, snapshot) {
+              final user = snapshot.data is CurrentUserModel ? (snapshot.data as CurrentUserModel).data : null;
+              return HeroTopBar(
+                onBack: onBack,
+                unreadCount: context.select<NotificationProvider, int>((p) => p.unreadCount),
+                onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
+                avatarName: user?.name ?? '',
+                onProfile: onProfile,
+              );
+            },
+          ),
+          SizedBox(height: 8 * scale),
+          Row(
+            children: [
+              _HeroImageTile(imageAsset: imageAsset),
+              SizedBox(width: 12 * scale),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 18 * scale,
+                        height: 1.2,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.2,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 2 * scale),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5 * scale,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.88),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[
+                SizedBox(width: 8 * scale),
+                trailing!,
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroImageTile extends StatelessWidget {
+  final String imageAsset;
+
+  const _HeroImageTile({required this.imageAsset});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44.w,
+      height: 44.w,
+      padding: EdgeInsets.all(5.w),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(13.r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 8.r,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Image.asset(
+        imageAsset,
+        fit: BoxFit.contain,
+      ),
+    );
   }
 }

@@ -50,6 +50,7 @@ import '../feature/dashboard/presentation/activation_checkout_screen.dart';
 import '../feature/dashboard/presentation/order_now_screen.dart';
 import '../feature/dashboard/presentation/order_detail_screen.dart';
 import '../feature/dashboard/presentation/add_website_screen.dart';
+import '../feature/dashboard/presentation/website_screen.dart';
 import '../feature/dashboard/presentation/add_address_screen.dart';
 import '../feature/dashboard/presentation/addresses_screen.dart';
 import '../feature/finance/presentation/wallet_screen.dart';
@@ -96,6 +97,7 @@ final class Routes {
   static const String cartScreen = '/cartScreen';
   static const String orderNowScreen = '/orderNowScreen';
   static const String addWebsiteScreen = '/addWebsiteScreen';
+  static const String websiteScreen = '/websiteScreen';
   static const String addAddressScreen = '/addAddressScreen';
   static const String walletScreen = '/walletScreen';
   static const String supplierWalletScreen = '/supplierWallet';
@@ -512,6 +514,16 @@ final class RouteGenerator {
               )
             : CupertinoPageRoute(
                 builder: (context) => const AddWebsiteScreen(),
+                settings: settings,
+              );
+      case Routes.websiteScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: const WebsiteScreen(),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => const WebsiteScreen(),
                 settings: settings,
               );
       case Routes.addAddressScreen:

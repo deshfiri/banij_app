@@ -17,6 +17,7 @@ import '../../../../providers/notification_provider.dart';
 import '../../../finance/presentation/invoices_receipts_screen.dart';
 import '../../model/current_user_model.dart';
 import '../../model/dashboard_model.dart';
+import '../orders_screen.dart';
 import '../products_screen.dart';
 import 'dashboard_analytics_chart_layout.dart';
 import 'dashboard_hero_header.dart';
@@ -92,16 +93,28 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
       metrics: [
         DashboardHeroMetric(
           title: 'Wallet balance'.tr,
-          value: model?.data?.walletUsable?.formatted ?? '',
+          value: model?.data?.walletUsable?.formatted ?? '৳0.00',
           iconAsset: walletIconAsset,
           onTap: () => Navigator.pushNamed(context, Routes.walletScreen),
         ),
         DashboardHeroMetric(
           title: 'Total paid'.tr,
-          value: _formatSpendTotal(model?.data?.spend?.total),
+          value: _formatSpendTotal(model?.data?.spend?.total).isEmpty ? '৳0.00' : _formatSpendTotal(model?.data?.spend?.total),
           iconAsset: paidMediaIconAsset,
           onTap: () =>
               InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
+        ),
+        DashboardHeroMetric(
+          title: 'Sales (orders placed)'.tr,
+          value: _formatSpendTotal(model?.data?.spend?.total).isEmpty ? '৳0.00' : _formatSpendTotal(model?.data?.spend?.total),
+          iconAsset: cartIconAsset,
+          onTap: () => OrdersScreen.open(context, 'hub_all_orders'.tr),
+        ),
+        DashboardHeroMetric(
+          title: 'Orders placed'.tr,
+          value: '${model?.data?.spend?.series?.length ?? 0}',
+          icon: Icons.inventory_2_outlined,
+          onTap: () => OrdersScreen.open(context, 'hub_all_orders'.tr),
         ),
       ],
     );
@@ -525,7 +538,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
                     ? breakdownList
                     : [
                         {
-                          'label': 'No expense data',
+                          'label': 'No expense data'.tr,
                           'formatted': '৳0.00',
                         },
                       ])
@@ -596,7 +609,6 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
     return const QuickAccessSectionWidget();
   }
 
-
   static const double _bannerAspectRatio = 1059 / 594;
 
   Widget _buildFeaturedModulesList(BuildContext context) {
@@ -608,8 +620,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
             flex: 1,
             child: AspectRatio(
               aspectRatio: _bannerAspectRatio,
-              child: _buildBannerCard(
-                context: context,
+              child: _AnimatedBannerCard(
                 imagePath: productsImage,
                 buttonText: 'Products view',
                 onTap: () => ProductsScreen.open(
@@ -625,8 +636,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
             flex: 1,
             child: AspectRatio(
               aspectRatio: _bannerAspectRatio,
-              child: _buildBannerCard(
-                context: context,
+              child: _AnimatedBannerCard(
                 imagePath: myProductsImage,
                 buttonText: 'My Products view',
                 onTap: () => ProductsScreen.open(
@@ -638,87 +648,6 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildBannerCard({
-    required BuildContext context,
-    required String imagePath,
-    required String buttonText,
-    required VoidCallback onTap,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18.r),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? Colors.black.withValues(alpha: 0.3)
-                  : primaryOrange.withValues(alpha: 0.12),
-              blurRadius: 10.r,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        // Foreground, so the image does not paint over the border.
-        foregroundDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(
-            color: isDark
-                ? darkCardBorderColor
-                : primaryOrange.withValues(alpha: 0.25),
-            width: 1.w,
-          ),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              imagePath,
-              // Same ratio as the card, so cover fills it without cropping.
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              filterQuality: FilterQuality.medium,
-            ),
-            Padding(
-              padding: EdgeInsets.all(7.w),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: ElevatedButton(
-                  onPressed: onTap,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryOrange,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 7.w,
-                      vertical: 3.h,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    elevation: 2,
-                  ),
-                  child: Text(
-                    buttonText,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 8.5.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -740,6 +669,109 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
           _buildFeaturedModulesList(context),
           UIHelper.verticalSpace(20.h),
         ],
+      ),
+    );
+  }
+}
+
+class _AnimatedBannerCard extends StatefulWidget {
+  final String imagePath;
+  final String buttonText;
+  final VoidCallback onTap;
+
+  const _AnimatedBannerCard({
+    required this.imagePath,
+    required this.buttonText,
+    required this.onTap,
+  });
+
+  @override
+  State<_AnimatedBannerCard> createState() => _AnimatedBannerCardState();
+}
+
+class _AnimatedBannerCardState extends State<_AnimatedBannerCard> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.96 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeInOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18.r),
+            boxShadow: [
+              BoxShadow(
+                color: isDark
+                    ? Colors.black.withValues(alpha: 0.3)
+                    : primaryOrange.withValues(alpha: _isPressed ? 0.22 : 0.12),
+                blurRadius: _isPressed ? 6.r : 10.r,
+                offset: Offset(0, _isPressed ? 2 : 4),
+              ),
+            ],
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(
+              color: isDark
+                  ? darkCardBorderColor
+                  : primaryOrange.withValues(alpha: 0.25),
+              width: 1.w,
+            ),
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                widget.imagePath,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                filterQuality: FilterQuality.medium,
+              ),
+              Padding(
+                padding: EdgeInsets.all(7.w),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: ElevatedButton(
+                    onPressed: widget.onTap,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryOrange,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 7.w,
+                        vertical: 3.h,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      elevation: 2,
+                    ),
+                    child: Text(
+                      widget.buttonText,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 8.5.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -51,18 +51,11 @@ enum GreetingPeriod {
   }
 }
 
-/// Hero at the top of the user and supplier dashboards, in the brand
-/// gradient (orange in light mode, navy in dark): a top bar (menu, logo,
-/// notifications with the real unread count, initials avatar), the greeting
-/// or title with a status pill coloured by the account's standing, and two
-/// glass metric cards.
 class DashboardHeroHeader extends StatelessWidget {
-  /// Greeting above the title ("☀ Good morning,").
   final GreetingPeriod? greeting;
   final String title;
   final String? statusLabel;
 
-  /// API tone / status used to colour the status pill.
   final String? statusTone;
   final int unreadCount;
 
@@ -104,16 +97,24 @@ class DashboardHeroHeader extends StatelessWidget {
           SizedBox(height: 10 * scale),
           _greetingRow(context, scale),
           SizedBox(height: 12 * scale),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < metrics.length; i++) ...[
-                  if (i > 0) SizedBox(width: 10 * scale),
-                  Expanded(child: _MetricCard(metric: metrics[i])),
-                ],
+          Column(
+            children: [
+              for (var rowStart = 0; rowStart < metrics.length; rowStart += 2) ...[
+                if (rowStart > 0) SizedBox(height: 8 * scale),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: _MetricCard(metric: metrics[rowStart])),
+                      if (rowStart + 1 < metrics.length) ...[
+                        SizedBox(width: 10 * scale),
+                        Expanded(child: _MetricCard(metric: metrics[rowStart + 1])),
+                      ],
+                    ],
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         ],
       ),
@@ -204,7 +205,7 @@ class _HeroAvatar extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 42 * scale,
-        height: 42 * scale,
+        height: 60 * scale,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
@@ -232,35 +233,47 @@ class _HeroAvatar extends StatelessWidget {
   }
 }
 
-/// Compact hero metric card styled with hex color #DE7D10 gradient.
-class _MetricCard extends StatelessWidget {
+class _MetricCard extends StatefulWidget {
   final DashboardHeroMetric metric;
 
   const _MetricCard({required this.metric});
 
   @override
+  State<_MetricCard> createState() => _MetricCardState();
+}
+
+class _MetricCardState extends State<_MetricCard> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final metric = widget.metric;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = heroScale(context);
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(16.r);
     const cardColor = Color(0xFFDE7D10);
     final iconSize = 16 * scale;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: metric.onTap,
-        borderRadius: radius,
-        child: Ink(
-          padding: EdgeInsets.fromLTRB(10 * scale, 8 * scale, 6 * scale, 8 * scale),
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: metric.onTap,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.96 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeInOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.fromLTRB(12 * scale, 9 * scale, 8 * scale, 9 * scale),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: isDark
                   ? [
-                      cardColor.withValues(alpha: 0.35),
-                      cardColor.withValues(alpha: 0.18),
+                      cardColor.withValues(alpha: 0.38),
+                      cardColor.withValues(alpha: 0.20),
                     ]
                   : [
                       cardColor,
@@ -269,18 +282,19 @@ class _MetricCard extends StatelessWidget {
             ),
             borderRadius: radius,
             border: Border.all(
-              color: Colors.white.withValues(alpha: isDark ? 0.2 : 0.45),
+              color: Colors.white.withValues(alpha: isDark ? 0.25 : 0.48),
               width: 1.w,
             ),
             boxShadow: [
               BoxShadow(
-                color: cardColor.withValues(alpha: isDark ? 0.25 : 0.35),
-                blurRadius: 10 * scale,
-                offset: const Offset(0, 4),
+                color: cardColor.withValues(alpha: isDark ? 0.25 : (_isPressed ? 0.2 : 0.35)),
+                blurRadius: _isPressed ? 6 * scale : 10 * scale,
+                offset: Offset(0, _isPressed ? 2 : 4),
               ),
             ],
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 width: 32 * scale,
@@ -314,7 +328,7 @@ class _MetricCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10.5 * scale,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: Colors.white.withValues(alpha: 0.92),
                       ),
                     ),
                     SizedBox(height: 2 * scale),
@@ -335,8 +349,10 @@ class _MetricCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (metric.onTap != null)
+              if (metric.onTap != null) ...[
+                SizedBox(width: 2 * scale),
                 Icon(Icons.chevron_right_rounded, size: 16 * scale, color: Colors.white.withValues(alpha: 0.85)),
+              ],
             ],
           ),
         ),

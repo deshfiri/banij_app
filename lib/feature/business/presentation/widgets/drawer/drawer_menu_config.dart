@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../../helpers/all_routes.dart';
 
 /// One navigation entry in the supplier drawer.
-///
-/// [id] is the value hosts pass as `activeDrawerItem` / receive in `onItemSelect`.
-/// When [routeName] is null the item only closes the drawer (e.g. Dashboard).
 class DrawerMenuItem {
   final String id;
   final String titleKey;
@@ -46,10 +43,28 @@ class DrawerMenuConfig {
           icon: Icons.grid_view_rounded,
         ),
         DrawerMenuItem(
+          id: 'Partner Websites',
+          titleKey: 'hub_my_websites',
+          icon: Icons.language_rounded,
+          routeName: Routes.websiteScreen,
+        ),
+        DrawerMenuItem(
+          id: 'Partner Network',
+          titleKey: 'Partner Network',
+          icon: Icons.hub_outlined,
+          routeName: Routes.partnerNetworkScreen,
+        ),
+        DrawerMenuItem(
           id: 'Application & KYC',
           titleKey: 'application_and_kyc',
           icon: Icons.verified_user_outlined,
           routeName: Routes.kycVerificationScreen,
+        ),
+        DrawerMenuItem(
+          id: 'Verification History',
+          titleKey: 'verification_history',
+          icon: Icons.history_rounded,
+          routeName: Routes.verificationHistoryScreen,
         ),
       ],
     ),

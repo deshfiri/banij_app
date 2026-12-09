@@ -5,6 +5,7 @@ const String whiteLogoIcon = "assets/images/banijIcon.png";
 const String banijIcon = "assets/images/banijIcon.png";
 const String banijBlackIcon = "assets/images/Banij Black Icon.png";
 const String banijWhiteIcon = "assets/images/Banij White Icon.png";
+const String giftBoxImage = "assets/images/giftImage.png";
 const String products3dIllustration = "assets/images/products_3d_illustration.jpg";
 const String myProducts3dIllustration = "assets/images/my_products_3d_illustration.jpg";
 const String productsImage = "assets/images/Products.png";

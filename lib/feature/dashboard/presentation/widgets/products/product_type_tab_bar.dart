@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../constants/color.dart';
 import 'product_list_type.dart';
 
-/// All Products / My Products: two equal segments.
+/// All Products / My Products: two equal segments styled with capsule gradient pill.
 class ProductTypeTabBar extends StatelessWidget {
   final ProductListType selectedType;
   final ValueChanged<ProductListType> onSelected;
@@ -18,14 +18,26 @@ class ProductTypeTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      height: 46.h,
+      height: 50.h,
       margin: EdgeInsets.symmetric(horizontal: 20.w),
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: AppColorsTheme.innerCardBg(context),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColorsTheme.borderColor(context)),
+        color: isDark ? AppColorsTheme.innerCardBg(context) : const Color(0xFFFFF7F2),
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(
+          color: isDark ? const Color(0xFF374151) : primaryOrange.withValues(alpha: 0.22),
+          width: 1.w,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
+            blurRadius: 8.r,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -56,10 +68,8 @@ class _ProductTypeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = isSelected
-        ? Colors.white
-        : AppColorsTheme.textMainColor(context);
-    final radius = BorderRadius.circular(12.r);
+    final foreground = isSelected ? Colors.white : AppColorsTheme.textMainColor(context);
+    final radius = BorderRadius.circular(18.r);
 
     return Semantics(
       button: true,
@@ -69,7 +79,8 @@ class _ProductTypeTab extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
           decoration: BoxDecoration(
             gradient: isSelected
@@ -79,9 +90,9 @@ class _ProductTypeTab extends StatelessWidget {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: primaryOrange.withValues(alpha: 0.22),
-                      blurRadius: 7.r,
-                      offset: const Offset(0, 2),
+                      color: primaryOrange.withValues(alpha: 0.35),
+                      blurRadius: 10.r,
+                      offset: const Offset(0, 3),
                     ),
                   ]
                 : null,
@@ -91,10 +102,8 @@ class _ProductTypeTab extends StatelessWidget {
             children: [
               Icon(
                 type.icon,
-                size: 15.sp,
-                color: isSelected
-                    ? Colors.white
-                    : AppColorsTheme.textMutedColor(context),
+                size: 16.sp,
+                color: isSelected ? Colors.white : primaryOrange,
               ),
               SizedBox(width: 6.w),
               Flexible(
@@ -103,8 +112,8 @@ class _ProductTypeTab extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13.sp,
+                    fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
                     color: foreground,
                   ),
                 ),

@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
@@ -61,8 +61,8 @@ class ProductInfoBadge extends StatelessWidget {
   }
 }
 
-/// Product image with optional category and featured tags.
-class ProductHeroImage extends StatelessWidget {
+/// Product image with optional category and featured tags and smooth entrance scale/fade animation.
+class ProductHeroImage extends StatefulWidget {
   final String? imageUrl;
   final String? imageAlt;
   final String? categoryName;
@@ -77,68 +77,104 @@ class ProductHeroImage extends StatelessWidget {
   });
 
   @override
+  State<ProductHeroImage> createState() => _ProductHeroImageState();
+}
+
+class _ProductHeroImageState extends State<ProductHeroImage> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  );
+  late final Animation<double> _scaleAnimation = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+  late final Animation<double> _fadeAnimation = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeIn,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final image = imageUrl?.trim();
-    final category = categoryName?.trim();
+    final image = widget.imageUrl?.trim();
+    final category = widget.categoryName?.trim();
 
-    return Stack(
-      children: [
-        Container(
-          width: double.infinity,
-          height: 220.h,
-          decoration: BoxDecoration(
-            color: AppColorsTheme.cardBg(context),
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(color: AppColorsTheme.borderColor(context), width: 1.w),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-                blurRadius: 12.r,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20.r),
-            child: image == null || image.isEmpty
-                ? _ProductImagePlaceholder()
-                : Semantics(
-                    label: imageAlt,
-                    image: true,
-                    child: CachedNetworkImage(
-                      imageUrl: image,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => _ProductImagePlaceholder(),
-                    ),
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Stack(
+          children: [
+            Container(
+              width: double.infinity,
+              height: 220.h,
+              decoration: BoxDecoration(
+                color: AppColorsTheme.cardBg(context),
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: AppColorsTheme.borderColor(context), width: 1.w),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                    blurRadius: 16.r,
+                    offset: const Offset(0, 6),
                   ),
-          ),
-        ),
-        if (category != null && category.isNotEmpty)
-          Positioned(
-            top: 12.h,
-            left: 12.w,
-            right: isFeatured ? 88.w : 12.w,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: ProductInfoBadge.tinted(
-                icon: Icons.category_outlined,
-                label: category,
-                color: primaryOrange,
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20.r),
+                child: image == null || image.isEmpty
+                    ? _ProductImagePlaceholder()
+                    : Semantics(
+                        label: widget.imageAlt,
+                        image: true,
+                        child: CachedNetworkImage(
+                          imageUrl: image,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, _, _) => _ProductImagePlaceholder(),
+                        ),
+                      ),
               ),
             ),
-          ),
-        if (isFeatured)
-          Positioned(
-            top: 12.h,
-            right: 12.w,
-            child: ProductInfoBadge.tinted(
-              icon: Icons.star_rounded,
-              label: 'Featured'.tr,
-              color: warningYellow,
-            ),
-          ),
-      ],
+            if (category != null && category.isNotEmpty)
+              Positioned(
+                top: 12.h,
+                left: 12.w,
+                right: widget.isFeatured ? 88.w : 12.w,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: ProductInfoBadge.tinted(
+                    icon: Icons.category_outlined,
+                    label: category,
+                    color: primaryOrange,
+                  ),
+                ),
+              ),
+            if (widget.isFeatured)
+              Positioned(
+                top: 12.h,
+                right: 12.w,
+                child: ProductInfoBadge.tinted(
+                  icon: Icons.star_rounded,
+                  label: 'Featured'.tr,
+                  color: warningYellow,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

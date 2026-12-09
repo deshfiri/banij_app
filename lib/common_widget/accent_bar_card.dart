@@ -4,8 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/color.dart';
 import '../helpers/ui_helpers.dart';
 
-/// Brand card used across the business tools screens: card surface, soft
-/// orange outline and glow, and an orange bar down the left side (clipped to
 /// the rounded corners). [highlighted] gives a solid orange outline and a
 /// stronger glow (e.g. the default address or the latest verification).
 class AccentBarCard extends StatelessWidget {
@@ -18,7 +16,6 @@ class AccentBarCard extends StatelessWidget {
   final bool highlighted;
   final double radius;
 
-  /// Bar colour; defaults to orange. A muted colour suits inactive items.
   final Color? barColor;
 
   const AccentBarCard({

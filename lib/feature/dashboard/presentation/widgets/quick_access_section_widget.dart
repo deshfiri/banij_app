@@ -143,10 +143,9 @@ class DashboardSectionHeader extends StatelessWidget {
   }
 }
 
-class QuickAccessTile extends StatelessWidget {
+class QuickAccessTile extends StatefulWidget {
   final String title;
   final String iconAsset;
-
   final VoidCallback? onTap;
 
   const QuickAccessTile({
@@ -157,39 +156,51 @@ class QuickAccessTile extends StatelessWidget {
   });
 
   @override
+  State<QuickAccessTile> createState() => _QuickAccessTileState();
+}
+
+class _QuickAccessTileState extends State<QuickAccessTile> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.94 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeInOut,
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 2.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
                 padding: EdgeInsets.all(9.w),
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppColorsTheme.innerCardBg(context)
-                      : primaryOrange.withValues(alpha: 0.12),
+                      : primaryOrange.withValues(alpha: _isPressed ? 0.22 : 0.12),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
                       color: primaryOrange.withValues(
-                        alpha: isDark ? 0.2 : 0.08,
+                        alpha: isDark ? 0.2 : (_isPressed ? 0.18 : 0.08),
                       ),
-                      blurRadius: 8.r,
-                      offset: const Offset(0, 3),
+                      blurRadius: _isPressed ? 4.r : 8.r,
+                      offset: Offset(0, _isPressed ? 1 : 3),
                     ),
                   ],
                 ),
                 child: Image.asset(
-                  iconAsset,
+                  widget.iconAsset,
                   width: 22.w,
                   height: 22.w,
                   fit: BoxFit.contain,
@@ -199,7 +210,7 @@ class QuickAccessTile extends StatelessWidget {
               ),
               UIHelper.verticalSpace(6.h),
               Text(
-                title,
+                widget.title,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
