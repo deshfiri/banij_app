@@ -4,27 +4,51 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../constants/color.dart';
 import 'onboarding_slide.dart';
 
-/// One carousel page: the poster in a floating card that has the poster's
-/// exact 4:5 shape, so the image fills it edge to edge with no letterbox
-/// bands. The card is as large as the page allows — width-limited on tall
-/// phones, height-limited on short ones — and stays centred.
+/// One static onboarding illustration view with a transparent background color blend overlay.
 class OnboardingSlideView extends StatelessWidget {
-  /// Poster assets are 1080 x 1350.
   static const double posterAspectRatio = 1080 / 1400;
 
   final OnboardingSlide slide;
-
-  /// Largest poster width (keeps tablets from blowing posters up).
   final double maxWidth;
 
   const OnboardingSlideView({super.key, required this.slide, this.maxWidth = 600});
 
   @override
   Widget build(BuildContext context) {
+    if (slide.isHeroBanner) {
+      return SizedBox.expand(
+        child: ShaderMask(
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                const Color(0xFFF8E9D3).withValues(alpha: 0.12),
+                Colors.transparent,
+                const Color(0xFFF8E9D3).withValues(alpha: 0.22),
+              ],
+            ).createShader(bounds);
+          },
+          blendMode: BlendMode.multiply,
+          child: Image.asset(
+            slide.imageAsset,
+            fit: BoxFit.contain,
+            alignment: Alignment.center,
+            filterQuality: FilterQuality.high,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => ColoredBox(
+              color: AppColorsTheme.cardBg(context),
+              child: Center(
+                child: Icon(Icons.image_not_supported_rounded, size: 56.sp, color: primaryOrange),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Padding(
-      // Small side gap between neighbouring cards; vertical room for the
-      // shadow. Fixed sizes so it behaves the same on every screen.
-      padding:  EdgeInsets.symmetric(horizontal: 7.h, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 7.h, vertical: 12.h),
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
@@ -38,8 +62,6 @@ class OnboardingSlideView extends StatelessWidget {
   }
 }
 
-/// Rounded poster with a layered soft shadow and a thin inner rim that
-/// separates the light poster from the cream page background.
 class _PosterCard extends StatelessWidget {
   final String imageAsset;
 
@@ -54,15 +76,12 @@ class _PosterCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
-          // Wide, soft brand glow (orange in both themes: a black shadow
-          // disappears on the dark navy page)…
           BoxShadow(
             color: primaryOrange.withValues(alpha: isDark ? 0.2 : 0.22),
             blurRadius: 32,
             spreadRadius: isDark ? 1 : 0,
             offset: const Offset(0, 12),
           ),
-          // …plus a tight contact shadow so the card reads as lifted.
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.06),
             blurRadius: 8,
@@ -75,17 +94,30 @@ class _PosterCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              imageAsset,
-              // Card and poster share the same ratio, so cover fills the card
-              // exactly without cropping (and without sub-pixel gaps).
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.medium,
-              gaplessPlayback: true,
-              errorBuilder: (_, _, _) => ColoredBox(
-                color: AppColorsTheme.cardBg(context),
-                child: Center(
-                  child: Icon(Icons.image_not_supported_rounded, size: 56.sp, color: primaryOrange),
+            // Transparent color blend overlay matching background color (#F8E9D3)
+            ShaderMask(
+              shaderCallback: (bounds) {
+                return LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFFF8E9D3).withValues(alpha: 0.08),
+                    Colors.transparent,
+                    const Color(0xFFF8E9D3).withValues(alpha: 0.18),
+                  ],
+                ).createShader(bounds);
+              },
+              blendMode: BlendMode.multiply,
+              child: Image.asset(
+                imageAsset,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => ColoredBox(
+                  color: AppColorsTheme.cardBg(context),
+                  child: Center(
+                    child: Icon(Icons.image_not_supported_rounded, size: 56.sp, color: primaryOrange),
+                  ),
                 ),
               ),
             ),

@@ -41,7 +41,13 @@ const String partnerNetworkIconAsset = "assets/icons/module_partner_network.png"
 const String addressesIconAsset = "assets/icons/module_addresses.png";
 
 // Onboarding illustrations
+const String onboImage = "assets/images/onboImage.png";
+const String onboImage2 = "assets/images/onboimage2.png";
+const String onboImage3 = "assets/images/onboimage3.png";
+const String foodieBikeGif = "assets/images/foodie_bike_full_orange (2).gif";
 const String onboardingGlobalImage = "assets/images/onboarding_global.png";
+const String onboardingStore = "assets/images/onboarding_store.png";
+const String onboardingLogistics = "assets/images/onboarding_logistics.png";
 const String onboardingPost1 = "assets/images/Banij_Facebook_Post-01.png";
 const String onboardingPost2 = "assets/images/Banij_Facebook_Post-02.png";
 const String onboardingPost3 = "assets/images/Banij_Facebook_Post-03.png";
