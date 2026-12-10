@@ -9,7 +9,7 @@ import '../../../../common_widget/custom_checkbox_tile.dart';
 import '../../../../common_widget/custom_field_label.dart';
 import '../../../../common_widget/custom_form_field.dart';
 import '../../../../common_widget/custom_password_field.dart';
-import '../../../../common_widget/gradient_button.dart';
+import '../../../../common_widget/animated_gradient_button.dart';
 import '../../../../common_widget/or_divider.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/all_routes.dart';
@@ -157,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             UIHelper.verticalSpace(20.h),
 
-            GradientButton(
+            AnimatedGradientButton(
               label: 'sign_in'.tr,
               trailingIcon: Icons.arrow_forward_rounded,
               isLoading: authProvider.isLoading,

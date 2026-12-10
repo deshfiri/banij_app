@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../../common_widget/animated_gradient_button.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/di.dart';
 import '../../../../helpers/ui_helpers.dart';
@@ -147,7 +148,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 24.w),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: _AnimatedGradientButton(
+                  child: AnimatedGradientButton(
                     label: (_currentPage == _slides.length - 1 ? 'get_started'.tr : 'continue'.tr).toUpperCase(),
                     height: 52,
                     fontSize: 15,
@@ -209,98 +210,6 @@ class _LanguageToggleState extends State<_LanguageToggle> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AnimatedGradientButton extends StatefulWidget {
-  final String label;
-  final VoidCallback onPressed;
-  final double height;
-  final double fontSize;
-
-  const _AnimatedGradientButton({
-    required this.label,
-    required this.onPressed,
-    this.height = 52,
-    this.fontSize = 15,
-  });
-
-  @override
-  State<_AnimatedGradientButton> createState() => _AnimatedGradientButtonState();
-}
-
-class _AnimatedGradientButtonState extends State<_AnimatedGradientButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 3),
-  )..repeat(reverse: true);
-
-  late final Animation<Color?> _colorAnimation1 = ColorTween(
-    begin: primaryOrange,
-    end: const Color(0xFFE50914),
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-  late final Animation<Color?> _colorAnimation2 = ColorTween(
-    begin: secondaryOrange,
-    end: const Color(0xFFF59E0B),
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(28.r);
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Container(
-          width: double.infinity,
-          height: widget.height.h,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                _colorAnimation1.value ?? primaryOrange,
-                _colorAnimation2.value ?? secondaryOrange,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: radius,
-            boxShadow: [
-              BoxShadow(
-                color: (_colorAnimation1.value ?? primaryOrange).withValues(alpha: 0.4),
-                blurRadius: 18.r,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: widget.onPressed,
-              borderRadius: radius,
-              child: Center(
-                child: Text(
-                  widget.label,
-                  style: TextStyle(
-                    fontSize: widget.fontSize.sp,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.2,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

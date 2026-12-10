@@ -14,6 +14,7 @@ import '../../../../../providers/dashboard_provider.dart';
 import '../../../model/onboarding_model.dart';
 import '../approval_status_card_widget.dart';
 import '../dashboard_card_decoration.dart';
+import '../dashboard_shimmer.dart';
 import '../package_selection_widget.dart';
 import '../status_card_widget.dart';
 import 'account_setup_header.dart';
@@ -43,7 +44,7 @@ class AccountSetupView extends StatelessWidget {
 
     if (!provider.isSetupLoaded) {
       return provider.isRefreshingSetup
-          ? const Center(child: CircularProgressIndicator(color: primaryOrange))
+          ? const DashboardShimmer()
           : _LoadFailedView(onRetry: provider.refreshAccountSetup);
     }
 

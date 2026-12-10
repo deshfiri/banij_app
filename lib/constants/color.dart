@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 // Primary Brand Colors
-const Color lightBackground = Color(0xFFFFF8F5);
+const Color lightBackground = Color(0xFFF8E9D3);
 
 // Dark theme: a deep navy-charcoal page with cards one step lighter and
 // raised elements one more step up, so surfaces separate by tone rather
@@ -18,12 +18,12 @@ const Color darkShimmerHighlight = Color(0xFF36384F);
 const Color darkControlOutline = Color(0xFF5C5F7E);
 const Color darkSwitchTrackOff = Color(0xFF3A3C56);
 const Color darkSwitchThumbOff = Color(0xFFA4A7BF);
-const Color lightControlOutline = Color(0xFFCBD5E1);
+const Color lightControlOutline = Color(0xFFD4BA95);
 
-const Color cardBorderColor = Color(0xFFE2E8F0);
+const Color cardBorderColor = Color(0xFFE5CCAA);
 const Color darkCardBorderColor = Color(0xFF30324A);
 
-const Color inputFillColor = Color(0xFFFFFFFF);
+const Color inputFillColor = Color(0xFFFFFBF4);
 
 /// Dark card surface (kept under its old name; `AppColorsTheme.cardBg`).
 const Color darkInputFillColor = darkSurface;
@@ -71,19 +71,19 @@ class AppColorsTheme {
 
   static Color cardBg(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkInputFillColor : inputFillColor;
+    return isDark ? darkInputFillColor : const Color(0xFFFFFBF4);
   }
 
   static Color innerCardBg(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkSurfaceRaised : const Color(0xFFF1F5F9);
+    return isDark ? darkSurfaceRaised : const Color(0xFFF1DFC3);
   }
 
   /// Text-field fill: white in light mode, a recessed tone in dark mode so a
   /// field still reads as a field on a card.
   static Color inputFill(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkInputFill : inputFillColor;
+    return isDark ? darkInputFill : const Color(0xFFFFFBF4);
   }
 
   /// Outline of an unchecked checkbox / unselected radio.
@@ -95,12 +95,12 @@ class AppColorsTheme {
   /// Loading-shimmer colours that sit naturally on the page.
   static Color shimmerBase(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkShimmerBase : const Color(0xFFE0E0E0);
+    return isDark ? darkShimmerBase : const Color(0xFFE8D4B8);
   }
 
   static Color shimmerHighlight(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkShimmerHighlight : const Color(0xFFF5F5F5);
+    return isDark ? darkShimmerHighlight : const Color(0xFFFDF7EE);
   }
 
   static Color borderColor(BuildContext context) {
