@@ -3,17 +3,23 @@ import 'package:flutter/foundation.dart';
 import 'dashboard_order_stages.dart';
 import 'dashboard_spend_summary.dart';
 
-/// Shows sample spending and orders on the dashboard when the account has
-/// none yet, so the charts can be shown in a design demo.
+/// Shows sample spending and orders on the dashboard (the home card and
+/// the Spending & orders screen) wherever the account's own figures would
+/// leave a section empty, so every chart can be seen while testing the
+/// design.
 ///
-/// On in debug builds, off in release builds. Override either way with
-/// `flutter run --dart-define=DEMO_DASHBOARD=true` (or `=false`).
-const bool kDashboardDemo = bool.fromEnvironment('DEMO_DASHBOARD', defaultValue: kDebugMode);
+/// On in debug and profile builds, off in release builds. Override either
+/// way with `--dart-define=DEMO_DASHBOARD=true` (or `=false`), e.g.
+/// `flutter build apk --dart-define=DEMO_DASHBOARD=true` for a test APK.
+const bool kDashboardDemo = bool.fromEnvironment('DEMO_DASHBOARD', defaultValue: !kReleaseMode);
 
-/// [real] when anything was paid (or the demo is off); otherwise six
-/// months of sample spending ending this month.
-DashboardSpendSummary spendOrDemo(DashboardSpendSummary real, {DateTime? now}) =>
-    kDashboardDemo && !real.hasSpend ? demoSpendSummary(now: now) : real;
+/// [real] when it fills every section — something paid, monthly figures
+/// and a breakdown — or the demo is off; otherwise six months of sample
+/// spending ending this month.
+DashboardSpendSummary spendOrDemo(DashboardSpendSummary real, {DateTime? now}) {
+  final complete = real.hasSpend && real.points.any((p) => p.value > 0) && real.slices.isNotEmpty;
+  return kDashboardDemo && !complete ? demoSpendSummary(now: now) : real;
+}
 
 /// [real] when it has orders (or the demo is off); otherwise sample orders.
 /// Null hides the card.
