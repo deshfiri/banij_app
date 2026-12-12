@@ -17,9 +17,10 @@ class _NavTab {
   const _NavTab(this.index, this.labelKey, {this.icon, this.activeIcon, this.iconData, this.activeIconData});
 }
 
-/// Floating Glassmorphism Bottom Navigation Bar with solid crisp background surface,
-/// floating stadium pill shape, orange glass border, soft active tab glass pills,
-/// and an unclipped floating liquid center action button.
+/// Full-width bottom bar on the card surface with a hairline top border:
+/// Dashboard and Finance, the orange quick-action circle in the middle,
+/// then Business (Operations for suppliers) and Account. The active tab
+/// shows its filled icon and label in brand orange.
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -72,71 +73,47 @@ class CustomBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     _precacheIcons(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navRadius = BorderRadius.circular(40.r);
 
     Widget tab(_NavTab t) => Expanded(
       child: _NavItem(tab: t, isActive: currentIndex == t.index, onTap: () => onTap(t.index)),
     );
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 10.h),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColorsTheme.cardBg(context),
+        border: Border(
+          top: BorderSide(color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.18)),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+            blurRadius: 12.r,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
         child: SizedBox(
-          height: 70.h,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.bottomCenter,
-            children: [
-              // Solid Crisp Background Bar
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 60.h,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColorsTheme.cardBg(context),
-                    borderRadius: navRadius,
-                    border: Border.all(
-                      color: isDark
-                          ? darkCardBorderColor
-                          : primaryOrange.withValues(alpha: 0.22),
-                      width: 1.2.w,
+          height: 62.h,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14.w),
+            child: Row(
+              children: [
+                ..._leftTabs.map(tab),
+                Expanded(
+                  child: Center(
+                    child: _QuickActionButton(
+                      icon: isSupplier ? null : Icons.add_circle_outline_rounded,
+                      semanticLabel: (isSupplier ? 'Quick action' : 'security').tr,
+                      onTap: () => onTap(quickActionIndex),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(
-                          alpha: isDark ? 0.35 : 0.08,
-                        ),
-                        blurRadius: 16.r,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  padding: EdgeInsets.fromLTRB(6.w, 3.h, 6.w, 3.h),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      ..._leftTabs.map(tab),
-                      const Expanded(child: SizedBox.shrink()),
-                      tab(isSupplier ? _operationsTab : _businessTab),
-                      tab(_accountTab),
-                    ],
                   ),
                 ),
-              ),
-
-              // Unclipped Floating Center Quick Action Button (Settings / Plus)
-              Positioned(
-                top: 0,
-                child: _QuickActionButton(
-                  icon: isSupplier ? null : Icons.settings_rounded,
-                  semanticLabel: (isSupplier ? 'Quick action' : 'security').tr,
-                  onTap: () => onTap(quickActionIndex),
-                ),
-              ),
-            ],
+                tab(isSupplier ? _operationsTab : _businessTab),
+                tab(_accountTab),
+              ],
+            ),
           ),
         ),
       ),
@@ -153,80 +130,45 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final inactiveColor = AppColorsTheme.textMutedColor(context);
-    final activeColor = primaryOrange;
+    final color = isActive ? primaryOrange : AppColorsTheme.textMutedColor(context);
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Center(
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-          padding: EdgeInsets.fromLTRB(isActive ? 10.w : 6.w, 4.h, isActive ? 10.w : 6.w, 3.h),
-          decoration: BoxDecoration(
-            color: isActive
-                ? (isDark
-                    ? primaryOrange.withValues(alpha: 0.22)
-                    : primaryOrange.withValues(alpha: 0.12))
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(22.r),
-            border: isActive
-                ? Border.all(
-                    color: primaryOrange.withValues(alpha: isDark ? 0.35 : 0.22),
-                    width: 1.w,
-                  )
-                : null,
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: tab.iconData != null
-                      ? Icon(
-                          isActive ? (tab.activeIconData ?? tab.iconData) : tab.iconData,
-                          key: ValueKey(isActive),
-                          size: 20.w,
-                          color: isActive ? activeColor : inactiveColor,
-                        )
-                      : Image.asset(
-                          isActive ? tab.activeIcon! : tab.icon!,
-                          key: ValueKey(isActive),
-                          width: 19.w,
-                          height: 19.w,
-                          color: isActive ? activeColor : inactiveColor,
-                          excludeFromSemantics: true,
-                        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: tab.iconData != null
+                    ? Icon(
+                        isActive ? (tab.activeIconData ?? tab.iconData) : tab.iconData,
+                        key: ValueKey(isActive),
+                        size: 21.w,
+                        color: color,
+                      )
+                    : Image.asset(
+                        isActive ? tab.activeIcon! : tab.icon!,
+                        key: ValueKey(isActive),
+                        width: 20.w,
+                        height: 20.w,
+                        color: color,
+                        excludeFromSemantics: true,
+                      ),
+              ),
+              SizedBox(height: 4.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 2.w),
+                child: Text(
+                  tab.labelKey.tr,
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w500, color: color),
                 ),
-                SizedBox(height: 2.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 2.w),
-                  child: Text(
-                    tab.labelKey.tr,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 10.5.sp,
-                      fontWeight: isActive ? FontWeight.w900 : FontWeight.w600,
-                      color: isActive ? activeColor : inactiveColor,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: isActive ? 16.w : 0,
-                  height: 2.h,
-                  decoration: BoxDecoration(
-                    color: isActive ? activeColor : Colors.transparent,
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -234,6 +176,7 @@ class _NavItem extends StatelessWidget {
   }
 }
 
+/// The orange circle in the middle of the bar.
 class _QuickActionButton extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
@@ -243,14 +186,12 @@ class _QuickActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        width: 52.r,
-        height: 52.r,
+        width: 44.r,
+        height: 44.r,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -259,24 +200,20 @@ class _QuickActionButton extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          border: Border.all(
-            color: isDark ? const Color(0xFF0F172A) : Colors.white,
-            width: 3.5.w,
-          ),
           boxShadow: [
             BoxShadow(
-              color: primaryOrange.withValues(alpha: 0.5),
-              blurRadius: 16.r,
-              offset: const Offset(0, 5),
+              color: primaryOrange.withValues(alpha: 0.35),
+              blurRadius: 12.r,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: icon != null
-            ? Icon(icon, size: 24.w, color: Colors.white, semanticLabel: semanticLabel)
+            ? Icon(icon, size: 22.w, color: Colors.white, semanticLabel: semanticLabel)
             : Image.asset(
                 navPlusIcon,
-                width: 20.w,
-                height: 20.w,
+                width: 18.w,
+                height: 18.w,
                 color: Colors.white,
                 semanticLabel: semanticLabel,
               ),

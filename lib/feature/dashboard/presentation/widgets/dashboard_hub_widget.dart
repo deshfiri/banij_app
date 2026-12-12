@@ -17,6 +17,7 @@ import '../../model/dashboard_spend_summary.dart';
 import 'dashboard_hero_header.dart';
 import 'dashboard_home/dashboard_attention_card.dart';
 import 'dashboard_home/dashboard_balance_panel.dart';
+import 'dashboard_home/dashboard_home_hero.dart';
 import 'dashboard_home/dashboard_overview_card.dart';
 import 'dashboard_home/dashboard_product_banners.dart';
 import 'quick_access_section_widget.dart';
@@ -72,7 +73,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
               padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
               child: _attention(context, standing!),
             ),
-          UIHelper.verticalSpace(4.h),
+          UIHelper.verticalSpace(18.h),
           const QuickAccessSectionWidget(),
           DashboardOverviewCard(
             spend: spend,
@@ -101,7 +102,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
         final fullName = account?.trim() ?? '';
         final name = fullName.isNotEmpty ? fullName : (greeting?.name ?? '').trim();
 
-        return DashboardHeroHeader(
+        return DashboardHomeHero(
           greeting: GreetingPeriod.resolve(greeting?.period),
           title: name.isEmpty ? 'dashboard'.tr : name,
           statusLabel: standing?.label?.tr,
@@ -125,6 +126,8 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
               caption: months == null ? 'Settled payments'.tr : 'dash_last_months'.trParams({'months': '$months'}),
               iconAsset: paidMediaIconAsset,
               onTap: () => InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
+              actionLabel: 'dash_add_money'.tr,
+              onAction: () => Navigator.pushNamed(context, Routes.walletScreen),
             ),
           ),
         );

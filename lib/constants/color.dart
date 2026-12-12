@@ -63,6 +63,11 @@ const Color purpleAccentLight = Color(0xFFF7F0FF);
 const Color heroDarkStart = Color(0xFF2B2D45);
 const Color heroDarkEnd = Color(0xFF202134);
 
+// Dashboard home hero in light mode: bright orange top-left deepening to
+// red-orange bottom-right.
+const Color heroHomeStart = Color(0xFFFF7E1A);
+const Color heroHomeEnd = Color(0xFFFF5600);
+
 // Payment Brand Colors
 const Color bkashPink = Color(0xFFE2136E);
 const Color nagadRed = Color(0xFFED1C24);
@@ -121,6 +126,13 @@ class AppColorsTheme {
   static List<Color> heroGradient(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return isDark ? const [heroDarkStart, heroDarkEnd] : const [primaryOrange, secondaryOrange];
+  }
+
+  /// The dashboard home's hero: deeper orange than [heroGradient] in light
+  /// mode, the same slate in dark mode.
+  static List<Color> homeHeroGradient(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark ? const [heroDarkStart, heroDarkEnd] : const [heroHomeStart, heroHomeEnd];
   }
 
   static Color textMutedColor(BuildContext context) {

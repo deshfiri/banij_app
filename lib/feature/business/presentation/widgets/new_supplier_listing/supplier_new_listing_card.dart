@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 
-/// A titled card of the new listing form holding its fields.
 class SupplierNewListingCard extends StatelessWidget {
   final String title;
   final List<Widget> children;

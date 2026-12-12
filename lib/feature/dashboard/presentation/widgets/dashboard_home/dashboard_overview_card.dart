@@ -38,12 +38,12 @@ class DashboardOverviewCard extends StatelessWidget {
     final noMotion = MediaQuery.disableAnimationsOf(context);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DashboardSectionHeader(title: 'dash_spending_title'.tr, actionLabel: 'dash_details'.tr, onAction: onDetails),
-          UIHelper.verticalSpace(10.h),
+          UIHelper.verticalSpace(5.h),
           AnimateIfVisible(
             // A new key per set of figures plays the animation again.
             key: ValueKey('dashboard-overview-${spend.total}-${spend.points.length}-${orders?.placed}'),
@@ -86,12 +86,12 @@ class _AnimatedCard extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: Ink(
-            decoration: DashboardCardDecoration.of(context, radius: 22),
+            decoration: DashboardCardDecoration.of(context, radius: DashboardCardDecoration.homeRadius),
             child: InkWell(
               onTap: onDetails,
-              borderRadius: BorderRadius.circular(22.r),
+              borderRadius: BorderRadius.circular(DashboardCardDecoration.homeRadius.r),
               child: Padding(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 14.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -153,7 +153,7 @@ class _SpendRow extends StatelessWidget {
             children: [
               Text(
                 'Total paid'.tr,
-                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: muted),
+                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w400, color: muted),
               ),
               UIHelper.verticalSpace(3.h),
               FittedBox(
@@ -162,9 +162,9 @@ class _SpendRow extends StatelessWidget {
                 child: Text(
                   total,
                   style: TextStyle(
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.4,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
                     fontFeatures: const [FontFeature.tabularFigures()],
                     color: AppColorsTheme.textMainColor(context),
                   ),
@@ -175,14 +175,14 @@ class _SpendRow extends StatelessWidget {
                 opacity: motionStep(t, 0.3, 0.7),
                 child: Row(
                   children: [
-                    Icon(Icons.calendar_today_rounded, size: 11.sp, color: primaryOrange),
+                    Icon(Icons.calendar_today_outlined, size: 12.sp, color: primaryOrange),
                     UIHelper.horizontalSpace(4.w),
                     Flexible(
                       child: Text(
                         caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600, color: muted),
+                        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w400, color: muted),
                       ),
                     ),
                   ],
@@ -393,8 +393,8 @@ class _MiniStat extends StatelessWidget {
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w500,
                   fontFeatures: const [FontFeature.tabularFigures()],
                   color: color,
                 ),
@@ -408,7 +408,7 @@ class _MiniStat extends StatelessWidget {
                 maxLines: 1,
                 style: TextStyle(
                   fontSize: 10.5.sp,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w400,
                   color: AppColorsTheme.textMutedColor(context),
                 ),
               ),

@@ -7,6 +7,10 @@ import '../../../../constants/color.dart';
 class DashboardCardDecoration {
   DashboardCardDecoration._();
 
+  /// Corner radius of the cards on the dashboard home (Quick Access,
+  /// Spending overview).
+  static const double homeRadius = 14;
+
   static BoxDecoration of(BuildContext context, {double radius = 20}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(

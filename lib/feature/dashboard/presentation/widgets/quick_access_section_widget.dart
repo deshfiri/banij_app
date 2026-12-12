@@ -45,7 +45,7 @@ class QuickAccessSectionWidget extends StatelessWidget {
     ];
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -54,10 +54,10 @@ class QuickAccessSectionWidget extends StatelessWidget {
             actionLabel: 'See All'.tr,
             onAction: () => AllModulesScreen.open(context),
           ),
-          UIHelper.verticalSpace(10.h),
+          UIHelper.verticalSpace(5.h),
           Container(
-            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
-            decoration: DashboardCardDecoration.of(context, radius: 22),
+            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
+            decoration: DashboardCardDecoration.of(context, radius: DashboardCardDecoration.homeRadius),
             child: Row(
               children: [
                 for (final tile in tiles)
@@ -105,7 +105,7 @@ class DashboardSectionHeader extends StatelessWidget {
             title,
             style: TextStyle(
               fontSize: 16.sp,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w500,
               color: AppColorsTheme.textMainColor(context),
             ),
             maxLines: 1,
@@ -124,7 +124,7 @@ class DashboardSectionHeader extends StatelessWidget {
                     actionLabel!,
                     style: TextStyle(
                       fontSize: 12.5.sp,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w500,
                       color: actionColor,
                     ),
                   ),
@@ -216,7 +216,7 @@ class _QuickAccessTileState extends State<QuickAccessTile> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11.sp,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                   color: AppColorsTheme.textMainColor(context),
                 ),
               ),

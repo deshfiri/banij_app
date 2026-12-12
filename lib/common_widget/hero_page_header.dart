@@ -304,26 +304,32 @@ class HeroIconButton extends StatelessWidget {
   final int badgeCount;
   final String? tooltip;
 
+  /// Rounded square instead of a circle (the dashboard home's top bar).
+  final bool square;
+
   const HeroIconButton({
     super.key,
     required this.icon,
     required this.onTap,
     this.badgeCount = 0,
     this.tooltip,
+    this.square = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final scale = heroScale(context);
     final size = 40 * scale;
+    final side = BorderSide(color: Colors.white.withValues(alpha: square ? 0.22 : 0.32));
+    final ShapeBorder shape = square
+        ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12 * scale), side: side)
+        : CircleBorder(side: side);
     final button = Material(
       color: Colors.white.withValues(alpha: 0.18),
-      shape: CircleBorder(
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.32)),
-      ),
+      shape: shape,
       child: InkWell(
         onTap: onTap,
-        customBorder: const CircleBorder(),
+        customBorder: shape,
         child: SizedBox(
           width: size,
           height: size,
@@ -345,7 +351,7 @@ class HeroIconButton extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: square ? const Color(0xFFFFF0D9) : Colors.white,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: primaryOrange, width: 1.2),
               ),

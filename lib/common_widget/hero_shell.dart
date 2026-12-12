@@ -13,54 +13,70 @@ import 'hero_page_header.dart';
 /// Gradient frame of a tab / dashboard hero: brand gradient (orange in
 /// light mode, navy in dark), rounded bottom, soft shadow, two decorative
 /// circles, light status-bar icons and the standard side padding.
+///
+/// With [sheetBelow] the hero instead runs [sheetRadius] further down and
+/// is cut away there by the rounded top of the page below, so the page
+/// reads as a sheet laid over the hero (the dashboard home).
 class HeroSurface extends StatelessWidget {
   final Widget child;
+  final bool sheetBelow;
 
-  const HeroSurface({super.key, required this.child});
+  /// Gradient colours; [AppColorsTheme.heroGradient] when null.
+  final List<Color>? colors;
+
+  const HeroSurface({super.key, required this.child, this.sheetBelow = false, this.colors});
 
   /// Space above and below the content, inside the safe area.
   static const double topPadding = 2;
   static const double bottomPadding = 14;
+
+  /// Top-corner radius of the [sheetBelow] page, unscaled.
+  static const double sheetRadius = 30;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = heroScale(context);
     final side = heroSidePadding(context);
+    final sheet = sheetBelow ? sheetRadius * scale : 0.0;
+
+    final surface = Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: colors ?? AppColorsTheme.heroGradient(context),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: sheetBelow ? null : const BorderRadius.vertical(bottom: Radius.circular(28)),
+        boxShadow: sheetBelow
+            ? null
+            : [
+                BoxShadow(
+                  color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.25),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(top: -60, right: -40, child: _circle(180 * scale, 0.08)),
+          Positioned(bottom: 30 + sheet, left: -50, child: _circle(120 * scale, 0.06)),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(side, topPadding, side, bottomPadding + sheet),
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: AppColorsTheme.heroGradient(context),
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-          boxShadow: [
-            BoxShadow(
-              color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.25),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Positioned(top: -60, right: -40, child: _circle(180 * scale, 0.08)),
-            Positioned(bottom: 30, left: -50, child: _circle(120 * scale, 0.06)),
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(side, topPadding, side, bottomPadding),
-                child: child,
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: sheetBelow ? ClipPath(clipper: _SheetTopClipper(sheet), child: surface) : surface,
     );
   }
 
@@ -73,9 +89,39 @@ class HeroSurface extends StatelessWidget {
       );
 }
 
+/// The hero's outline above a page sheet whose rounded top corners
+/// ([radius]) start [radius] above the hero's bottom: only the two corner
+/// pieces beside the sheet reach the bottom edge.
+class _SheetTopClipper extends CustomClipper<Path> {
+  final double radius;
+
+  const _SheetTopClipper(this.radius);
+
+  @override
+  Path getClip(Size size) {
+    final r = radius;
+    final w = size.width;
+    final h = size.height;
+    return Path()
+      ..moveTo(0, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h)
+      ..arcToPoint(Offset(w - r, h - r), radius: Radius.circular(r), clockwise: false)
+      ..lineTo(r, h - r)
+      ..arcToPoint(Offset(0, h), radius: Radius.circular(r), clockwise: false)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_SheetTopClipper oldClipper) => oldClipper.radius != radius;
+}
+
 /// Top bar of the tab / dashboard heroes, always 44 (scaled) tall: back or
 /// menu on the left, the white logo centred, the bell with the unread
 /// count and (when [onProfile] is set) the initials avatar on the right.
+///
+/// With [logoBesideLeading] (the dashboard home) the logo sits right after
+/// the menu button and the buttons are rounded squares.
 class HeroTopBar extends StatelessWidget {
   final VoidCallback? onMenu;
 
@@ -87,6 +133,7 @@ class HeroTopBar extends StatelessWidget {
 
   /// Null hides the avatar (e.g. on the Account tab itself).
   final VoidCallback? onProfile;
+  final bool logoBesideLeading;
 
   const HeroTopBar({
     super.key,
@@ -96,6 +143,7 @@ class HeroTopBar extends StatelessWidget {
     required this.onNotifications,
     this.avatarName = '',
     this.onProfile,
+    this.logoBesideLeading = false,
   });
 
   static double heightOf(BuildContext context) => 44 * heroScale(context);
@@ -103,35 +151,58 @@ class HeroTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = heroScale(context);
+    final square = logoBesideLeading;
     final leading = onBack != null
-        ? HeroIconButton(icon: Icons.arrow_back_rounded, tooltip: 'back'.tr, onTap: onBack!)
-        : (onMenu != null ? HeroIconButton(icon: Icons.menu_rounded, tooltip: 'menu'.tr, onTap: onMenu!) : null);
+        ? HeroIconButton(icon: Icons.arrow_back_rounded, tooltip: 'back'.tr, onTap: onBack!, square: square)
+        : (onMenu != null
+            ? HeroIconButton(icon: Icons.menu_rounded, tooltip: 'menu'.tr, onTap: onMenu!, square: square)
+            : null);
+    final logo = Image.asset(
+      whiteLogo,
+      height: 28 * scale,
+      width: 98 * scale,
+      fit: BoxFit.contain,
+      alignment: logoBesideLeading ? Alignment.centerLeft : Alignment.center,
+    );
+    final trailing = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HeroIconButton(
+          icon: Icons.notifications_none_rounded,
+          tooltip: 'notifications'.tr,
+          badgeCount: unreadCount,
+          onTap: onNotifications,
+          square: square,
+        ),
+        if (onProfile != null) ...[
+          SizedBox(width: 8 * scale),
+          HeroAvatar(name: avatarName, onTap: onProfile),
+        ],
+      ],
+    );
+
+    if (logoBesideLeading) {
+      return SizedBox(
+        height: heightOf(context),
+        child: Row(
+          children: [
+            if (leading != null) ...[leading, SizedBox(width: 14 * scale)],
+            logo,
+            const Spacer(),
+            trailing,
+          ],
+        ),
+      );
+    }
 
     return SizedBox(
       height: heightOf(context),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Image.asset(whiteLogo, height: 28 * scale, width: 98 * scale, fit: BoxFit.contain),
+          logo,
           if (leading != null) Align(alignment: Alignment.centerLeft, child: leading),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                HeroIconButton(
-                  icon: Icons.notifications_none_rounded,
-                  tooltip: 'notifications'.tr,
-                  badgeCount: unreadCount,
-                  onTap: onNotifications,
-                ),
-                if (onProfile != null) ...[
-                  SizedBox(width: 8 * scale),
-                  HeroAvatar(name: avatarName, onTap: onProfile),
-                ],
-              ],
-            ),
-          ),
+          Align(alignment: Alignment.centerRight, child: trailing),
         ],
       ),
     );

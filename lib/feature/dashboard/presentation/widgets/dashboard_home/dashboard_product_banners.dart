@@ -6,6 +6,7 @@ import '../../../../../constants/color.dart';
 import '../../../../../constants/image_const.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../products_screen.dart';
+import '../dashboard_card_decoration.dart';
 import '../quick_access_section_widget.dart';
 
 /// The catalogue and the partner's own products as two image banners.
@@ -15,12 +16,12 @@ class DashboardProductBanners extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DashboardSectionHeader(title: 'hub_products'.tr),
-          UIHelper.verticalSpace(10.h),
+          UIHelper.verticalSpace(5.h),
           Row(
             children: [
               Expanded(
@@ -59,7 +60,7 @@ class _ProductBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(18.r);
+    final radius = BorderRadius.circular(DashboardCardDecoration.homeRadius.r);
 
     return AspectRatio(
       aspectRatio: _aspectRatio,
