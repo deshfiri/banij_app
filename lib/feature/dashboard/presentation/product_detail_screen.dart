@@ -509,7 +509,7 @@ class _ProductDetailHeroHeader extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18 * scale,
                         height: 1.2,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -0.2,
                         color: Colors.white,
                       ),

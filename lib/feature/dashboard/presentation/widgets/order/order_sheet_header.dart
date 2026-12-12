@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
+import '../../../../../common_widget/hero_style.dart';
 
 /// Hero-gradient header for order sheets: drag handle, title, optional
 /// subtitle, trailing actions, and an optional [bottom] slot.
@@ -29,7 +30,7 @@ class OrderSheetHero extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(20.w, 10.h, 16.w, 18.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
+          colors: HeroStyle.gradient(context),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

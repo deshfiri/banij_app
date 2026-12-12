@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color.dart';
 import '../helpers/ui_helpers.dart';
+import 'hero_style.dart';
 
 /// the rounded corners). [highlighted] gives a solid orange outline and a
 /// stronger glow (e.g. the default address or the latest verification).
@@ -198,7 +199,7 @@ class BrandHeroCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
+          colors: HeroStyle.gradient(context),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

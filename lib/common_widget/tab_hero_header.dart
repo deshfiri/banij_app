@@ -9,6 +9,7 @@ import '../networks/api_access.dart';
 import '../providers/notification_provider.dart';
 import 'hero_page_header.dart';
 import 'hero_shell.dart';
+import 'hero_style.dart';
 
 /// Header of the bottom-nav tabs (Finance, Business, Account) for both
 /// roles. Same frame and top bar as the dashboard (menu or back, logo,
@@ -112,7 +113,7 @@ class TabHeroHeader extends StatelessWidget {
                           style: TextStyle(
                             fontSize: titleSize,
                             height: 1.25,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: HeroStyle.partner ? FontWeight.w600 : FontWeight.w900,
                             letterSpacing: -0.2,
                             color: Colors.white,
                           ),

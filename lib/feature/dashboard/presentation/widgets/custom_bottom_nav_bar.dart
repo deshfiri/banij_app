@@ -104,7 +104,7 @@ class CustomBottomNavBar extends StatelessWidget {
                 Expanded(
                   child: Center(
                     child: _QuickActionButton(
-                      icon: isSupplier ? null : Icons.add_circle_outline_rounded,
+                      icon: isSupplier ? null : Icons.settings_rounded,
                       semanticLabel: (isSupplier ? 'Quick action' : 'security').tr,
                       onTap: () => onTap(quickActionIndex),
                     ),

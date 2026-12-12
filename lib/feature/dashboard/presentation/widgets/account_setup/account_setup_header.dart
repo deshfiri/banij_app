@@ -6,6 +6,7 @@ import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../dashboard_card_decoration.dart';
 import '../dynamic_step_indicator.dart';
+import '../../../../../common_widget/hero_style.dart';
 
 /// Account setup top: hero gradient with the page title and a "Step x of 5"
 /// pill, plus a floating card holding the step progress.
@@ -38,7 +39,7 @@ class AccountSetupHeader extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: AppColorsTheme.heroGradient(context),
+                colors: HeroStyle.gradient(context),
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),

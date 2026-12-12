@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
 import 'drawer/drawer_menu_config.dart';
 import 'drawer/drawer_menu_tile.dart';
 import 'drawer/drawer_profile_header.dart';
 import 'drawer/logout_confirmation_dialog.dart';
+import '../../../../common_widget/hero_style.dart';
 
 /// Navigation drawer with full primary orange gradient background theme.
 class SupplierDrawerWidget extends StatelessWidget {
@@ -49,7 +49,7 @@ class SupplierDrawerWidget extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: AppColorsTheme.heroGradient(context),
+            colors: HeroStyle.gradient(context),
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

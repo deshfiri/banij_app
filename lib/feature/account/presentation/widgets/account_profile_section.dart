@@ -14,6 +14,7 @@ import '../../../../providers/account_provider.dart';
 import '../../../dashboard/model/current_user_model.dart';
 import '../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
 import 'account_ui.dart';
+import '../../../../common_widget/hero_style.dart';
 
 /// Account › Profile: a profile card (cover, initials avatar, name, email,
 /// status and roles, "Edit profile"), personal information (name, email,
@@ -353,7 +354,7 @@ class _ProfileHeaderCard extends StatelessWidget {
             height: coverHeight,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: AppColorsTheme.heroGradient(context),
+                colors: HeroStyle.gradient(context),
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),

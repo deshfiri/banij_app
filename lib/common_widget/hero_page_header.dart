@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../constants/color.dart';
 import '../constants/image_const.dart';
+import 'hero_shell.dart';
+import 'hero_style.dart';
 
 /// Size factor for hero headers: 1.0 on a 390-wide phone, a little smaller
 /// on small phones and capped on tablets, so headers stay proportionate
@@ -52,10 +54,14 @@ const double _kHeroTitleSize = 20;
 const double _kHeroSubtitleSize = 12;
 
 /// The standard header for every screen except the dashboards: brand
-/// gradient (orange in light mode, navy in dark) with rounded bottom
-/// corners; a top bar with a round back button, the white Banij logo in the
-/// centre and an optional [trailing] action; then the [title] (with an
-/// optional [badge]) and up to two lines of [subtitle].
+/// gradient (orange in light mode, navy in dark); a top bar with the back
+/// button, the white Banij logo and an optional [trailing] action; then the
+/// [title] (with an optional [badge]) and up to two lines of [subtitle].
+///
+/// Partner screens get the partner dashboard's look ([HeroStyle]): deep
+/// orange, rounded-square buttons, the logo beside the back button and the
+/// page sheet's rounded top below. Supplier screens keep the round buttons,
+/// centred logo and rounded header bottom.
 ///
 /// The title block has a fixed height, so every header is the same size
 /// whatever the subtitle length. [bottom] (e.g. a search row) is added
@@ -97,10 +103,65 @@ class HeroPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = scaleOverride ?? heroScale(context);
-    final titleSize = _kHeroTitleSize * scale;
-    final subtitleSize = _kHeroSubtitleSize * scale;
-    final textBlockHeight = _heroTitleBlockHeight(context, scale);
     final side = heroSidePadding(context);
+    final partner = HeroStyle.partner;
+    final back = HeroIconButton(
+      icon: leadingIcon ?? Icons.arrow_back_rounded,
+      tooltip: leadingTooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
+      onTap: onBack ?? () => Navigator.maybePop(context),
+    );
+    final logo = Image.asset(
+      whiteLogo,
+      height: 28 * scale,
+      width: 96 * scale,
+      fit: BoxFit.contain,
+      alignment: partner ? Alignment.centerLeft : Alignment.center,
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Top bar: back · logo · action (logo beside the back button on
+        // partner screens, centred on supplier ones).
+        SizedBox(
+          height: _kHeroTopBarHeight * scale,
+          child: partner
+              ? Row(
+                  children: [
+                    back,
+                    SizedBox(width: 14 * scale),
+                    logo,
+                    const Spacer(),
+                    ?trailing,
+                  ],
+                )
+              : Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    logo,
+                    Align(alignment: Alignment.centerLeft, child: back),
+                    if (trailing != null) Align(alignment: Alignment.centerRight, child: trailing!),
+                  ],
+                ),
+        ),
+        SizedBox(height: _kHeroGap * scale),
+        _titleBlock(context, scale, partner),
+        if (bottom != null) ...[SizedBox(height: 14 * scale), bottom!],
+      ],
+    );
+
+    if (partner) {
+      // Same overall padding as the classic header, inside the shared
+      // partner frame.
+      return HeroSurface(
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: _kHeroTopPadding - HeroSurface.topPadding,
+            bottom: _kHeroBottomPadding - HeroSurface.bottomPadding,
+          ),
+          child: content,
+        ),
+      );
+    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -129,90 +190,58 @@ class HeroPageHeader extends StatelessWidget {
           bottom: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(side, _kHeroTopPadding, side, _kHeroBottomPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top bar: back · logo · action.
-                SizedBox(
-                  height: _kHeroTopBarHeight * scale,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Image.asset(
-                        whiteLogo,
-                        height: 28 * scale,
-                        width: 96 * scale,
-                        fit: BoxFit.contain,
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: HeroIconButton(
-                          icon: leadingIcon ?? Icons.arrow_back_rounded,
-                          tooltip:
-                              leadingTooltip ??
-                              MaterialLocalizations.of(context)
-                                  .backButtonTooltip,
-                          onTap: onBack ?? () => Navigator.maybePop(context),
-                        ),
-                      ),
-                      if (trailing != null)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: trailing!,
-                        ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: _kHeroGap * scale),
-                // Fixed-height title block, contents centred in it.
-                SizedBox(
-                  height: textBlockHeight,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: titleSize,
-                                height: 1.25,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          if (badge != null) ...[
-                            const SizedBox(width: 8),
-                            badge!,
-                          ],
-                        ],
-                      ),
-                      if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: subtitleSize,
-                            height: 1.4,
-                            color: Colors.white.withValues(alpha: 0.88),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (bottom != null) ...[SizedBox(height: 14 * scale), bottom!],
-              ],
-            ),
+            child: content,
           ),
         ),
+      ),
+    );
+  }
+
+  /// Fixed-height title block, contents centred in it: the title (bold on
+  /// supplier screens, semi-bold like the dashboard's on partner ones) with
+  /// its [badge], then up to two lines of [subtitle].
+  Widget _titleBlock(BuildContext context, double scale, bool partner) {
+    return SizedBox(
+      height: _heroTitleBlockHeight(context, scale),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: _kHeroTitleSize * scale,
+                    height: 1.25,
+                    fontWeight: partner ? FontWeight.w600 : FontWeight.w900,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              if (badge != null) ...[
+                const SizedBox(width: 8),
+                badge!,
+              ],
+            ],
+          ),
+          if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: _kHeroSubtitleSize * scale,
+                height: 1.4,
+                color: Colors.white.withValues(alpha: 0.88),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -304,8 +333,9 @@ class HeroIconButton extends StatelessWidget {
   final int badgeCount;
   final String? tooltip;
 
-  /// Rounded square instead of a circle (the dashboard home's top bar).
-  final bool square;
+  /// Rounded square instead of a circle; follows the role
+  /// ([HeroStyle.partner]) when null.
+  final bool? square;
 
   const HeroIconButton({
     super.key,
@@ -313,13 +343,14 @@ class HeroIconButton extends StatelessWidget {
     required this.onTap,
     this.badgeCount = 0,
     this.tooltip,
-    this.square = false,
+    this.square,
   });
 
   @override
   Widget build(BuildContext context) {
     final scale = heroScale(context);
     final size = 40 * scale;
+    final square = this.square ?? HeroStyle.partner;
     final side = BorderSide(color: Colors.white.withValues(alpha: square ? 0.22 : 0.32));
     final ShapeBorder shape = square
         ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12 * scale), side: side)

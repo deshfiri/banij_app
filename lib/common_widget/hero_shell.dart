@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -5,32 +6,37 @@ import 'package:get/get.dart';
 import '../constants/color.dart';
 import '../constants/image_const.dart';
 import 'hero_page_header.dart';
+import 'hero_style.dart';
 
 /// Building blocks shared by the dashboard hero and the tab heroes
 /// (Finance, Business, Account) so every tab has the same frame, top bar,
 /// tiles and pills in light and dark.
 
-/// Gradient frame of a tab / dashboard hero: brand gradient (orange in
-/// light mode, navy in dark), rounded bottom, soft shadow, two decorative
-/// circles, light status-bar icons and the standard side padding.
+/// Gradient frame of a tab / dashboard hero: brand gradient, two
+/// decorative circles, light status-bar icons and the standard side
+/// padding.
 ///
-/// With [sheetBelow] the hero instead runs [sheetRadius] further down and
-/// is cut away there by the rounded top of the page below, so the page
-/// reads as a sheet laid over the hero (the dashboard home).
+/// Partners ([HeroStyle.partner]) get the dashboard look: a square bottom
+/// whose corners curve down around the rounded top of the page below, so
+/// the page reads as a sheet laid over the header. The corners are painted
+/// just below the header and take no layout space. Suppliers keep the
+/// rounded bottom and soft shadow.
 class HeroSurface extends StatelessWidget {
   final Widget child;
-  final bool sheetBelow;
 
-  /// Gradient colours; [AppColorsTheme.heroGradient] when null.
+  /// Sheet bottom; follows the role when null.
+  final bool? sheetBelow;
+
+  /// Gradient colours; [HeroStyle.gradient] when null.
   final List<Color>? colors;
 
-  const HeroSurface({super.key, required this.child, this.sheetBelow = false, this.colors});
+  const HeroSurface({super.key, required this.child, this.sheetBelow, this.colors});
 
   /// Space above and below the content, inside the safe area.
   static const double topPadding = 2;
   static const double bottomPadding = 14;
 
-  /// Top-corner radius of the [sheetBelow] page, unscaled.
+  /// Radius of the page sheet's top corners, unscaled.
   static const double sheetRadius = 30;
 
   @override
@@ -38,45 +44,48 @@ class HeroSurface extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = heroScale(context);
     final side = heroSidePadding(context);
-    final sheet = sheetBelow ? sheetRadius * scale : 0.0;
-
-    final surface = Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: colors ?? AppColorsTheme.heroGradient(context),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: sheetBelow ? null : const BorderRadius.vertical(bottom: Radius.circular(28)),
-        boxShadow: sheetBelow
-            ? null
-            : [
-                BoxShadow(
-                  color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.25),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-      ),
-      child: Stack(
-        children: [
-          Positioned(top: -60, right: -40, child: _circle(180 * scale, 0.08)),
-          Positioned(bottom: 30 + sheet, left: -50, child: _circle(120 * scale, 0.06)),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(side, topPadding, side, bottomPadding + sheet),
-              child: child,
-            ),
+    final sheet = sheetBelow ?? HeroStyle.partner;
+    final gradient = colors ?? HeroStyle.gradient(context);
+    final body = Stack(
+      children: [
+        Positioned(top: -60, right: -40, child: _circle(180 * scale, 0.08)),
+        Positioned(bottom: 30, left: -50, child: _circle(120 * scale, 0.06)),
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, topPadding, side, bottomPadding),
+            child: child,
           ),
-        ],
-      ),
+        ),
+      ],
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: sheetBelow ? ClipPath(clipper: _SheetTopClipper(sheet), child: surface) : surface,
+      child: sheet
+          ? CustomPaint(
+              painter: _SheetHeroPainter(colors: gradient, radius: sheetRadius * scale),
+              child: SizedBox(width: double.infinity, child: body),
+            )
+          : Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: gradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+                boxShadow: [
+                  BoxShadow(
+                    color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.25),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: body,
+            ),
     );
   }
 
@@ -89,39 +98,48 @@ class HeroSurface extends StatelessWidget {
       );
 }
 
-/// The hero's outline above a page sheet whose rounded top corners
-/// ([radius]) start [radius] above the hero's bottom: only the two corner
-/// pieces beside the sheet reach the bottom edge.
-class _SheetTopClipper extends CustomClipper<Path> {
+/// The header's gradient over its own box plus, just below it, the two
+/// corner pieces beside the page sheet's rounded top ([radius]), in the
+/// same gradient so they read as part of the header.
+class _SheetHeroPainter extends CustomPainter {
+  final List<Color> colors;
   final double radius;
 
-  const _SheetTopClipper(this.radius);
+  const _SheetHeroPainter({required this.colors, required this.radius});
 
   @override
-  Path getClip(Size size) {
+  void paint(Canvas canvas, Size size) {
     final r = radius;
     final w = size.width;
     final h = size.height;
-    return Path()
+    final paint = Paint()
+      ..shader = LinearGradient(
+        colors: colors,
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(Offset.zero & size);
+    final outline = Path()
       ..moveTo(0, 0)
       ..lineTo(w, 0)
-      ..lineTo(w, h)
-      ..arcToPoint(Offset(w - r, h - r), radius: Radius.circular(r), clockwise: false)
-      ..lineTo(r, h - r)
-      ..arcToPoint(Offset(0, h), radius: Radius.circular(r), clockwise: false)
+      ..lineTo(w, h + r)
+      ..arcToPoint(Offset(w - r, h), radius: Radius.circular(r), clockwise: false)
+      ..lineTo(r, h)
+      ..arcToPoint(Offset(0, h + r), radius: Radius.circular(r), clockwise: false)
       ..close();
+    canvas.drawPath(outline, paint);
   }
 
   @override
-  bool shouldReclip(_SheetTopClipper oldClipper) => oldClipper.radius != radius;
+  bool shouldRepaint(_SheetHeroPainter oldDelegate) =>
+      oldDelegate.radius != radius || !listEquals(oldDelegate.colors, colors);
 }
 
 /// Top bar of the tab / dashboard heroes, always 44 (scaled) tall: back or
 /// menu on the left, the white logo centred, the bell with the unread
 /// count and (when [onProfile] is set) the initials avatar on the right.
 ///
-/// With [logoBesideLeading] (the dashboard home) the logo sits right after
-/// the menu button and the buttons are rounded squares.
+/// Partners ([HeroStyle.partner]) get the dashboard layout: the logo right
+/// after the menu / back button, and rounded-square buttons.
 class HeroTopBar extends StatelessWidget {
   final VoidCallback? onMenu;
 
@@ -133,7 +151,9 @@ class HeroTopBar extends StatelessWidget {
 
   /// Null hides the avatar (e.g. on the Account tab itself).
   final VoidCallback? onProfile;
-  final bool logoBesideLeading;
+
+  /// Dashboard layout; follows the role when null.
+  final bool? logoBesideLeading;
 
   const HeroTopBar({
     super.key,
@@ -143,7 +163,7 @@ class HeroTopBar extends StatelessWidget {
     required this.onNotifications,
     this.avatarName = '',
     this.onProfile,
-    this.logoBesideLeading = false,
+    this.logoBesideLeading,
   });
 
   static double heightOf(BuildContext context) => 44 * heroScale(context);
@@ -151,7 +171,8 @@ class HeroTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = heroScale(context);
-    final square = logoBesideLeading;
+    final logoStart = logoBesideLeading ?? HeroStyle.partner;
+    final square = logoStart;
     final leading = onBack != null
         ? HeroIconButton(icon: Icons.arrow_back_rounded, tooltip: 'back'.tr, onTap: onBack!, square: square)
         : (onMenu != null
@@ -162,7 +183,7 @@ class HeroTopBar extends StatelessWidget {
       height: 28 * scale,
       width: 98 * scale,
       fit: BoxFit.contain,
-      alignment: logoBesideLeading ? Alignment.centerLeft : Alignment.center,
+      alignment: logoStart ? Alignment.centerLeft : Alignment.center,
     );
     final trailing = Row(
       mainAxisSize: MainAxisSize.min,
@@ -181,7 +202,7 @@ class HeroTopBar extends StatelessWidget {
       ],
     );
 
-    if (logoBesideLeading) {
+    if (logoStart) {
       return SizedBox(
         height: heightOf(context),
         child: Row(

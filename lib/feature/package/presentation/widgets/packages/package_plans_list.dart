@@ -12,6 +12,7 @@ import '../../../../../providers/subscription_provider.dart';
 import '../../../model/package_model.dart';
 import '../subscription/subscription_states.dart';
 import 'package_plan_card.dart';
+import '../../../../../common_widget/hero_style.dart';
 
 /// Name of the plan the account is on: from `/packages`, else `/subscription`.
 String? currentPackageName(BuildContext context, PackageResponseModel? data) {
@@ -197,7 +198,7 @@ class _CurrentPlanBanner extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
+          colors: HeroStyle.gradient(context),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

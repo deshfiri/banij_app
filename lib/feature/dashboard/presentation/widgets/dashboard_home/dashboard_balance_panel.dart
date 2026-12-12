@@ -14,21 +14,34 @@ class DashboardBalancePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = heroScale(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final line = Colors.white.withValues(alpha: isDark ? 0.12 : 0.28);
+    final radius = BorderRadius.circular(18 * scale);
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: isDark ? 0.06 : 0.12),
-        borderRadius: BorderRadius.circular(16 * scale),
-        border: Border.all(color: line),
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: isDark ? 0.09 : 0.22),
+            Colors.white.withValues(alpha: isDark ? 0.03 : 0.08),
+          ],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: isDark ? 0.14 : 0.32)),
       ),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(child: _FigureCell(figure: wallet, scale: scale)),
-            VerticalDivider(width: 1, thickness: 1, color: line, indent: 16 * scale, endIndent: 16 * scale),
+            VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.26),
+              indent: 14 * scale,
+              endIndent: 14 * scale,
+            ),
             Expanded(child: _FigureCell(figure: paid, scale: scale)),
           ],
         ),
@@ -41,15 +54,13 @@ class DashboardBalancePanel extends StatelessWidget {
 class DashboardBalanceFigure {
   final String label;
   final String value;
+
+  /// Line under the value ("Last 6 months").
   final String caption;
 
-  /// Single-colour outline PNG, tinted white.
+  /// Single-colour outline PNG, tinted white on a glass tile.
   final String iconAsset;
   final VoidCallback onTap;
-
-  /// Small pill beside the label ("Add money"); hidden when null.
-  final String? actionLabel;
-  final VoidCallback? onAction;
 
   const DashboardBalanceFigure({
     required this.label,
@@ -57,11 +68,10 @@ class DashboardBalanceFigure {
     required this.caption,
     required this.iconAsset,
     required this.onTap,
-    this.actionLabel,
-    this.onAction,
   });
 }
 
+/// Icon tile and label, the figure, then its caption.
 class _FigureCell extends StatelessWidget {
   final DashboardBalanceFigure figure;
   final double scale;
@@ -70,41 +80,49 @@ class _FigureCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final soft = Colors.white.withValues(alpha: 0.62);
-    final action = figure.actionLabel;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final soft = Colors.white.withValues(alpha: 0.78);
+    final tile = 22 * scale;
 
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
         onTap: figure.onTap,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16 * scale, 11 * scale, 8 * scale, 11 * scale),
+          padding: EdgeInsets.fromLTRB(14 * scale, 10 * scale, 10 * scale, 10 * scale),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(
-                height: 20 * scale,
-                child: Row(
-                  children: [
-                    Image.asset(figure.iconAsset, width: 15 * scale, height: 15 * scale, color: Colors.white),
-                    SizedBox(width: 5 * scale),
-                    Flexible(
-                      child: Text(
-                        figure.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.w500, color: Colors.white),
+              Row(
+                children: [
+                  Container(
+                    width: tile,
+                    height: tile,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: isDark ? 0.1 : 0.22),
+                      borderRadius: BorderRadius.circular(7 * scale),
+                      border: Border.all(color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.28)),
+                    ),
+                    child: Image.asset(figure.iconAsset, width: 12 * scale, height: 12 * scale, color: Colors.white),
+                  ),
+                  SizedBox(width: 8 * scale),
+                  Expanded(
+                    child: Text(
+                      figure.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5 * scale,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.92),
                       ),
                     ),
-                    if (action != null) ...[
-                      SizedBox(width: 5 * scale),
-                      _ActionPill(label: action, onTap: figure.onAction ?? figure.onTap, scale: scale),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
-              SizedBox(height: 8 * scale),
+              SizedBox(height: 6 * scale),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -112,9 +130,11 @@ class _FigureCell extends StatelessWidget {
                   figure.value,
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 18.5 * scale,
-                    height: 1.2,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 20 * scale,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                     color: Colors.white,
                   ),
                 ),
@@ -127,44 +147,14 @@ class _FigureCell extends StatelessWidget {
                       figure.caption,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.w400, color: soft),
+                      style: TextStyle(fontSize: 11 * scale, fontWeight: FontWeight.w500, color: soft),
                     ),
                   ),
                   SizedBox(width: 2 * scale),
-                  Icon(Icons.chevron_right_rounded, size: 14 * scale, color: soft),
+                  Icon(Icons.chevron_right_rounded, size: 15 * scale, color: soft),
                 ],
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Translucent white pill on the hero ("Add money").
-class _ActionPill extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  final double scale;
-
-  const _ActionPill({required this.label, required this.onTap, required this.scale});
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20 * scale);
-    return Material(
-      color: Colors.white.withValues(alpha: 0.22),
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 3 * scale),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: TextStyle(fontSize: 9 * scale, fontWeight: FontWeight.w500, color: Colors.white),
           ),
         ),
       ),

@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../common_widget/hero_page_header.dart';
+import '../../../../common_widget/hero_shell.dart';
 import '../../../../constants/image_const.dart';
 import '../../../../helpers/all_routes.dart';
 import '../../../../helpers/ui_helpers.dart';
@@ -68,6 +70,8 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _hero(context, data, spend),
+          // The hero's sheet corners curve down into this space.
+          SizedBox(height: HeroSurface.sheetRadius * heroScale(context)),
           if (standing?.needsAttention == true)
             Padding(
               padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
@@ -124,10 +128,8 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
               label: 'Total paid'.tr,
               value: spend.totalFormatted.isEmpty ? '৳0.00' : spend.totalFormatted,
               caption: months == null ? 'Settled payments'.tr : 'dash_last_months'.trParams({'months': '$months'}),
-              iconAsset: paidMediaIconAsset,
+              iconAsset: receiptIconAsset,
               onTap: () => InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
-              actionLabel: 'dash_add_money'.tr,
-              onAction: () => Navigator.pushNamed(context, Routes.walletScreen),
             ),
           ),
         );

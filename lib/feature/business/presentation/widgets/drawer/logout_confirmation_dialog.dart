@@ -15,6 +15,7 @@ import '../../../../../helpers/ui_helpers.dart';
 import '../../../../../helpers/toast.dart';
 import '../../../../../providers/account_provider.dart';
 import '../../controllers/logout_controller.dart';
+import '../../../../../common_widget/hero_style.dart';
 
 /// "Log out?" confirmation. Shows which account is signed in, and runs the
 /// logout itself with a loading button so the user sees it happening.
@@ -272,7 +273,7 @@ class _Header extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
+          colors: HeroStyle.gradient(context),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

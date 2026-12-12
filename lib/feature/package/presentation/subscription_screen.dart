@@ -12,6 +12,7 @@ import '../../../providers/subscription_provider.dart';
 import 'widgets/subscription/current_subscription_card.dart';
 import 'widgets/subscription/previous_terms_section.dart';
 import 'widgets/subscription/subscription_states.dart';
+import '../../../common_widget/hero_style.dart';
 
 /// Business tools › Subscription: the current package, its entitlements and
 /// the account's previous terms. Data comes from `GET /subscription`.
@@ -195,7 +196,7 @@ class _ActivationDueCard extends StatelessWidget {
         child: Ink(
           padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: AppColorsTheme.heroGradient(context)),
+            gradient: LinearGradient(colors: HeroStyle.gradient(context)),
             borderRadius: BorderRadius.circular(16.r),
           ),
           child: Row(
