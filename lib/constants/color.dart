@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 // Primary Brand Colors
+// Light theme: a warm cream page, warm-white cards and beige raised areas,
+// so every surface (including dialogs, sheets and menus) stays in one family.
 const Color lightBackground = Color(0xFFF8E9D3);
+const Color lightSurface = Color(0xFFFFFBF4);
+const Color lightSurfaceRaised = Color(0xFFF1DFC3);
 
 // Dark theme: a deep navy-charcoal page with cards one step lighter and
 // raised elements one more step up, so surfaces separate by tone rather
@@ -71,19 +75,19 @@ class AppColorsTheme {
 
   static Color cardBg(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkInputFillColor : const Color(0xFFFFFBF4);
+    return isDark ? darkInputFillColor : lightSurface;
   }
 
   static Color innerCardBg(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkSurfaceRaised : const Color(0xFFF1DFC3);
+    return isDark ? darkSurfaceRaised : lightSurfaceRaised;
   }
 
   /// Text-field fill: white in light mode, a recessed tone in dark mode so a
   /// field still reads as a field on a card.
   static Color inputFill(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkInputFill : const Color(0xFFFFFBF4);
+    return isDark ? darkInputFill : lightSurface;
   }
 
   /// Outline of an unchecked checkbox / unselected radio.

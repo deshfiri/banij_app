@@ -5,18 +5,15 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
-import '../../../common_widget/hero_shell.dart';
 import '../../../common_widget/hero_page_header.dart';
+import '../../../common_widget/tab_hero_header.dart';
 import '../../../constants/color.dart';
 import '../../../constants/image_const.dart';
 import '../../../helpers/all_routes.dart';
 import '../../../helpers/home_navigation.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../../../networks/api_access.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../providers/dashboard_provider.dart';
-import '../../../providers/notification_provider.dart';
-import '../model/current_user_model.dart';
 import 'widgets/products/product_card_data.dart';
 import 'widgets/products/product_grid_card.dart';
 import 'widgets/products/product_grid_shimmer.dart';
@@ -77,10 +74,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
         backgroundColor: AppColorsTheme.background(context),
         body: Column(
           children: [
-            _ProductsHeroHeader(
+            TabHeroHeader(
               title: widget.title,
               subtitle: 'Browse items & manage inventory'.tr,
-              imageAsset: giftBoxImage,
+              leading: const _HeroImageTile(imageAsset: giftBoxImage),
               trailing: Consumer<CartProvider>(
                 builder: (context, cart, _) => HeroIconButton(
                   icon: Icons.shopping_bag_outlined,
@@ -153,88 +150,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
               itemCount: products.length,
               itemBuilder: (_, index) => ProductGridCard(product: products[index], isOwned: !_type.isCatalog),
             ),
-    );
-  }
-}
-
-class _ProductsHeroHeader extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String imageAsset;
-  final Widget trailing;
-  final VoidCallback onBack;
-  final VoidCallback onProfile;
-
-  const _ProductsHeroHeader({
-    required this.title,
-    required this.subtitle,
-    required this.imageAsset,
-    required this.trailing,
-    required this.onBack,
-    required this.onProfile,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = heroScale(context);
-
-    return HeroSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StreamBuilder(
-            stream: currentUserRxObj.getCurrentUserData,
-            builder: (context, snapshot) {
-              final user = snapshot.data is CurrentUserModel ? (snapshot.data as CurrentUserModel).data : null;
-              return HeroTopBar(
-                onBack: onBack,
-                unreadCount: context.select<NotificationProvider, int>((p) => p.unreadCount),
-                onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
-                avatarName: user?.name ?? '',
-                onProfile: onProfile,
-              );
-            },
-          ),
-          SizedBox(height: 8 * scale),
-          Row(
-            children: [
-              _HeroImageTile(imageAsset: imageAsset),
-              SizedBox(width: 12 * scale),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 18 * scale,
-                        height: 1.2,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.2,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 2 * scale),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5 * scale,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withValues(alpha: 0.88),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: 8 * scale),
-              trailing,
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

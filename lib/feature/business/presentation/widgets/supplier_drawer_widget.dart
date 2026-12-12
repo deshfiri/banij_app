@@ -39,8 +39,6 @@ class SupplierDrawerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Drawer(
       elevation: 0,
       width: math.min(300.0, MediaQuery.sizeOf(context).width * 0.82),
@@ -51,9 +49,7 @@ class SupplierDrawerWidget extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: isDark
-                ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-                : [primaryOrange, secondaryOrange],
+            colors: AppColorsTheme.heroGradient(context),
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

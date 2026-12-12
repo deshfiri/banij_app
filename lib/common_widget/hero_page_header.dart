@@ -27,7 +27,7 @@ const double _kHeroMaxContentWidth = 720;
 /// little room for font line-box rounding.
 double _heroTitleBlockHeight(BuildContext context, double scale) {
   final textScaler = MediaQuery.textScalerOf(context);
-  return textScaler.scale(22 * scale) * 1.25 + 4 + textScaler.scale(12.5 * scale) * 1.4 * 2 + 6;
+  return textScaler.scale(_kHeroTitleSize * scale) * 1.25 + 4 + textScaler.scale(_kHeroSubtitleSize * scale) * 1.4 * 2 + 6;
 }
 
 /// Height of a [HeroPageHeader] below the status bar (without a `bottom`):
@@ -35,8 +35,21 @@ double _heroTitleBlockHeight(BuildContext context, double scale) {
 /// it, so every screen's header is the same size (the dashboards aside).
 double heroPageContentHeight(BuildContext context) {
   final scale = heroScale(context);
-  return 6 + 48 * scale + 14 * scale + _heroTitleBlockHeight(context, scale) + 20;
+  return _kHeroTopPadding +
+      _kHeroTopBarHeight * scale +
+      _kHeroGap * scale +
+      _heroTitleBlockHeight(context, scale) +
+      _kHeroBottomPadding;
 }
+
+// The header's measurements (unscaled), shared by [heroPageContentHeight]
+// and [HeroPageHeader] so the two always agree.
+const double _kHeroTopPadding = 4;
+const double _kHeroTopBarHeight = 44;
+const double _kHeroGap = 8;
+const double _kHeroBottomPadding = 16;
+const double _kHeroTitleSize = 20;
+const double _kHeroSubtitleSize = 12;
 
 /// The standard header for every screen except the dashboards: brand
 /// gradient (orange in light mode, navy in dark) with rounded bottom
@@ -84,8 +97,8 @@ class HeroPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = scaleOverride ?? heroScale(context);
-    final titleSize = 22 * scale;
-    final subtitleSize = 12.5 * scale;
+    final titleSize = _kHeroTitleSize * scale;
+    final subtitleSize = _kHeroSubtitleSize * scale;
     final textBlockHeight = _heroTitleBlockHeight(context, scale);
     final side = heroSidePadding(context);
 
@@ -115,13 +128,13 @@ class HeroPageHeader extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(side, 6, side, 20),
+            padding: EdgeInsets.fromLTRB(side, _kHeroTopPadding, side, _kHeroBottomPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Top bar: back · logo · action.
                 SizedBox(
-                  height: 48 * scale,
+                  height: _kHeroTopBarHeight * scale,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -150,7 +163,7 @@ class HeroPageHeader extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: 14 * scale),
+                SizedBox(height: _kHeroGap * scale),
                 // Fixed-height title block, contents centred in it.
                 SizedBox(
                   height: textBlockHeight,

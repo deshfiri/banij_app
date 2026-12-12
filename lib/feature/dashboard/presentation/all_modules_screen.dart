@@ -2,19 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:provider/provider.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
 import '../../../common_widget/hero_page_header.dart';
+import '../../../common_widget/tab_hero_header.dart';
 import '../../../common_widget/hero_search_field.dart';
-import '../../../common_widget/hero_shell.dart';
 import '../../../constants/color.dart';
-import '../../../helpers/all_routes.dart';
 import '../../../helpers/home_navigation.dart';
 import '../../../helpers/ui_helpers.dart';
-import '../../../networks/api_access.dart';
-import '../../../providers/notification_provider.dart';
-import '../model/current_user_model.dart';
 import 'widgets/all_modules/module_config.dart';
 import 'widgets/all_modules/module_filter_chips.dart';
 import 'widgets/quick_access_section_widget.dart';
@@ -64,7 +59,7 @@ class _AllModulesScreenState extends State<AllModulesScreen> {
         backgroundColor: AppColorsTheme.background(context),
         body: Column(
           children: [
-            _AllModulesHeroHeader(
+            TabHeroHeader(
               title: 'All Modules & Features'.tr,
               subtitle: 'Everything you need to run your business in one place.'.tr,
               icon: Icons.apps_rounded,
@@ -114,88 +109,6 @@ class _AllModulesScreenState extends State<AllModulesScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _AllModulesHeroHeader extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Widget trailing;
-  final VoidCallback onBack;
-  final VoidCallback onProfile;
-
-  const _AllModulesHeroHeader({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.trailing,
-    required this.onBack,
-    required this.onProfile,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = heroScale(context);
-
-    return HeroSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StreamBuilder(
-            stream: currentUserRxObj.getCurrentUserData,
-            builder: (context, snapshot) {
-              final user = snapshot.data is CurrentUserModel ? (snapshot.data as CurrentUserModel).data : null;
-              return HeroTopBar(
-                onBack: onBack,
-                unreadCount: context.select<NotificationProvider, int>((p) => p.unreadCount),
-                onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
-                avatarName: user?.name ?? '',
-                onProfile: onProfile,
-              );
-            },
-          ),
-          SizedBox(height: 8 * scale),
-          Row(
-            children: [
-              HeroIconTile(icon: icon, size: 44),
-              SizedBox(width: 12 * scale),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 18 * scale,
-                        height: 1.2,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.2,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 2 * scale),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5 * scale,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withValues(alpha: 0.88),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: 8 * scale),
-              trailing,
-            ],
-          ),
-        ],
       ),
     );
   }

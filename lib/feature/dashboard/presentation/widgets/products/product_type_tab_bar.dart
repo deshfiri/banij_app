@@ -28,7 +28,7 @@ class ProductTypeTabBar extends StatelessWidget {
         color: isDark ? AppColorsTheme.innerCardBg(context) : const Color(0xFFFFF7F2),
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(
-          color: isDark ? const Color(0xFF374151) : primaryOrange.withValues(alpha: 0.22),
+          color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.22),
           width: 1.w,
         ),
         boxShadow: [

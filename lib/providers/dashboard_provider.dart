@@ -9,7 +9,10 @@ import '../feature/dashboard/model/address_model.dart';
 import '../feature/dashboard/model/catalog_model.dart';
 import '../feature/dashboard/model/checkout_model.dart';
 import '../feature/dashboard/model/checkout_response_model.dart';
+import '../feature/dashboard/model/dashboard_demo.dart';
 import '../feature/dashboard/model/dashboard_model.dart';
+import '../feature/dashboard/model/dashboard_order_stages.dart';
+import '../feature/dashboard/model/dashboard_spend_summary.dart';
 import '../feature/dashboard/model/my_product_model.dart';
 import '../feature/dashboard/model/onboarding_model.dart';
 import '../feature/dashboard/model/order_model.dart';
@@ -72,6 +75,14 @@ class DashboardProvider extends ChangeNotifier {
   int get currentStep => _currentStep;
   int get selectedPackageIndex => _selectedPackageIndex;
   DashboardModel? get dashboardModel => _dashboardModel;
+
+  /// The dashboard's spending, with sample data while the account has none
+  /// (debug builds; see `dashboard_demo.dart`).
+  DashboardSpendSummary get spendSummary => spendOrDemo(DashboardSpendSummary.from(_dashboardModel?.data?.spend));
+
+  /// Orders by stage. `/dashboard` does not send them yet, so only the
+  /// sample fills this; null hides them.
+  DashboardOrderStages? get orderStages => orderStagesOrDemo(null);
 
   DashboardProvider() {
     refreshAccountSetup(); // also loads the profile

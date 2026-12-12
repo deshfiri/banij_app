@@ -143,7 +143,7 @@ class _PayablesPieChart extends StatelessWidget {
                   value: 1,
                   color: isDark
                       ? const Color(0xFF3A3C56)
-                      : const Color(0xFFE8ECF2),
+                      : lightSurfaceRaised,
                   radius: donutRadius,
                   showTitle: false,
                 ),
@@ -366,7 +366,7 @@ class _Balance extends StatelessWidget {
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           color: isDark
-              ? const Color(0xFF374151)
+              ? darkCardBorderColor
               : primaryOrange.withValues(alpha: 0.22),
           width: 1.w,
         ),

@@ -61,7 +61,13 @@ class DashboardHeroHeader extends StatelessWidget {
 
   /// Name used for the avatar initials (person icon when empty).
   final String avatarName;
+
+  /// Shown two to a row below the greeting; ignored when [body] is set.
   final List<DashboardHeroMetric> metrics;
+
+  /// Content below the greeting in place of [metrics] (e.g. a balance
+  /// panel).
+  final Widget? body;
   final VoidCallback? onMenu;
   final VoidCallback onNotifications;
   final VoidCallback onProfile;
@@ -74,7 +80,8 @@ class DashboardHeroHeader extends StatelessWidget {
     required this.statusTone,
     required this.unreadCount,
     required this.avatarName,
-    required this.metrics,
+    this.metrics = const [],
+    this.body,
     required this.onMenu,
     required this.onNotifications,
     required this.onProfile,
@@ -97,27 +104,32 @@ class DashboardHeroHeader extends StatelessWidget {
           SizedBox(height: 10 * scale),
           _greetingRow(context, scale),
           SizedBox(height: 12 * scale),
-          Column(
-            children: [
-              for (var rowStart = 0; rowStart < metrics.length; rowStart += 2) ...[
-                if (rowStart > 0) SizedBox(height: 8 * scale),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: _MetricCard(metric: metrics[rowStart])),
-                      if (rowStart + 1 < metrics.length) ...[
-                        SizedBox(width: 10 * scale),
-                        Expanded(child: _MetricCard(metric: metrics[rowStart + 1])),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
+          body ?? _metricGrid(scale),
         ],
       ),
+    );
+  }
+
+  /// [metrics] two to a row, each pair the same height.
+  Widget _metricGrid(double scale) {
+    return Column(
+      children: [
+        for (var rowStart = 0; rowStart < metrics.length; rowStart += 2) ...[
+          if (rowStart > 0) SizedBox(height: 8 * scale),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _MetricCard(metric: metrics[rowStart])),
+                if (rowStart + 1 < metrics.length) ...[
+                  SizedBox(width: 10 * scale),
+                  Expanded(child: _MetricCard(metric: metrics[rowStart + 1])),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 

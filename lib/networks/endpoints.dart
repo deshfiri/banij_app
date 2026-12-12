@@ -103,11 +103,12 @@ final class EndPoints {
   static String partnerInformation() => "/partner-information";
   static String language() => "/locale";
   static String storePartner() => "/partner-information/store";
-  // Used by ReceiptApi. NOTE: legacy PHP path, unlike every other REST
   // endpoint here (e.g. /invoices) — confirm with the backend.
   static String receiptsList() => "/finance/receipts.php";
   static String invoice() => "/invoices";
   static String invoiceDetails(String id) => "/invoices/$id";
+
+
 
 
 }

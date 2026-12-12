@@ -94,14 +94,15 @@ class UtillScreenMobile extends StatelessWidget {
   const UtillScreenMobile({super.key});
 
   /// Light and dark themes share everything except the brightness-specific
-  /// colours. Dark mode uses the navy-charcoal palette from `color.dart`
-  /// for every Material surface (dialogs, sheets, menus, dividers…) so
-  /// nothing falls back to Material's default greys.
+  /// colours. Each mode uses its palette from `color.dart` (warm cream in
+  /// light, navy-charcoal in dark) for every Material surface (dialogs,
+  /// sheets, menus, dividers…) so nothing falls back to Material's default
+  /// whites and greys.
   static ThemeData _buildTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final background = isDark ? darkBackground : const Color(0xFFFAFAFA);
-    final surface = isDark ? darkSurface : const Color(0xFFFFFFFF);
-    final raised = isDark ? darkSurfaceRaised : const Color(0xFFF1F5F9);
+    final background = isDark ? darkBackground : lightBackground;
+    final surface = isDark ? darkSurface : lightSurface;
+    final raised = isDark ? darkSurfaceRaised : lightSurfaceRaised;
     final border = isDark ? darkCardBorderColor : cardBorderColor;
     final mainText = isDark ? darkTextMain : textMain;
 
@@ -138,7 +139,10 @@ class UtillScreenMobile extends StatelessWidget {
       ],
       primaryColor: primaryOrange,
       scaffoldBackgroundColor: background,
-      canvasColor: background,
+      // Dropdown menus and the pull-to-refresh circle float above the page,
+      // so they use the card surface like dialogs and popup menus.
+      canvasColor: surface,
+      focusColor: primaryOrange.withValues(alpha: isDark ? 0.16 : 0.10),
       dividerColor: border,
       dividerTheme: DividerThemeData(color: border, thickness: 1),
       cardTheme: CardThemeData(color: surface, surfaceTintColor: Colors.transparent),
@@ -197,7 +201,7 @@ class UtillScreenMobile extends StatelessWidget {
     return (
       switchTheme: SwitchThemeData(
         thumbColor: selected(Colors.white, isDark ? darkSwitchThumbOff : Colors.white),
-        trackColor: selected(primaryOrange, isDark ? darkSwitchTrackOff : const Color(0xFFE2E8F0)),
+        trackColor: selected(primaryOrange, isDark ? darkSwitchTrackOff : lightSurfaceRaised),
         trackOutlineColor: selected(Colors.transparent, outline),
       ),
       checkboxTheme: CheckboxThemeData(

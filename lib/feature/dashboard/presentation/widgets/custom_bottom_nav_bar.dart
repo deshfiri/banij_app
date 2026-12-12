@@ -100,7 +100,7 @@ class CustomBottomNavBar extends StatelessWidget {
                     borderRadius: navRadius,
                     border: Border.all(
                       color: isDark
-                          ? const Color(0xFF374151)
+                          ? darkCardBorderColor
                           : primaryOrange.withValues(alpha: 0.22),
                       width: 1.2.w,
                     ),

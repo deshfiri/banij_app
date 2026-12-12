@@ -1,13 +1,8 @@
-import 'dart:async';
-import 'dart:math' as math;
-
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../constants/color.dart';
 import '../../../../constants/image_const.dart';
 import '../../../../helpers/all_routes.dart';
 import '../../../../helpers/ui_helpers.dart';
@@ -15,14 +10,23 @@ import '../../../../networks/api_access.dart';
 import '../../../../providers/dashboard_provider.dart';
 import '../../../../providers/notification_provider.dart';
 import '../../../finance/presentation/invoices_receipts_screen.dart';
+import '../dashboard_overview_screen.dart';
 import '../../model/current_user_model.dart';
 import '../../model/dashboard_model.dart';
-import '../orders_screen.dart';
-import '../products_screen.dart';
-import 'dashboard_analytics_chart_layout.dart';
+import '../../model/dashboard_spend_summary.dart';
 import 'dashboard_hero_header.dart';
+import 'dashboard_home/dashboard_attention_card.dart';
+import 'dashboard_home/dashboard_balance_panel.dart';
+import 'dashboard_home/dashboard_overview_card.dart';
+import 'dashboard_home/dashboard_product_banners.dart';
 import 'quick_access_section_widget.dart';
 
+/// The partner's home tab: greeting and balances, what needs attention,
+/// shortcuts, a short spending and orders overview (full view one tap
+/// away) and the product banners.
+///
+/// Stateful only to load the account (`/auth/me`, shared with the drawer
+/// and tab heroes) and the unread count once.
 class DashboardHubWidget extends StatefulWidget {
   final VoidCallback? onOpenDrawer;
 
@@ -33,746 +37,114 @@ class DashboardHubWidget extends StatefulWidget {
 }
 
 class _DashboardHubWidgetState extends State<DashboardHubWidget> {
-  CurrentUserModel? _currentUserModel;
-
   @override
   void initState() {
     super.initState();
-    _fetchCurrentUser();
+    _loadCurrentUser();
     // Real unread count for the bell badge.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<NotificationProvider>().fetchNotifications();
     });
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  Future<void> _fetchCurrentUser() async {
+  Future<void> _loadCurrentUser() async {
     try {
-      final res = await currentUserRxObj.fetchCurrentUser();
-      if (mounted) {
-        setState(() {
-          _currentUserModel = res;
-        });
-      }
+      await currentUserRxObj.fetchCurrentUser();
     } catch (error) {
       debugPrint('Dashboard current-user request failed: $error');
     }
   }
 
-  Widget _buildIntegratedHeroHeader(BuildContext context) {
-    final dashboardProvider = context.watch<DashboardProvider>();
-    final unreadCount = context.select<NotificationProvider, int>(
-      (p) => p.unreadCount,
-    );
-    final model = dashboardProvider.dashboardModel;
-    final greeting = model?.data?.greeting;
-    final standing = model?.data?.standing;
-
-    // Full name from the account (/auth/me); the dashboard greeting may
-    // carry a short name only, so it is the fallback.
-    final fullName = _currentUserModel?.data?.name?.trim() ?? '';
-    final userName = fullName.isNotEmpty
-        ? fullName
-        : (greeting?.name ?? '').trim();
-
-    return DashboardHeroHeader(
-      greeting: GreetingPeriod.resolve(greeting?.period),
-      title: userName.isEmpty ? 'dashboard'.tr : userName,
-      statusLabel: standing?.label?.tr,
-      statusTone: standing?.tone ?? standing?.status,
-      unreadCount: unreadCount,
-      avatarName: userName,
-      onMenu: widget.onOpenDrawer,
-      onNotifications: () =>
-          Navigator.pushNamed(context, Routes.notificationScreen),
-      onProfile: () => dashboardProvider.setBottomNavIndex(4),
-      metrics: [
-        DashboardHeroMetric(
-          title: 'Wallet balance'.tr,
-          value: model?.data?.walletUsable?.formatted ?? '৳0.00',
-          iconAsset: walletIconAsset,
-          onTap: () => Navigator.pushNamed(context, Routes.walletScreen),
-        ),
-        DashboardHeroMetric(
-          title: 'Total paid'.tr,
-          value: _formatSpendTotal(model?.data?.spend?.total).isEmpty ? '৳0.00' : _formatSpendTotal(model?.data?.spend?.total),
-          iconAsset: paidMediaIconAsset,
-          onTap: () =>
-              InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
-        ),
-        DashboardHeroMetric(
-          title: 'Sales (orders placed)'.tr,
-          value: _formatSpendTotal(model?.data?.spend?.total).isEmpty ? '৳0.00' : _formatSpendTotal(model?.data?.spend?.total),
-          iconAsset: cartIconAsset,
-          onTap: () => OrdersScreen.open(context, 'hub_all_orders'.tr),
-        ),
-        DashboardHeroMetric(
-          title: 'Orders placed'.tr,
-          value: '${model?.data?.spend?.series?.length ?? 0}',
-          icon: Icons.inventory_2_outlined,
-          onTap: () => OrdersScreen.open(context, 'hub_all_orders'.tr),
-        ),
-      ],
-    );
-  }
-
-  String _formatSpendTotal(dynamic total) {
-    if (total == null) return '';
-    if (total is Map) {
-      final formatted = total['formatted']?.toString();
-      if (formatted != null &&
-          formatted.isNotEmpty &&
-          !formatted.contains('amount')) {
-        return formatted;
-      }
-      final amt = total['amount']?.toString();
-      if (amt != null && amt.isNotEmpty) {
-        return amt.startsWith('৳') ? amt : '৳$amt';
-      }
-      return '';
-    }
-    if (total is num) {
-      return '৳$total';
-    }
-    final str = total.toString();
-    if (str.startsWith('৳')) return str;
-    if (str.contains('amount') || str.contains('{')) {
-      return '';
-    }
-    return '৳$str';
-  }
-
-  // Keep the chart cards equal-height when side-by-side, and stack them when
-  // the available width is too narrow for readable charts.
-  Widget _buildAnalyticsSection(BuildContext context) {
-    final dashboardProvider = context.watch<DashboardProvider>();
-    final dashboardModel = dashboardProvider.dashboardModel;
-
-    return DashboardAnalyticsChartLayout(
-      paidCard: _buildPaidLineChartCard(context, dashboardModel),
-      breakdownCard: _buildExpenseDonutChartCard(context, dashboardModel),
-    );
-  }
-
-  Widget _buildPaidLineChartCard(BuildContext context, DashboardModel? model) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final spend = model?.data?.spend;
-    List<dynamic> points = [];
-    if (spend?.series is List && (spend?.series as List).isNotEmpty) {
-      final firstSeries = spend?.series?[0];
-      if (firstSeries is Map && firstSeries['points'] is List) {
-        points = firstSeries['points'] as List;
-      }
-    }
-
-    List<FlSpot> spots = [];
-    List<String> monthLabels = [];
-
-    for (int i = 0; i < points.length; i++) {
-      final pt = points[i];
-      if (pt is Map) {
-        final label = pt['label']?.toString() ?? '';
-        monthLabels.add(label);
-        final formatted =
-            pt['formatted']?.toString() ?? pt['amount']?.toString() ?? '0';
-        final cleanVal = formatted.replaceAll(RegExp(r'[^0-9.]'), '');
-        double val = double.tryParse(cleanVal) ?? 0.0;
-        spots.add(FlSpot(i.toDouble(), math.max(0.0, val)));
-      }
-    }
-
-    double maxYVal = 160.0;
-    if (spots.isNotEmpty) {
-      final maxSpotY = spots.map((s) => s.y).reduce(math.max);
-      maxYVal = math.max(160.0, maxSpotY * 1.25);
-    }
-
-    return Container(
-      constraints: BoxConstraints(minHeight: 215.h),
-      padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColorsTheme.cardBg(context)
-            : const Color(0xFFFFF7F2),
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: isDark
-              ? darkCardBorderColor
-              : primaryOrange.withValues(alpha: 0.25),
-          width: 1.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
-            blurRadius: 10.r,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'What you have paid'.tr,
-            style: TextStyle(
-              fontSize: 13.5.sp,
-              fontWeight: FontWeight.w900,
-              color: AppColorsTheme.textMainColor(context),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          UIHelper.verticalSpace(2.h),
-          Text(
-            spend?.months != null
-                ? 'Settled payments over the last ${spend?.months} months.'
-                : 'Settled payments',
-            style: TextStyle(
-              fontSize: 10.sp,
-              color: AppColorsTheme.textMutedColor(context),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          UIHelper.verticalSpace(14.h),
-          if (spots.isEmpty) ...[
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 30.h),
-              child: Center(
-                child: Text(
-                  'No payment history data available'.tr,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: AppColorsTheme.textMutedColor(context),
-                  ),
-                ),
-              ),
-            ),
-          ] else ...[
-            SizedBox(
-              height: 130.h,
-              child: LineChart(
-                LineChartData(
-                  gridData: FlGridData(
-                    show: true,
-                    drawVerticalLine: false,
-                    getDrawingHorizontalLine: (value) => FlLine(
-                      color: AppColorsTheme.borderColor(context)
-                          .withValues(alpha: 0.5),
-                      strokeWidth: 0.8,
-                      dashArray: [4, 4],
-                    ),
-                  ),
-                  titlesData: FlTitlesData(
-                    show: true,
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    leftTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 28.w,
-                        getTitlesWidget: (value, meta) {
-                          String text = '';
-                          if (value == 0) {
-                            text = '৳0';
-                          }
-                          if (value == (maxYVal * 0.5).round()) {
-                            text = '৳${(maxYVal * 0.5).toInt()}';
-                          }
-                          if (value == maxYVal.round()) {
-                            text = '৳${maxYVal.toInt()}';
-                          }
-                          return Text(
-                            text,
-                            style: TextStyle(
-                              fontSize: 8.5.sp,
-                              color: AppColorsTheme.textMutedColor(context),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 20.h,
-                        interval: 1,
-                        getTitlesWidget: (value, meta) {
-                          int index = value.round();
-                          if (index >= 0 && index < monthLabels.length) {
-                            return Padding(
-                              padding: EdgeInsets.only(top: 4.h),
-                              child: Text(
-                                monthLabels[index],
-                                style: TextStyle(
-                                  fontSize: 8.5.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColorsTheme.textMutedColor(context),
-                                ),
-                              ),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
-                    ),
-                  ),
-                  borderData: FlBorderData(show: false),
-                  minX: 0,
-                  maxX: math.max(1.0, (spots.length - 1).toDouble()),
-                  minY: 0,
-                  maxY: maxYVal,
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: spots,
-                      isCurved: true,
-                      curveSmoothness: 0.28,
-                      gradient: LinearGradient(
-                        colors: [primaryOrange, secondaryOrange],
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                      ),
-                      barWidth: 2.8.w,
-                      isStrokeCapRound: true,
-                      dotData: FlDotData(
-                        show: true,
-                        getDotPainter: (spot, percent, barData, index) =>
-                            FlDotCirclePainter(
-                              radius: 3.2.r,
-                              color: primaryOrange,
-                              strokeWidth: 1.5.w,
-                              strokeColor: Colors.white,
-                            ),
-                      ),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        gradient: LinearGradient(
-                          colors: [
-                            primaryOrange.withValues(alpha: 0.25),
-                            primaryOrange.withValues(alpha: 0.05),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExpenseDonutChartCard(
-    BuildContext context,
-    DashboardModel? model,
-  ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final breakdown = model?.data?.spend?.breakdown;
-
-    List<Map<String, dynamic>> breakdownList = [];
-    if (breakdown is List && breakdown.isNotEmpty) {
-      for (var item in breakdown) {
-        if (item is Map) {
-          final label = item['label']?.toString() ?? '';
-          final formatted =
-              item['formatted']?.toString() ??
-              item['amount']?.toString() ??
-              '৳0.00';
-          final cleanVal = formatted.replaceAll(RegExp(r'[^0-9.]'), '');
-          final val = double.tryParse(cleanVal) ?? 0.0;
-          breakdownList.add({
-            'label': label,
-            'formatted': formatted,
-            'value': val,
-          });
-        }
-      }
-    }
-
-    return Container(
-      constraints: BoxConstraints(minHeight: 215.h),
-      padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColorsTheme.cardBg(context)
-            : const Color(0xFFFFF7F2),
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: isDark
-              ? darkCardBorderColor
-              : primaryOrange.withValues(alpha: 0.25),
-          width: 1.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
-            blurRadius: 10.r,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'What it went on'.tr,
-            style: TextStyle(
-              fontSize: 13.5.sp,
-              fontWeight: FontWeight.w900,
-              color: AppColorsTheme.textMainColor(context),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          UIHelper.verticalSpace(2.h),
-          Text(
-            'Expense breakdown'.tr,
-            style: TextStyle(
-              fontSize: 10.sp,
-              color: AppColorsTheme.textMutedColor(context),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          UIHelper.verticalSpace(14.h),
-          Center(
-            child: SizedBox(
-              width: 100.w,
-              height: 100.h,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: 86.w,
-                    height: 86.h,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryOrange.withValues(
-                            alpha: isDark ? 0.15 : 0.18,
-                          ),
-                          blurRadius: 14.r,
-                          spreadRadius: 1.r,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PieChart(
-                    PieChartData(
-                      sectionsSpace: breakdownList.isEmpty ? 0 : 3,
-                      centerSpaceRadius: 28.r,
-                      sections: breakdownList.isEmpty
-                          ? [
-                              PieChartSectionData(
-                                color: primaryOrange,
-                                value: 100,
-                                title: '',
-                                radius: 20.r,
-                              ),
-                            ]
-                          : List.generate(breakdownList.length, (index) {
-                              final colors = [
-                                primaryOrange,
-                                successGreen,
-                                infoBlue,
-                                purpleAccent,
-                              ];
-                              final val =
-                                  breakdownList[index]['value'] as double;
-                              return PieChartSectionData(
-                                color: colors[index % colors.length],
-                                value: val > 0 ? val : 1.0,
-                                title: '',
-                                radius: 20.r,
-                              );
-                            }),
-                    ),
-                    swapAnimationDuration: const Duration(milliseconds: 800),
-                    swapAnimationCurve: Curves.easeInOutBack,
-                  ),
-                  Container(
-                    width: 32.w,
-                    height: 32.w,
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF0F172A) : Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isDark ? 0.3 : 0.1,
-                          ),
-                          blurRadius: 6.r,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.donut_large_rounded,
-                        size: 16.sp,
-                        color: primaryOrange,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          UIHelper.verticalSpace(8.h),
-          Column(
-            children: (breakdownList.isNotEmpty
-                    ? breakdownList
-                    : [
-                        {
-                          'label': 'No expense data'.tr,
-                          'formatted': '৳0.00',
-                        },
-                      ])
-                .asMap()
-                .entries
-                .map((entry) {
-              final index = entry.key;
-              final item = entry.value;
-              final colors = [
-                primaryOrange,
-                successGreen,
-                infoBlue,
-                purpleAccent,
-              ];
-              final itemColor = colors[index % colors.length];
-
-              return Padding(
-                padding: EdgeInsets.only(bottom: 4.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6.w,
-                            height: 6.h,
-                            decoration: BoxDecoration(
-                              color: itemColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          UIHelper.horizontalSpace(4.w),
-                          Expanded(
-                            child: Text(
-                              item['label'].toString().tr,
-                              style: TextStyle(
-                                fontSize: 8.5.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColorsTheme.textMainColor(context),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      item['formatted'].toString(),
-                      style: TextStyle(
-                        fontSize: 9.5.sp,
-                        fontWeight: FontWeight.w900,
-                        color: itemColor,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickAccessSection(BuildContext context) {
-    return const QuickAccessSectionWidget();
-  }
-
-  static const double _bannerAspectRatio = 1059 / 594;
-
-  Widget _buildFeaturedModulesList(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 1,
-            child: AspectRatio(
-              aspectRatio: _bannerAspectRatio,
-              child: _AnimatedBannerCard(
-                imagePath: productsImage,
-                buttonText: 'Products view',
-                onTap: () => ProductsScreen.open(
-                  context,
-                  'hub_products'.tr,
-                  isCatalog: true,
-                ),
-              ),
-            ),
-          ),
-          UIHelper.horizontalSpace(12.w),
-          Expanded(
-            flex: 1,
-            child: AspectRatio(
-              aspectRatio: _bannerAspectRatio,
-              child: _AnimatedBannerCard(
-                imagePath: myProductsImage,
-                buttonText: 'My Products view',
-                onTap: () => ProductsScreen.open(
-                  context,
-                  'hub_my_products'.tr,
-                  isCatalog: false,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<DashboardProvider>();
+    final data = provider.dashboardModel?.data;
+    final standing = data?.standing;
+    final spend = provider.spendSummary;
+
     return SingleChildScrollView(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildIntegratedHeroHeader(context),
-          UIHelper.verticalSpace(14.h),
-
-          _buildAnalyticsSection(context),
-
-          UIHelper.verticalSpace(12.h),
-
-          _buildQuickAccessSection(context),
-
-          _buildFeaturedModulesList(context),
+          _hero(context, data, spend),
+          if (standing?.needsAttention == true)
+            Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+              child: _attention(context, standing!),
+            ),
+          UIHelper.verticalSpace(4.h),
+          const QuickAccessSectionWidget(),
+          DashboardOverviewCard(
+            spend: spend,
+            orders: provider.orderStages,
+            onDetails: () => DashboardOverviewScreen.open(context),
+          ),
+          const DashboardProductBanners(),
           UIHelper.verticalSpace(20.h),
         ],
       ),
     );
   }
-}
 
-class _AnimatedBannerCard extends StatefulWidget {
-  final String imagePath;
-  final String buttonText;
-  final VoidCallback onTap;
+  Widget _hero(BuildContext context, DashboardDataModel? data, DashboardSpendSummary spend) {
+    final unreadCount = context.select<NotificationProvider, int>((p) => p.unreadCount);
+    final greeting = data?.greeting;
+    final standing = data?.standing;
+    final months = spend.months;
 
-  const _AnimatedBannerCard({
-    required this.imagePath,
-    required this.buttonText,
-    required this.onTap,
-  });
+    return StreamBuilder(
+      stream: currentUserRxObj.getCurrentUserData,
+      builder: (context, snapshot) {
+        // Full name from the account; the greeting carries the first name
+        // only, so it is the fallback.
+        final account = snapshot.data is CurrentUserModel ? (snapshot.data as CurrentUserModel).data?.name : null;
+        final fullName = account?.trim() ?? '';
+        final name = fullName.isNotEmpty ? fullName : (greeting?.name ?? '').trim();
 
-  @override
-  State<_AnimatedBannerCard> createState() => _AnimatedBannerCardState();
-}
-
-class _AnimatedBannerCardState extends State<_AnimatedBannerCard> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.96 : 1.0,
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeInOut,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18.r),
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? Colors.black.withValues(alpha: 0.3)
-                    : primaryOrange.withValues(alpha: _isPressed ? 0.22 : 0.12),
-                blurRadius: _isPressed ? 6.r : 10.r,
-                offset: Offset(0, _isPressed ? 2 : 4),
-              ),
-            ],
-          ),
-          foregroundDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(
-              color: isDark
-                  ? darkCardBorderColor
-                  : primaryOrange.withValues(alpha: 0.25),
-              width: 1.w,
+        return DashboardHeroHeader(
+          greeting: GreetingPeriod.resolve(greeting?.period),
+          title: name.isEmpty ? 'dashboard'.tr : name,
+          statusLabel: standing?.label?.tr,
+          statusTone: standing?.tone ?? standing?.status,
+          unreadCount: unreadCount,
+          avatarName: name,
+          onMenu: widget.onOpenDrawer,
+          onNotifications: () => Navigator.pushNamed(context, Routes.notificationScreen),
+          onProfile: () => context.read<DashboardProvider>().setBottomNavIndex(4),
+          body: DashboardBalancePanel(
+            wallet: DashboardBalanceFigure(
+              label: 'Wallet balance'.tr,
+              value: data?.walletUsable?.formatted ?? '৳0.00',
+              caption: 'dash_ready_to_spend'.tr,
+              iconAsset: walletIconAsset,
+              onTap: () => Navigator.pushNamed(context, Routes.walletScreen),
+            ),
+            paid: DashboardBalanceFigure(
+              label: 'Total paid'.tr,
+              value: spend.totalFormatted.isEmpty ? '৳0.00' : spend.totalFormatted,
+              caption: months == null ? 'Settled payments'.tr : 'dash_last_months'.trParams({'months': '$months'}),
+              iconAsset: paidMediaIconAsset,
+              onTap: () => InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
             ),
           ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                widget.imagePath,
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-                filterQuality: FilterQuality.medium,
-              ),
-              Padding(
-                padding: EdgeInsets.all(7.w),
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: ElevatedButton(
-                    onPressed: widget.onTap,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryOrange,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 7.w,
-                        vertical: 3.h,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      elevation: 2,
-                    ),
-                    child: Text(
-                      widget.buttonText,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 8.5.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
+    );
+  }
+
+  /// The standing and the one thing to do about it; `renewal` is the only
+  /// action screen the server sends today.
+  Widget _attention(BuildContext context, StandingModel standing) {
+    final action = standing.action;
+    final renewal = action?.screen == 'renewal';
+    final label = standing.label?.trim() ?? '';
+
+    return DashboardAttentionCard(
+      title: label.isEmpty ? 'dash_attention_title'.tr : label.tr,
+      message: renewal ? 'dash_renewal_message'.tr : 'dash_attention_message'.tr,
+      tone: standing.tone ?? standing.status,
+      actionLabel: action?.label?.tr,
+      onAction: renewal ? () => Navigator.pushNamed(context, Routes.subscriptionScreen) : null,
     );
   }
 }

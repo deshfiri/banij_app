@@ -365,8 +365,8 @@ class KycSubmitCard extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryOrange,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: isDark ? darkSurfaceRaised : const Color(0xFFE5E7EB),
-                disabledForegroundColor: isDark ? darkTextMuted : const Color(0xFF9CA3AF),
+                disabledBackgroundColor: isDark ? darkSurfaceRaised : lightSurfaceRaised,
+                disabledForegroundColor: isDark ? darkTextMuted : textMuted,
                 padding: EdgeInsets.symmetric(vertical: 14.h),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 elevation: 0,
