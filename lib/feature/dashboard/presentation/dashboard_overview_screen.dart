@@ -11,22 +11,27 @@ import '../../finance/presentation/invoices_receipts_screen.dart';
 import 'orders_screen.dart';
 import 'widgets/dashboard_home/dashboard_order_stages_section.dart';
 import 'widgets/dashboard_home/dashboard_spend_section.dart';
+import 'widgets/dashboard_overview/overview_sales_section.dart';
 import 'widgets/dashboard_overview/overview_stat_tiles.dart';
 
-/// Everything behind the home tab's "Spending overview" card: the headline
-/// figures, the monthly chart and breakdown, and orders by stage. Pull down
-/// to reload the dashboard.
+/// Everything behind the home tab's "Spending overview" card, from
+/// `/dashboard`: the headline spending figures, the monthly chart and
+/// breakdown, sales and profit, and orders by stage. Opening it reloads
+/// the dashboard; so does pulling down.
 class DashboardOverviewScreen extends StatelessWidget {
   const DashboardOverviewScreen({super.key});
 
-  static Future<void> open(BuildContext context) =>
-      Navigator.push(context, MaterialPageRoute(builder: (_) => const DashboardOverviewScreen()));
+  static Future<void> open(BuildContext context) {
+    context.read<DashboardProvider>().fetchDashboard();
+    return Navigator.push(context, MaterialPageRoute(builder: (_) => const DashboardOverviewScreen()));
+  }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<DashboardProvider>();
     final spend = provider.spendSummary;
     final orders = provider.orderStages;
+    final overview = provider.overview;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -48,6 +53,7 @@ class DashboardOverviewScreen extends StatelessWidget {
                       summary: spend,
                       onReceipts: () => InvoicesReceiptsScreen.open(context, initialTab: 'Receipts'),
                     ),
+                    if (overview != null) OverviewSalesSection(overview: overview),
                     if (orders != null)
                       DashboardOrderStagesSection(
                         orders: orders,

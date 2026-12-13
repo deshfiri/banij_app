@@ -1,108 +1,61 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-import 'package:provider/provider.dart';
 
+import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
-import '../../../../helpers/di.dart';
-import '../../../../providers/theme_provider.dart';
-import 'auth_hero_backdrop.dart';
-import 'auth_top_bar.dart';
+import 'auth_hero_toggles.dart';
 
-/// Shared frame for auth screens: hero gradient, top bar (optional back,
-/// white logo, theme + language toggles) and the screen body below.
+/// Shared frame for the sign-in screens, in the partner dashboard's pattern:
+/// the standard [HeroPageHeader] (deep orange, logo, rounded-square buttons,
+/// the page sheet's rounded top below) with the theme and language switches
+/// on the right, then the screen [body] on the white page.
 ///
-/// Owns the language/theme toggle behaviour every auth screen used to
-/// duplicate: saves `isBengali`, calls `Get.updateLocale`, toggles
-/// [ThemeProvider]. Set [showToggleSnackBars] for the onboarding-style
-/// confirmation snackbars.
-class AuthScaffold extends StatefulWidget {
+/// The sign-in screens always use the partner look, whatever role was last
+/// signed in on the device.
+class AuthScaffold extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+
+  /// Small widget beside the title (e.g. a step pill).
+  final Widget? badge;
   final Widget body;
   final Widget? bottomNavigationBar;
-  final double heroHeight;
+
+  /// Back button action; null hides the button (the sign-in screen).
   final VoidCallback? onBack;
   final bool showToggles;
-  final bool showToggleSnackBars;
-
-  /// Page colour in light mode; defaults to the app's cream background.
-  /// Dark mode always uses the normal dark background.
-  final Color? lightBackgroundColor;
 
   const AuthScaffold({
     super.key,
+    required this.title,
+    this.subtitle,
+    this.badge,
     required this.body,
     this.bottomNavigationBar,
-    this.heroHeight = 250,
     this.onBack,
     this.showToggles = true,
-    this.showToggleSnackBars = false,
-    this.lightBackgroundColor,
   });
 
   @override
-  State<AuthScaffold> createState() => _AuthScaffoldState();
-}
-
-class _AuthScaffoldState extends State<AuthScaffold> {
-  late bool _isBengali;
-
-  @override
-  void initState() {
-    super.initState();
-    _isBengali = appData.read('isBengali') ?? false;
-  }
-
-  void _showSnack(String message, Duration duration) {
-    if (!widget.showToggleSnackBars) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message), backgroundColor: primaryOrange, duration: duration));
-  }
-
-  void _toggleTheme(bool isDark) {
-    final newMode = !isDark;
-    context.read<ThemeProvider>().toggleDarkMode(newMode);
-    _showSnack(newMode ? 'dark_mode_enabled'.tr : 'light_mode_enabled'.tr, const Duration(milliseconds: 600));
-  }
-
-  Future<void> _toggleLanguage() async {
-    final newIsBengali = !_isBengali;
-    await appData.write('isBengali', newIsBengali);
-    if (!mounted) return;
-    setState(() => _isBengali = newIsBengali);
-    Get.updateLocale(newIsBengali ? const Locale('bn', 'BD') : const Locale('en', 'US'));
-    _showSnack(newIsBengali ? 'lang_switched_bn'.tr : 'lang_switched_en'.tr, const Duration(milliseconds: 700));
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeProvider>().isDarkMode;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: Theme.of(context).brightness == Brightness.light && widget.lightBackgroundColor != null
-            ? widget.lightBackgroundColor
-            : AppColorsTheme.background(context),
-        bottomNavigationBar: widget.bottomNavigationBar,
-        body: Stack(
+        backgroundColor: AppColorsTheme.pageBackground(context, partner: true),
+        bottomNavigationBar: bottomNavigationBar,
+        body: Column(
           children: [
-            AuthHeroBackdrop(height: widget.heroHeight.h),
-            SafeArea(
-              child: Column(
-                children: [
-                  AuthTopBar(
-                    isDark: isDark,
-                    isBengali: _isBengali,
-                    showToggles: widget.showToggles,
-                    onBack: widget.onBack,
-                    onToggleTheme: () => _toggleTheme(isDark),
-                    onToggleLanguage: _toggleLanguage,
-                  ),
-                  Expanded(child: widget.body),
-                ],
-              ),
+            HeroPageHeader(
+              title: title,
+              subtitle: subtitle,
+              badge: badge,
+              partnerStyle: true,
+              showLeading: onBack != null,
+              onBack: onBack,
+              trailing: showToggles ? const AuthHeroToggles() : null,
             ),
+            Expanded(child: SafeArea(top: false, child: body)),
           ],
         ),
       ),
@@ -110,7 +63,8 @@ class _AuthScaffoldState extends State<AuthScaffold> {
   }
 }
 
-/// Standard scrolling body for [AuthScaffold] content.
+/// Standard scrolling body for [AuthScaffold] content: the partner screens'
+/// padding, and a 720 column centred on tablets.
 class AuthScrollBody extends StatelessWidget {
   final List<Widget> children;
 
@@ -121,8 +75,14 @@ class AuthScrollBody extends StatelessWidget {
     return SingleChildScrollView(
       // Scrolling the form also closes the keyboard.
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 28.h),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 24.h),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        ),
+      ),
     );
   }
 }

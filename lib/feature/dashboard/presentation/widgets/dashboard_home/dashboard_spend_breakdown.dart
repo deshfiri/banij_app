@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../../model/dashboard_spend_summary.dart';
+import 'dashboard_empty_notice.dart';
 
 /// Where the money went: one bar split by purpose, then a row per purpose
 /// with its amount and share. Purposes come largest first.
@@ -22,10 +23,7 @@ class DashboardSpendBreakdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final slices = summary.slices;
     if (slices.isEmpty) {
-      return Text(
-        'No expense breakdown yet'.tr,
-        style: TextStyle(fontSize: 12.sp, color: AppColorsTheme.textMutedColor(context)),
-      );
+      return DashboardEmptyNotice(icon: Icons.pie_chart_outline_rounded, title: 'No expense breakdown yet'.tr);
     }
 
     return Column(

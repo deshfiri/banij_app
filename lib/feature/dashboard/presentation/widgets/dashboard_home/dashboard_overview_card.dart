@@ -175,14 +175,22 @@ class _SpendRow extends StatelessWidget {
                 opacity: motionStep(t, 0.3, 0.7),
                 child: Row(
                   children: [
-                    Icon(Icons.calendar_today_outlined, size: 12.sp, color: primaryOrange),
+                    Icon(
+                      spend.hasSpend ? Icons.calendar_today_outlined : Icons.info_outline_rounded,
+                      size: 12.sp,
+                      color: spend.hasSpend ? primaryOrange : errorRed,
+                    ),
                     UIHelper.horizontalSpace(4.w),
                     Flexible(
                       child: Text(
                         caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w400, color: muted),
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: spend.hasSpend ? FontWeight.w400 : FontWeight.w600,
+                          color: spend.hasSpend ? muted : errorRed,
+                        ),
                       ),
                     ),
                   ],
@@ -191,7 +199,7 @@ class _SpendRow extends StatelessWidget {
             ],
           ),
         ),
-        if (spend.hasSpend && spend.points.isNotEmpty) ...[
+        if (spend.points.isNotEmpty) ...[
           UIHelper.horizontalSpace(12.w),
           _MiniBars(points: spend.points, peak: spend.peak, t: t),
         ],
@@ -200,7 +208,8 @@ class _SpendRow extends StatelessWidget {
   }
 }
 
-/// A small bar per month, the latest one solid orange with a soft glow.
+/// A small bar per month, the latest one solid orange with a soft glow; a
+/// month with nothing paid is a short red stub.
 /// Each bar grows from the baseline a beat after the one before it ([t] is
 /// the card's entrance, 0–1).
 ///
@@ -274,6 +283,7 @@ class _MiniBarsState extends State<_MiniBars> with SingleTickerProviderStateMixi
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 2.5.w),
                 child: _bar(
+                  empty: points[i].value <= 0,
                   grown: motionStep(t, 0.2 + i * spread, 0.6 + i * spread),
                   full: widget.peak <= 0 ? 4.h : (height * points[i].value / widget.peak).clamp(4.h, height),
                   latest: i == last,
@@ -294,6 +304,7 @@ class _MiniBarsState extends State<_MiniBars> with SingleTickerProviderStateMixi
   /// One bar, [grown] (0–1) of its [full] height; [highlight] (0–1) is how
   /// much the passing wave brightens it, [glow] the current month's glow.
   Widget _bar({
+    required bool empty,
     required double grown,
     required double full,
     required bool latest,
@@ -303,11 +314,15 @@ class _MiniBarsState extends State<_MiniBars> with SingleTickerProviderStateMixi
   }) {
     final base = isDark ? 0.45 : 0.3;
     final bright = isDark ? 0.85 : 0.75;
+    final tone = empty ? errorRed : primaryOrange;
+    final gradient = latest && !empty;
     return Container(
       height: full * grown,
       decoration: BoxDecoration(
-        color: latest ? null : primaryOrange.withValues(alpha: base + (bright - base) * highlight),
-        gradient: latest
+        color: gradient
+            ? null
+            : tone.withValues(alpha: latest ? 0.9 : (empty ? base + 0.2 : base) + (bright - base) * highlight),
+        gradient: gradient
             ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -318,7 +333,7 @@ class _MiniBarsState extends State<_MiniBars> with SingleTickerProviderStateMixi
         boxShadow: glow > 0
             ? [
                 BoxShadow(
-                  color: primaryOrange.withValues(alpha: (0.35 * glow).clamp(0.0, 0.7)),
+                  color: tone.withValues(alpha: (0.35 * glow).clamp(0.0, 0.7)),
                   blurRadius: 8.r * glow,
                   offset: Offset(0, 2.h),
                 ),
@@ -345,8 +360,8 @@ class _OrdersRow extends StatelessWidget {
       color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6),
     );
     final none = 'dash_not_applicable'.tr;
-    final delivery = orders.deliveryRate;
-    final cancel = orders.cancelRate;
+    final delivery = orders.delivery.rate;
+    final cancel = orders.cancellation.rate;
 
     return IntrinsicHeight(
       child: Row(

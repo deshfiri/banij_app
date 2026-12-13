@@ -27,16 +27,13 @@ class DashboardSpendSummary {
 
   factory DashboardSpendSummary.from(SpendModel? spend) {
     if (spend == null) return const DashboardSpendSummary();
-    final series = spend.series ?? const [];
-    final first = series.isNotEmpty && series.first is Map ? series.first as Map : const {};
-    final rawPoints = first['points'] is List ? first['points'] as List : const [];
-    final (total, totalFormatted) = _amount(spend.total);
+    final points = spend.series.isEmpty ? const <SpendPointModel>[] : spend.series.first.points;
     return DashboardSpendSummary(
-      totalFormatted: totalFormatted,
-      total: total,
-      months: int.tryParse(spend.months ?? ''),
-      points: [for (final p in rawPoints.whereType<Map>()) DashboardSpendItem.fromJson(p)],
-      slices: [for (final s in (spend.breakdown ?? const []).whereType<Map>()) DashboardSpendItem.fromJson(s)],
+      totalFormatted: spend.total?.text ?? '',
+      total: spend.total?.value ?? 0,
+      months: spend.months,
+      points: [for (final p in points) DashboardSpendItem.of(p.label, p.amount)],
+      slices: [for (final b in spend.breakdown) DashboardSpendItem.of(b.label, b.amount)],
     );
   }
 
@@ -75,31 +72,10 @@ class DashboardSpendItem {
 
   const DashboardSpendItem({required this.label, this.value = 0, this.formatted = ''});
 
-  /// Reads `{label, amount, formatted}` or `{label, amount: {amount,
-  /// formatted}}`.
-  factory DashboardSpendItem.fromJson(Map json) {
-    final (value, formatted) = _amount(json['amount'] is Map ? json['amount'] : json);
-    return DashboardSpendItem(label: json['label']?.toString() ?? '', value: value, formatted: formatted);
-  }
+  /// A month or purpose as `/dashboard` sends it.
+  factory DashboardSpendItem.of(String? label, DashboardMoneyModel? amount) =>
+      DashboardSpendItem(label: label ?? '', value: amount?.value ?? 0, formatted: amount?.text ?? '');
 }
-
-/// A money value sent as `{amount, formatted}`, a number or text: its
-/// number and its text.
-(double, String) _amount(Object? raw) {
-  if (raw is Map) {
-    final amount = raw['amount']?.toString().trim() ?? '';
-    final formatted = raw['formatted']?.toString().trim() ?? '';
-    final value = double.tryParse(amount) ?? _number(formatted);
-    return (value, formatted.isNotEmpty ? formatted : (amount.isEmpty ? '' : '৳$amount'));
-  }
-  if (raw is num) return (raw.toDouble(), '৳$raw');
-  final text = raw?.toString().trim() ?? '';
-  if (text.isEmpty) return (0, '');
-  return (_number(text), text.startsWith('৳') ? text : '৳$text');
-}
-
-/// "৳12,600.00" → 12600.
-double _number(String text) => double.tryParse(text.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
 
 /// 8100 → "৳8,100.00", for figures the app works out itself.
 String formatTaka(double value) => '৳${NumberFormat('#,##0.00', 'en_US').format(value)}';

@@ -76,13 +76,18 @@ class DashboardProvider extends ChangeNotifier {
   int get selectedPackageIndex => _selectedPackageIndex;
   DashboardModel? get dashboardModel => _dashboardModel;
 
-  /// The dashboard's spending, with sample data while the account has none
-  /// (debug builds; see `dashboard_demo.dart`).
+  /// The dashboard's spending (`spend`). Sample data fills it only when
+  /// the demo is switched on (see `dashboard_demo.dart`).
   DashboardSpendSummary get spendSummary => spendOrDemo(DashboardSpendSummary.from(_dashboardModel?.data?.spend));
 
-  /// Orders by stage. `/dashboard` does not send them yet, so only the
-  /// sample fills this; null hides them.
-  DashboardOrderStages? get orderStages => orderStagesOrDemo(null);
+  /// Orders by stage (`overview.stages`); null, which hides them, until
+  /// `/dashboard` has answered.
+  DashboardOrderStages? get orderStages =>
+      orderStagesOrDemo(DashboardOrderStages.from(_dashboardModel?.data?.overview?.stages));
+
+  /// The period's sales placed, orders placed and profit released; null
+  /// until `/dashboard` has answered.
+  DashboardOverviewModel? get overview => _dashboardModel?.data?.overview;
 
   DashboardProvider() {
     refreshAccountSetup(); // also loads the profile

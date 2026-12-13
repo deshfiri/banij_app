@@ -8,10 +8,11 @@ import 'dashboard_spend_summary.dart';
 /// leave a section empty, so every chart can be seen while testing the
 /// design.
 ///
-/// On in debug and profile builds, off in release builds. Override either
-/// way with `--dart-define=DEMO_DASHBOARD=true` (or `=false`), e.g.
-/// `flutter build apk --dart-define=DEMO_DASHBOARD=true` for a test APK.
-const bool kDashboardDemo = bool.fromEnvironment('DEMO_DASHBOARD', defaultValue: !kReleaseMode);
+/// Off by default, so the dashboard shows the account's own `/dashboard`
+/// figures. Turn it on with `--dart-define=DEMO_DASHBOARD=true`, e.g.
+/// `flutter run --dart-define=DEMO_DASHBOARD=true`. Never on in release
+/// builds.
+const bool kDashboardDemo = !kReleaseMode && bool.fromEnvironment('DEMO_DASHBOARD');
 
 /// [real] when it fills every section — something paid, monthly figures
 /// and a breakdown — or the demo is off; otherwise six months of sample
@@ -54,9 +55,9 @@ DashboardSpendSummary demoSpendSummary({DateTime? now}) {
 
 /// 48 sample orders: 26 delivered and 2 returned of 28 finished deliveries,
 /// 4 cancelled, the rest on their way.
-DashboardOrderStages demoOrderStages() => const DashboardOrderStages(
+DashboardOrderStages demoOrderStages() => DashboardOrderStages.fromStages(
       placed: 48,
-      stages: [
+      stages: const [
         DashboardOrderStage(key: DashboardOrderStage.pending, label: 'dash_stage_pending', count: 3),
         DashboardOrderStage(key: DashboardOrderStage.processing, label: 'dash_stage_processing', count: 6),
         DashboardOrderStage(key: DashboardOrderStage.shipped, label: 'dash_stage_shipped', count: 7),

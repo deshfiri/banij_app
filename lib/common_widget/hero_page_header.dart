@@ -86,6 +86,14 @@ class HeroPageHeader extends StatelessWidget {
   /// Optional fixed scale for screens that need a consistent header size.
   final double? scaleOverride;
 
+  /// False hides the left button (e.g. the sign-in screen, which is the
+  /// first page of its stack).
+  final bool showLeading;
+
+  /// Partner (dashboard) or supplier look; follows the signed-in role when
+  /// null ([HeroStyle.partner]).
+  final bool? partnerStyle;
+
   const HeroPageHeader({
     super.key,
     required this.title,
@@ -97,6 +105,8 @@ class HeroPageHeader extends StatelessWidget {
     this.leadingIcon,
     this.leadingTooltip,
     this.scaleOverride,
+    this.showLeading = true,
+    this.partnerStyle,
   });
 
   @override
@@ -104,11 +114,12 @@ class HeroPageHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = scaleOverride ?? heroScale(context);
     final side = heroSidePadding(context);
-    final partner = HeroStyle.partner;
+    final partner = partnerStyle ?? HeroStyle.partner;
     final back = HeroIconButton(
       icon: leadingIcon ?? Icons.arrow_back_rounded,
       tooltip: leadingTooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
       onTap: onBack ?? () => Navigator.maybePop(context),
+      square: partner,
     );
     final logo = Image.asset(
       whiteLogo,
@@ -127,8 +138,7 @@ class HeroPageHeader extends StatelessWidget {
           child: partner
               ? Row(
                   children: [
-                    back,
-                    SizedBox(width: 14 * scale),
+                    if (showLeading) ...[back, SizedBox(width: 14 * scale)],
                     logo,
                     const Spacer(),
                     ?trailing,
@@ -138,7 +148,7 @@ class HeroPageHeader extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     logo,
-                    Align(alignment: Alignment.centerLeft, child: back),
+                    if (showLeading) Align(alignment: Alignment.centerLeft, child: back),
                     if (trailing != null) Align(alignment: Alignment.centerRight, child: trailing!),
                   ],
                 ),
@@ -153,6 +163,10 @@ class HeroPageHeader extends StatelessWidget {
       // Same overall padding as the classic header, inside the shared
       // partner frame.
       return HeroSurface(
+        // Explicit, so [partnerStyle] wins over the role; for a partner
+        // these are the same values HeroSurface would pick itself.
+        sheetBelow: true,
+        colors: AppColorsTheme.homeHeroGradient(context),
         child: Padding(
           padding: const EdgeInsets.only(
             top: _kHeroTopPadding - HeroSurface.topPadding,

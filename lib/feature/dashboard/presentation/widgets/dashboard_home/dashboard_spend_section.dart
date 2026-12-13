@@ -7,11 +7,14 @@ import '../../../../../helpers/ui_helpers.dart';
 import '../../../model/dashboard_spend_summary.dart';
 import '../dashboard_card_decoration.dart';
 import '../quick_access_section_widget.dart';
+import 'dashboard_empty_notice.dart';
 import 'dashboard_spend_breakdown.dart';
 import 'dashboard_spend_chart.dart';
 
 /// "Spending overview": the latest month, the monthly bars and the split by
-/// purpose; a short empty state before the first payment.
+/// purpose. With nothing paid yet the months still show, each as a red
+/// stub, over a red "No payment history yet" note; the short empty state
+/// is only for when `/dashboard` sent no months at all.
 class DashboardSpendSection extends StatelessWidget {
   final DashboardSpendSummary summary;
   final VoidCallback onReceipts;
@@ -30,7 +33,7 @@ class DashboardSpendSection extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(16.w),
             decoration: DashboardCardDecoration.of(context, radius: 22),
-            child: summary.hasSpend ? _SpendContent(summary: summary) : const _NoSpend(),
+            child: summary.hasSpend || summary.points.isNotEmpty ? _SpendContent(summary: summary) : const _NoSpend(),
           ),
         ],
       ),
@@ -95,16 +98,24 @@ class _SpendContent extends StatelessWidget {
         UIHelper.verticalSpace(14.h),
         Divider(height: 1, thickness: 1, color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6)),
         UIHelper.verticalSpace(14.h),
-        Text(
-          'What it went on'.tr,
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w800,
-            color: AppColorsTheme.textMainColor(context),
+        if (!summary.hasSpend)
+          DashboardEmptyNotice(
+            icon: Icons.receipt_long_rounded,
+            title: 'No payment history yet'.tr,
+            body: 'dash_no_spend_body'.tr,
+          )
+        else ...[
+          Text(
+            'What it went on'.tr,
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w800,
+              color: AppColorsTheme.textMainColor(context),
+            ),
           ),
-        ),
-        UIHelper.verticalSpace(10.h),
-        DashboardSpendBreakdown(summary: summary),
+          UIHelper.verticalSpace(10.h),
+          DashboardSpendBreakdown(summary: summary),
+        ],
       ],
     );
   }

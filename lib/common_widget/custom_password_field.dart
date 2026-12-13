@@ -16,6 +16,9 @@ class CustomPasswordField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final List<String>? autofillHints;
 
+  /// Optional leading icon (e.g. a lock).
+  final Widget? prefixIcon;
+
   const CustomPasswordField({
     super.key,
     required this.controller,
@@ -28,6 +31,7 @@ class CustomPasswordField extends StatelessWidget {
     this.focusNode,
     this.textInputAction = TextInputAction.next,
     this.autofillHints,
+    this.prefixIcon,
   });
 
   @override
@@ -42,6 +46,7 @@ class CustomPasswordField extends StatelessWidget {
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
       autofillHints: autofillHints,
+      prefixIcon: prefixIcon,
       suffixIcon: IconButton(
         icon: Icon(
           isObscure

@@ -4,64 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
 
-/// Round translucent icon badge shown on the hero above a screen title.
-class AuthHeroIcon extends StatelessWidget {
-  final IconData icon;
-
-  const AuthHeroIcon({super.key, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: EdgeInsets.all(14.w),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.2),
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 1.5),
-        ),
-        child: Icon(icon, color: Colors.white, size: 30.sp),
-      ),
-    );
-  }
-}
-
-/// Small translucent tag on the hero, e.g. "SUPPLIER REGISTRATION".
-class AuthHeroTag extends StatelessWidget {
-  final String label;
-
-  const AuthHeroTag({super.key, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 6.w,
-              height: 6.w,
-              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            ),
-            UIHelper.horizontalSpace(6.w),
-            Text(
-              label,
-              style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w800, letterSpacing: 1, color: Colors.white),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// "Already have an account? Sign in" style prompt with an orange action.
 class AuthLinkPrompt extends StatelessWidget {
   final String prompt;
@@ -114,6 +56,83 @@ class AuthTextLink extends StatelessWidget {
   }
 }
 
+/// Main action of a sign-in form, in the dashboard forms' button style: a
+/// steady brand gradient, 14 corners, a soft orange shadow and a white label
+/// with an optional trailing icon. Shows a spinner (and ignores taps) while
+/// [isLoading].
+class AuthPrimaryButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+  final IconData? trailingIcon;
+  final bool isLoading;
+
+  const AuthPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.trailingIcon,
+    this.isLoading = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(14.r);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [primaryOrange, secondaryOrange]),
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(color: primaryOrange.withValues(alpha: 0.3), blurRadius: 12.r, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: isLoading ? null : onPressed,
+          borderRadius: radius,
+          child: SizedBox(
+            height: 50.h,
+            child: Center(
+              child: isLoading
+                  ? SizedBox(
+                      width: 20.w,
+                      height: 20.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4.w,
+                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.2,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        if (trailingIcon != null) ...[
+                          UIHelper.horizontalSpace(8.w),
+                          Icon(trailingIcon, size: 18.sp, color: Colors.white),
+                        ],
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Secondary (outlined) button that pairs with [GradientButton].
 class AuthOutlinedButton extends StatelessWidget {
   final String label;
@@ -133,7 +152,7 @@ class AuthOutlinedButton extends StatelessWidget {
         onTap: onPressed,
         borderRadius: radius,
         child: Ink(
-          height: 54.h,
+          height: 50.h,
           padding: EdgeInsets.symmetric(horizontal: 10.w),
           decoration: BoxDecoration(
             color: isDark ? AppColorsTheme.innerCardBg(context) : lightBackground,
@@ -169,13 +188,14 @@ class AuthOutlinedButton extends StatelessWidget {
   }
 }
 
-/// Icon tile + title + subtitle heading for a form section/step.
+/// Tinted icon tile + title (+ optional subtitle): the dashboard's form
+/// section heading, used at the top of an [AuthSectionCard].
 class AuthSectionHeader extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
-  const AuthSectionHeader({super.key, required this.icon, required this.title, required this.subtitle});
+  const AuthSectionHeader({super.key, required this.icon, required this.title, this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -184,14 +204,14 @@ class AuthSectionHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          padding: EdgeInsets.all(10.w),
+          padding: EdgeInsets.all(8.w),
           decoration: BoxDecoration(
-            color: primaryOrange.withValues(alpha: isDark ? 0.18 : 0.1),
-            borderRadius: BorderRadius.circular(12.r),
+            color: primaryOrange.withValues(alpha: isDark ? 0.18 : 0.12),
+            borderRadius: BorderRadius.circular(10.r),
           ),
-          child: Icon(icon, color: primaryOrange, size: 22.sp),
+          child: Icon(icon, color: primaryOrange, size: 18.sp),
         ),
-        UIHelper.horizontalSpace(12.w),
+        UIHelper.horizontalSpace(10.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,20 +219,18 @@ class AuthSectionHeader extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 14.5.sp,
+                  fontWeight: FontWeight.w800,
                   color: AppColorsTheme.textMainColor(context),
                 ),
               ),
-              UIHelper.verticalSpace(2.h),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 11.5.sp,
-                  fontWeight: FontWeight.w500,
-                  color: AppColorsTheme.textMutedColor(context),
+              if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+                UIHelper.verticalSpace(2.h),
+                Text(
+                  subtitle!,
+                  style: TextStyle(fontSize: 11.5.sp, color: AppColorsTheme.textMutedColor(context)),
                 ),
-              ),
+              ],
             ],
           ),
         ),

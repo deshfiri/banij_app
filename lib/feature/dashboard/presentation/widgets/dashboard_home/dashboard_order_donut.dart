@@ -23,12 +23,12 @@ class DashboardOrderDonut extends StatelessWidget {
 
   /// Colour of a stage, following the order status colours.
   static Color colorOf(String key) => switch (key) {
-        DashboardOrderStage.pending => primaryOrange,
-        DashboardOrderStage.processing => infoBlue,
-        DashboardOrderStage.shipped => purpleAccent,
-        DashboardOrderStage.delivered => successGreen,
+        DashboardOrderStage.pending || 'awaiting_processing' => primaryOrange,
+        DashboardOrderStage.processing || 'confirmed' => infoBlue,
+        DashboardOrderStage.shipped || 'in_delivery' || 'in_transit' => purpleAccent,
+        DashboardOrderStage.delivered || 'completed' => successGreen,
         DashboardOrderStage.returned => warningYellow,
-        DashboardOrderStage.cancelled => errorRed,
+        DashboardOrderStage.cancelled || 'canceled' => errorRed,
         _ => textMuted,
       };
 

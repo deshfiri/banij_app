@@ -7,7 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../constants/color.dart';
 import '../../../model/dashboard_spend_summary.dart';
 
-/// Monthly payments as bars, the latest month in full brand colour. Touch a
+/// Monthly payments as bars, the latest month in full brand colour. A month
+/// with nothing paid shows as a short red stub, so it isn't lost. Touch a
 /// bar for its amount as the server formats it.
 class DashboardSpendChart extends StatelessWidget {
   final List<DashboardSpendItem> points;
@@ -22,6 +23,9 @@ class DashboardSpendChart extends StatelessWidget {
     final step = _niceStep(peak / 4);
     final maxY = step * 4;
     final last = points.length - 1;
+    // Nothing paid at all: the axis shows only ৳0 rather than a made-up scale.
+    final empty = peak <= 0;
+    final stub = maxY * 0.05;
     final labelStyle = TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w600, color: muted);
 
     return SizedBox(
@@ -49,11 +53,13 @@ class DashboardSpendChart extends StatelessWidget {
                 showTitles: true,
                 reservedSize: 38.w,
                 interval: step,
-                getTitlesWidget: (value, meta) => SideTitleWidget(
-                  axisSide: meta.axisSide,
-                  space: 6.w,
-                  child: Text(_compact(value), style: labelStyle.copyWith(fontWeight: FontWeight.w500)),
-                ),
+                getTitlesWidget: (value, meta) => empty && value > 0
+                    ? const SizedBox.shrink()
+                    : SideTitleWidget(
+                        axisSide: meta.axisSide,
+                        space: 6.w,
+                        child: Text(_compact(value), style: labelStyle.copyWith(fontWeight: FontWeight.w500)),
+                      ),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -104,17 +110,19 @@ class DashboardSpendChart extends StatelessWidget {
                 x: i,
                 barRods: [
                   BarChartRodData(
-                    toY: points[i].value,
+                    toY: points[i].value > 0 ? points[i].value : stub,
                     width: 18.w,
                     borderRadius: BorderRadius.vertical(top: Radius.circular(6.r)),
-                    gradient: i == last
+                    gradient: i == last && points[i].value > 0
                         ? const LinearGradient(
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [primaryOrange, secondaryOrange],
                           )
                         : null,
-                    color: i == last ? null : primaryOrange.withValues(alpha: isDark ? 0.45 : 0.32),
+                    color: points[i].value <= 0
+                        ? errorRed.withValues(alpha: i == last ? 0.9 : (isDark ? 0.6 : 0.5))
+                        : (i == last ? null : primaryOrange.withValues(alpha: isDark ? 0.45 : 0.32)),
                     backDrawRodData: BackgroundBarChartRodData(
                       show: true,
                       toY: maxY,

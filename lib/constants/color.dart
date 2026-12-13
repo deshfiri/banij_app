@@ -87,11 +87,12 @@ class AppColorsTheme {
 
   /// Screen (page) colour: white for partners in light mode, the cream
   /// [background] for suppliers, the dark page in dark mode. Form fields and
-  /// insets inside cards keep [background].
-  static Color pageBackground(BuildContext context) {
+  /// insets inside cards keep [background]. [partner] overrides the signed-in
+  /// role (the sign-in screens always use the partner look).
+  static Color pageBackground(BuildContext context, {bool? partner}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (isDark) return darkBackground;
-    return isPartner ? Colors.white : lightBackground;
+    return (partner ?? isPartner) ? Colors.white : lightBackground;
   }
 
   static Color cardBg(BuildContext context) {

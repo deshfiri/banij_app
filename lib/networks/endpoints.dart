@@ -108,7 +108,4 @@ final class EndPoints {
   static String invoice() => "/invoices";
   static String invoiceDetails(String id) => "/invoices/$id";
 
-
-
-
 }

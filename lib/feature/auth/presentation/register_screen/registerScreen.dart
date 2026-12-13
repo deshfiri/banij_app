@@ -5,24 +5,21 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../common_widget/custom_checkbox_tile.dart';
-import '../../../../common_widget/custom_dropdown_field.dart';
-import '../../../../common_widget/custom_field_label.dart';
-import '../../../../common_widget/custom_form_field.dart';
-import '../../../../common_widget/custom_password_field.dart';
-import '../../../../common_widget/or_divider.dart';
-import '../../../../constants/color.dart';
 import '../../../../helpers/all_routes.dart';
 import '../../../../helpers/navigation_service.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/sign_up_provider.dart';
 import '../widgets/auth_bottom_navigation_bar.dart';
 import '../widgets/auth_components.dart';
-import '../widgets/auth_form_card.dart';
 import '../widgets/auth_scaffold.dart';
-import '../widgets/auth_validators.dart';
+import 'widgets/register_agreements_section.dart';
+import 'widgets/register_details_section.dart';
+import 'widgets/register_optional_section.dart';
+import 'widgets/register_security_section.dart';
 
-/// User sign-up: required details, optional profile fields, terms, create account.
+/// Partner sign-up in the dashboard pattern: the standard header, then
+/// dashboard section cards (details, security, optional extras, terms) and
+/// the back / create-account bar. State lives in [SignUpProvider].
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -51,35 +48,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> _selectDateOfBirth(BuildContext context, SignUpProvider provider) async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(2000, 1, 1),
-      firstDate: DateTime(1920),
-      lastDate: DateTime.now(),
-      builder: (context, child) {
-        final scheme = isDark
-            ? ColorScheme.dark(
-                primary: primaryOrange,
-                onPrimary: Colors.white,
-                surface: AppColorsTheme.cardBg(context),
-                onSurface: darkTextMain,
-              )
-            : const ColorScheme.light(
-                primary: primaryOrange,
-                onPrimary: Colors.white,
-                surface: Colors.white,
-                onSurface: textMain,
-              );
-        return Theme(data: Theme.of(context).copyWith(colorScheme: scheme), child: child!);
-      },
-    );
-    if (picked != null) {
-      provider.setDateOfBirth(picked);
-    }
-  }
-
   Future<void> _createAccount(SignUpProvider provider) async {
     final success = await provider.handleCreateAccount(context, _formKey);
     if (success && context.mounted) {
@@ -97,7 +65,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final provider = context.watch<SignUpProvider>();
 
     return AuthScaffold(
-      heroHeight: 270,
+      title: 'create_account'.tr,
+      subtitle: 'enter_details_account'.tr,
       onBack: () => Navigator.pop(context),
       bottomNavigationBar: AuthBottomNavigationBar(
         continueLabel: 'create_account'.tr,
@@ -107,38 +76,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
       body: AuthScrollBody(
         children: [
-          const AuthHeroIcon(icon: Icons.person_add_alt_1_rounded),
-          UIHelper.verticalSpace(12.h),
-          AuthHeroTitle(title: 'create_account'.tr, subtitle: 'enter_details_account'.tr),
-          UIHelper.verticalSpace(22.h),
-          AuthFormCard(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ..._requiredFields(provider),
-                  UIHelper.verticalSpace(22.h),
-                  OrDivider(label: 'optional_later'.tr.toUpperCase()),
-                  UIHelper.verticalSpace(18.h),
-                  ..._optionalFields(provider),
-                  UIHelper.verticalSpace(18.h),
-                  CustomCheckboxTile(
-                    value: provider.acceptTerms,
-                    onChanged: provider.setAcceptTerms,
-                    label: 'accept_terms'.tr,
-                  ),
-                  UIHelper.verticalSpace(10.h),
-                  CustomCheckboxTile(
-                    value: provider.acceptPrivacy,
-                    onChanged: provider.setAcceptPrivacy,
-                    label: 'accept_privacy'.tr,
-                  ),
-                ],
-              ),
+          Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                RegisterDetailsSection(provider: provider),
+                UIHelper.verticalSpace(14.h),
+                RegisterSecuritySection(provider: provider),
+                UIHelper.verticalSpace(14.h),
+                RegisterOptionalSection(provider: provider),
+                UIHelper.verticalSpace(14.h),
+                RegisterAgreementsSection(provider: provider),
+              ],
             ),
           ),
-          UIHelper.verticalSpace(22.h),
+          UIHelper.verticalSpace(20.h),
           AuthLinkPrompt(
             prompt: 'Already have an account?'.tr,
             actionLabel: 'sign_in'.tr,
@@ -148,96 +101,4 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
-
-  List<Widget> _requiredFields(SignUpProvider provider) => [
-        CustomFieldLabel(label: 'name'.tr),
-        CustomFormField(
-          controller: provider.nameController,
-          hintText: 'full_name'.tr,
-          validator: (value) => AuthValidators.required(value, 'err_enter_name'),
-        ),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'email_address'.tr),
-        CustomFormField(
-          controller: provider.emailController,
-          inputType: TextInputType.emailAddress,
-          hintText: 'email@example.com',
-          validator: AuthValidators.email,
-        ),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'mobile_number'.tr),
-        CustomFormField(
-          controller: provider.phoneController,
-          inputType: TextInputType.phone,
-          hintText: '+8801XXXXXXXXX',
-          validator: (value) => AuthValidators.required(value, 'err_enter_phone'),
-        ),
-        UIHelper.verticalSpace(6.h),
-        Row(
-          children: [
-            Icon(Icons.info_outline_rounded, size: 13.sp, color: AppColorsTheme.textMutedColor(context)),
-            UIHelper.horizontalSpace(4.w),
-            Expanded(
-              child: Text(
-                'verification_code_sent_hint'.tr,
-                style: TextStyle(fontSize: 11.5.sp, color: AppColorsTheme.textMutedColor(context)),
-              ),
-            ),
-          ],
-        ),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'password'.tr),
-        CustomPasswordField(
-          controller: provider.passwordController,
-          hintText: 'password'.tr,
-          isObscure: provider.obscurePassword,
-          onToggleObscure: provider.toggleObscurePassword,
-          validator: AuthValidators.strongPassword,
-        ),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'confirm_password'.tr),
-        CustomPasswordField(
-          controller: provider.confirmPasswordController,
-          hintText: 'confirm_password'.tr,
-          isObscure: provider.obscureConfirmPassword,
-          onToggleObscure: provider.toggleObscureConfirmPassword,
-          validator: (value) => AuthValidators.confirmPassword(value, provider.passwordController.text),
-        ),
-      ];
-
-  List<Widget> _optionalFields(SignUpProvider provider) => [
-        CustomFieldLabel(label: 'date_of_birth'.tr),
-        CustomFormField(
-          controller: provider.dobController,
-          isRead: true,
-          hintText: 'mm/dd/yyyy',
-          onTap: () => _selectDateOfBirth(context, provider),
-          suffixIcon: IconButton(
-            icon: Icon(Icons.calendar_today_outlined, color: primaryOrange, size: 18.sp),
-            onPressed: () => _selectDateOfBirth(context, provider),
-          ),
-        ),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'gender'.tr),
-        CustomDropdownField<String>(
-          value: provider.selectedGender,
-          items: provider.genderOptions,
-          itemLabelBuilder: (gender) => gender,
-          onChanged: provider.setSelectedGender,
-        ),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'country'.tr),
-        CustomDropdownField<String>(
-          value: provider.selectedCountry,
-          items: provider.countryOptions,
-          itemLabelBuilder: (country) => country,
-          onChanged: provider.setSelectedCountry,
-        ),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'nationality'.tr),
-        CustomFormField(controller: provider.nationalityController, hintText: 'Bangladeshi'),
-        UIHelper.verticalSpace(16.h),
-        CustomFieldLabel(label: 'partner_code'.tr),
-        CustomFormField(controller: provider.partnerCodeController, hintText: 'optional_later'.tr),
-      ];
 }
