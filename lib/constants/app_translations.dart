@@ -1235,6 +1235,7 @@ class AppTranslations extends Translations {
       // Wallet & Finance Keys
       'wallet': 'Wallet',
       'top_up': 'Top Up',
+      'new_website': 'New website',
       'withdrawals': 'Withdrawals',
       'request_withdrawal': 'Request withdrawal',
       'payout_methods': 'Payout methods',
@@ -2949,6 +2950,7 @@ class AppTranslations extends Translations {
       // Wallet & Finance Keys
       'wallet': 'ওয়ালেট',
       'top_up': 'টপ আপ',
+      'new_website': 'নতুন ওয়েবসাইট',
       'withdrawals': 'উত্তোলন',
       'request_withdrawal': 'উত্তোলনের অনুরোধ',
       'payout_methods': 'পেমেন্ট মাধ্যম',

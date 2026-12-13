@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../common_widget/circular_add_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 
 import '../../../constants/color.dart';
@@ -58,7 +59,6 @@ class _WithdrawalsScreenState extends State<WithdrawalsScreen> {
     return HeroPageHeader(
       title: 'Withdrawals'.tr,
       subtitle: 'Requests to withdraw from your available balance.'.tr,
-      trailing: HeroActionButton(icon: Icons.payments_outlined, label: 'Request', onTap: _showRequestModal),
     );
   }
 
@@ -68,13 +68,14 @@ class _WithdrawalsScreenState extends State<WithdrawalsScreen> {
 
     return Scaffold(
       backgroundColor: AppColorsTheme.pageBackground(context),
+      floatingActionButton: CircularAddButton(tooltip: 'request_withdrawal'.tr, onPressed: _showRequestModal),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHeroHeader(context),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, CircularAddButton.scrollClearance),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
+import '../../../common_widget/circular_add_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../common_widget/hero_search_field.dart';
 import '../../../constants/color.dart';
@@ -64,18 +65,9 @@ class _SupplierWithdrawalsView extends StatelessWidget {
             const Expanded(child: _WithdrawalsContent()),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () => _WithdrawalsActions.openRequestSheet(context),
+        floatingActionButton: CircularAddButton(
           tooltip: 'supplier_withdrawal_request'.tr,
-          shape: const CircleBorder(),
-          backgroundColor: primaryOrange,
-          foregroundColor: Colors.white,
-          elevation: 4,
-          child: Semantics(
-            label: 'supplier_withdrawal_request'.tr,
-            button: true,
-            child: const Icon(Icons.payments_outlined, size: 24),
-          ),
+          onPressed: () => _WithdrawalsActions.openRequestSheet(context),
         ),
       ),
     );

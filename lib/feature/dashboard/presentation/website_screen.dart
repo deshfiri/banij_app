@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../common_widget/circular_add_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 
 import '../../../constants/color.dart';
@@ -90,11 +91,6 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
     return HeroPageHeader(
       title: widget.title.tr,
       subtitle: 'Every dedicated storefront on the platform.',
-      trailing: HeroActionButton(
-        icon: Icons.add_rounded,
-        label: 'New website',
-        onTap: _openAddWebsite,
-      ),
     );
   }
 
@@ -106,6 +102,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
 
     return Scaffold(
       backgroundColor: AppColorsTheme.pageBackground(context),
+      floatingActionButton: CircularAddButton(tooltip: 'new_website'.tr, onPressed: _openAddWebsite),
       body: Column(
         children: [
           _buildHeroHeader(context),
@@ -142,7 +139,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
                           )
                         : ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+                            padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, CircularAddButton.scrollClearance),
                             itemCount: filteredList.length,
                             // Back from Manage: reload quietly (payments,
                             // renewals and syncing change the website).

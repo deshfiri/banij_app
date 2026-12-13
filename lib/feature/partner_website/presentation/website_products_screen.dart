@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
+import '../../../common_widget/circular_add_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/toast.dart';
@@ -160,15 +161,9 @@ class _ProductsView extends StatelessWidget {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColorsTheme.pageBackground(context),
-        floatingActionButton: FloatingActionButton.extended(
+        floatingActionButton: CircularAddButton(
+          tooltip: 'Choose products'.tr,
           onPressed: () => _chooseProducts(context),
-          backgroundColor: primaryOrange,
-          foregroundColor: Colors.white,
-          icon: const Icon(Icons.add_rounded),
-          label: Text(
-            'Choose products'.tr,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
         ),
         body: Column(
           children: [

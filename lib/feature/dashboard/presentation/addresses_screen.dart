@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
+import '../../../common_widget/circular_add_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/all_routes.dart';
@@ -77,10 +79,6 @@ class _AddressesScreenState extends State<AddressesScreen> {
             HeroPageHeader(
               title: 'Addresses',
               subtitle: 'Your business, operational and shipping addresses.',
-              trailing: HeroIconButton(
-                icon: Icons.add_location_alt_rounded,
-                onTap: () => _navigateToAddAddress(),
-              ),
             ),
             Expanded(
               child: _isLoading
@@ -90,7 +88,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                       onRefresh: () => _fetchAddresses(showLoader: false),
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 24.h),
+                        padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, CircularAddButton.scrollClearance),
                         child: AddressContentFrame(
                           maxWidth: 1000,
                           child: addresses.isEmpty
@@ -129,28 +127,10 @@ class _AddressesScreenState extends State<AddressesScreen> {
             ),
           ],
         ),
-        floatingActionButton: widget.isSupplier
-            ? FloatingActionButton(
-                onPressed: () => _navigateToAddAddress(),
-                tooltip: 'Add address',
-                shape: const CircleBorder(),
-                backgroundColor: primaryOrange,
-                foregroundColor: Colors.white,
-                elevation: 4,
-                child: Semantics(
-                  label: 'Add address',
-                  button: true,
-                  child: const Icon(Icons.add_location_alt_rounded, size: 24),
-                ),
-              )
-            : null,
-        bottomNavigationBar: widget.isSupplier
-            ? null
-            : AddressBottomBar(
-                label: 'Add address',
-                icon: Icons.add_location_alt_rounded,
-                onPressed: () => _navigateToAddAddress(),
-              ),
+        floatingActionButton: CircularAddButton(
+          tooltip: 'add_address'.tr,
+          onPressed: () => _navigateToAddAddress(),
+        ),
       ),
     );
   }

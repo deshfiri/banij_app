@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../common_widget/circular_add_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 
 import '../../../constants/color.dart';
@@ -96,7 +97,6 @@ class _PayoutMethodsScreenState extends State<PayoutMethodsScreen> {
     return HeroPageHeader(
       title: 'Payout methods'.tr,
       subtitle: _intro.tr,
-      trailing: HeroActionButton(icon: Icons.add_rounded, label: 'Add', onTap: _showAddMethodModal),
     );
   }
 
@@ -108,13 +108,14 @@ class _PayoutMethodsScreenState extends State<PayoutMethodsScreen> {
 
     return Scaffold(
       backgroundColor: AppColorsTheme.pageBackground(context),
+      floatingActionButton: CircularAddButton(tooltip: 'add_payout_method'.tr, onPressed: _showAddMethodModal),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHeroHeader(context),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, CircularAddButton.scrollClearance),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

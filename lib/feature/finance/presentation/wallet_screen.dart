@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
+import '../../../common_widget/circular_add_button.dart';
 import '../../../common_widget/hero_page_header.dart';
 
 import '../../../constants/color.dart';
@@ -67,15 +69,17 @@ class _WalletScreenState extends State<WalletScreen> {
       title: 'Wallet',
       subtitle: 'What your account holds, and every movement behind it.',
       badge: WalletStateBadge(label: balance?.stateLabel, tone: balance?.stateTone),
-      trailing: HeroActionButton(icon: Icons.add_rounded, label: 'Top Up', onTap: _showTopUpModal),
     );
   }
+
+  Widget _buildTopUpButton() => CircularAddButton(tooltip: 'top_up'.tr, onPressed: _showTopUpModal);
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: AppColorsTheme.pageBackground(context),
+        floatingActionButton: _buildTopUpButton(),
         body: Column(
           children: [
             _buildHeroHeader(context),
@@ -91,6 +95,7 @@ class _WalletScreenState extends State<WalletScreen> {
 
     return Scaffold(
       backgroundColor: AppColorsTheme.pageBackground(context),
+      floatingActionButton: _buildTopUpButton(),
       body: Column(
         children: [
           _buildHeroHeader(context),
@@ -100,7 +105,7 @@ class _WalletScreenState extends State<WalletScreen> {
               onRefresh: () => _loadData(showLoader: false),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 28.h),
+                padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, CircularAddButton.scrollClearance),
                 children: [
                   WalletBalanceHero(
                     balance: balance,
