@@ -1,22 +1,20 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../helpers/all_routes.dart';
-import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/auth_provider.dart';
-import '../widgets/auth_components.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/auth_section_card.dart';
 import 'widgets/login_form.dart';
+import 'widgets/login_sign_up_footer.dart';
 
 /// Sign-in screen in the partner dashboard pattern: the standard header
 /// (logo, theme/language switches, welcome title), the form (account type,
-/// email, password, remember me, Sign in) in a dashboard card, then the
-/// sign-up prompt for the chosen account type.
+/// email, password, remember me, Sign in) in a dashboard card, and the
+/// sign-up footer for the chosen account type at the bottom of the screen.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -64,6 +62,10 @@ class _LoginScreenState extends State<LoginScreen> {
       title: 'welcome_back'.tr,
       subtitle: 'sign_in_workspace'.tr,
       body: AuthScrollBody(
+        footer: LoginSignUpFooter(
+          isSupplier: authProvider.isSupplierRegister,
+          onSignUp: () => _openSignUp(authProvider),
+        ),
         children: [
           AuthSectionCard(
             child: LoginForm(
@@ -71,12 +73,6 @@ class _LoginScreenState extends State<LoginScreen> {
               formKey: _formKey,
               onForgotPassword: () => _openForgotPassword(authProvider),
             ),
-          ),
-          UIHelper.verticalSpace(22.h),
-          AuthLinkPrompt(
-            prompt: authProvider.isSupplierRegister ? 'become_supplier_prompt'.tr : 'new_platform'.tr,
-            actionLabel: authProvider.isSupplierRegister ? 'become_supplier'.tr : 'create_account'.tr,
-            onTap: () => _openSignUp(authProvider),
           ),
         ],
       ),

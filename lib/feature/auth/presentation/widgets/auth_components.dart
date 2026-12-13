@@ -139,12 +139,15 @@ class AuthOutlinedButton extends StatelessWidget {
   final VoidCallback onPressed;
   final IconData? icon;
 
-  const AuthOutlinedButton({super.key, required this.label, required this.onPressed, this.icon});
+  /// Corner radius; the default is a pill.
+  final double radius;
+
+  const AuthOutlinedButton({super.key, required this.label, required this.onPressed, this.icon, this.radius = 28});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(28.r);
+    final radius = BorderRadius.circular(this.radius.r);
 
     return Material(
       color: Colors.transparent,
