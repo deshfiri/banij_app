@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../../../../constants/color.dart';
+import '../../../../../common_widget/segmented_pill_tabs.dart';
 
-/// The Invoices / Payment Receipts switch: a pill track with the open tab
-/// filled orange.
+/// The Invoices / Payment Receipts switch. The pill follows [controller], so
+/// it also moves while the user swipes between the two lists.
 class InvoicesReceiptsTabBar extends StatelessWidget {
   final TabController controller;
 
@@ -13,38 +12,18 @@ class InvoicesReceiptsTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: Container(
-        height: 38.h,
-        decoration: BoxDecoration(
-          color: AppColorsTheme.innerCardBg(context),
-          borderRadius: BorderRadius.circular(19.r),
-        ),
-        child: TabBar(
-          controller: controller,
-          dividerColor: Colors.transparent,
-          indicatorColor: Colors.transparent,
-          indicator: BoxDecoration(
-            color: primaryOrange,
-            borderRadius: BorderRadius.circular(17.r),
-          ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          labelColor: Colors.white,
-          unselectedLabelColor: AppColorsTheme.textMutedColor(context),
-          labelStyle: TextStyle(
-            fontSize: 11.5.sp,
-            fontWeight: FontWeight.bold,
-          ),
-          unselectedLabelStyle: TextStyle(
-            fontSize: 11.5.sp,
-            fontWeight: FontWeight.w600,
-          ),
-          tabs: [
-            Tab(text: 'Invoices'.tr),
-            Tab(text: 'Payment Receipts'.tr),
-          ],
-        ),
+    final animation = controller.animation!;
+
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) => SegmentedPillTabs(
+        tabs: [
+          SegmentedPillTab(label: 'Invoices'.tr, icon: Icons.receipt_long_outlined),
+          SegmentedPillTab(label: 'Payment Receipts'.tr, icon: Icons.payments_outlined),
+        ],
+        selectedIndex: animation.value.round(),
+        position: animation.value,
+        onSelected: controller.animateTo,
       ),
     );
   }

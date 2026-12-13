@@ -15,6 +15,7 @@ import '../../../helpers/ui_helpers.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../providers/dashboard_provider.dart';
 import 'widgets/products/product_card_data.dart';
+import 'widgets/quick_access_section_widget.dart';
 import 'widgets/products/product_grid_card.dart';
 import 'widgets/products/product_grid_shimmer.dart';
 import 'widgets/products/product_list_type.dart';
@@ -163,25 +164,8 @@ class _ResultsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 8.h),
-      child: Row(
-        children: [
-          Container(
-            width: 4.w,
-            height: 15.h,
-            decoration: BoxDecoration(color: primaryOrange, borderRadius: BorderRadius.circular(2.r)),
-          ),
-          UIHelper.horizontalSpace(8.w),
-          Text(
-            '@count products'.trParams({'count': '$count'}),
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w800,
-              color: AppColorsTheme.textMainColor(context),
-            ),
-          ),
-        ],
-      ),
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 10.h),
+      child: DashboardSectionHeader(title: '@count products'.trParams({'count': '$count'})),
     );
   }
 }

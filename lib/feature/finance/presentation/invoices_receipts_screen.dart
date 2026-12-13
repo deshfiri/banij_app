@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common_widget/empty_state_widget.dart';
@@ -105,7 +106,7 @@ class _InvoicesReceiptsScreenState extends State<InvoicesReceiptsScreen>
               TextButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Retry'),
+                label: Text('Retry'.tr),
               ),
             ],
           ),
@@ -149,8 +150,8 @@ class _InvoicesReceiptsScreenState extends State<InvoicesReceiptsScreen>
         body: Column(
           children: [
             HeroPageHeader(
-              title: 'Invoices & Receipts',
-              subtitle: 'B2B Wholesale Transactions & Billing',
+              title: 'Invoices & Receipts'.tr,
+              subtitle: 'B2B Wholesale Transactions & Billing'.tr,
               onBack: () => Navigator.pop(context),
             ),
             Expanded(
@@ -158,6 +159,8 @@ class _InvoicesReceiptsScreenState extends State<InvoicesReceiptsScreen>
                 top: false,
                 child: Column(
                   children: [
+                    // Clear of the header sheet's curved top edge.
+                    UIHelper.verticalSpace(16.h),
                     InvoicesReceiptsTabBar(controller: _tabController),
                     UIHelper.verticalSpace(14.h),
                     Padding(
@@ -192,7 +195,7 @@ class _InvoicesReceiptsScreenState extends State<InvoicesReceiptsScreen>
                                   color: AppColorsTheme.textMainColor(context),
                                 ),
                                 decoration: InputDecoration(
-                                  hintText: 'Search invoices or receipts...',
+                                  hintText: 'Search invoices or receipts...'.tr,
                                   hintStyle: TextStyle(
                                     fontSize: 13.sp,
                                     color: AppColorsTheme.textMutedColor(
@@ -231,8 +234,8 @@ class _InvoicesReceiptsScreenState extends State<InvoicesReceiptsScreen>
                             error: provider.invoiceError,
                             items: filteredInvoices,
                             emptyMessage: query.isEmpty
-                                ? 'No invoices found'
-                                : 'No matching invoices found',
+                                ? 'No invoices found'.tr
+                                : 'No matching invoices found'.tr,
                             onRetry: () => provider.fetchInvoices(force: true),
                             itemBuilder: (context, index) => InvoiceListCard(invoice: filteredInvoices[index]),
                           ),
@@ -241,8 +244,8 @@ class _InvoicesReceiptsScreenState extends State<InvoicesReceiptsScreen>
                             error: provider.receiptError,
                             items: filteredReceipts,
                             emptyMessage: query.isEmpty
-                                ? 'No receipts found'
-                                : 'No matching receipts found',
+                                ? 'No receipts found'.tr
+                                : 'No matching receipts found'.tr,
                             onRetry: () => provider.fetchReceipts(force: true),
                             itemBuilder: (context, index) => ReceiptListCard(receipt: filteredReceipts[index]),
                           ),
