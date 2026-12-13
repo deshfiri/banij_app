@@ -3,6 +3,7 @@ import 'dart:convert';
 class PackageResponseModel {
   final List<PackageItemModel>? data;
   final String? selectedSlug;
+  final String? activeSlug;
   final bool? success;
   final String? message;
 
@@ -12,6 +13,7 @@ class PackageResponseModel {
   PackageResponseModel({
     this.data,
     this.selectedSlug,
+    this.activeSlug,
     this.success,
     this.message,
     this.currentPackageName,
@@ -29,6 +31,7 @@ class PackageResponseModel {
                 json["data"].map((x) => PackageItemModel.fromJson(x)))
             : [],
         selectedSlug: json["selected_slug"]?.toString() ?? _currentSlug(json),
+        activeSlug: json["active_slug"]?.toString(),
         success: json["success"] is bool ? json["success"] : true,
         message: json["message"] as String?,
         currentPackageName: _currentName(json),
@@ -41,7 +44,7 @@ class PackageResponseModel {
   static String? _currentSlug(Map<String, dynamic> json) {
     final current = _currentEntry(json);
     if (current is Map) return (current["slug"] ?? current["package_slug"])?.toString();
-    return json["current_slug"]?.toString();
+    return json["current_slug"]?.toString() ?? json["active_slug"]?.toString();
   }
 
   static String? _currentName(Map<String, dynamic> json) {
@@ -57,6 +60,7 @@ class PackageResponseModel {
   Map<String, dynamic> toJson() => {
         "data": data != null ? List<dynamic>.from(data!.map((x) => x.toJson())) : [],
         "selected_slug": selectedSlug,
+        "active_slug": activeSlug,
         if (success != null) "success": success,
         if (message != null) "message": message,
       };
@@ -71,6 +75,8 @@ class PackageItemModel {
   final String? validityDays;
   final PackageFeeModel? requiredDeposit;
   final List<String>? features;
+  final bool? isActive;
+  final PackageActiveTermModel? activeTerm;
 
   // Plan-change details (only present when the account already has a plan).
   /// e.g. `upgrade`, `downgrade`, `current`.
@@ -97,6 +103,8 @@ class PackageItemModel {
     this.validityDays,
     this.requiredDeposit,
     this.features,
+    this.isActive,
+    this.activeTerm,
     this.changeType,
     this.changeLabel,
     this.changeTone,
@@ -159,6 +167,10 @@ class PackageItemModel {
                 return x.toString();
               }))
             : [],
+        isActive: _bool(json["is_active"]),
+        activeTerm: json["active_term"] != null && json["active_term"] is Map<String, dynamic>
+            ? PackageActiveTermModel.fromJson(json["active_term"])
+            : null,
         changeType: rawChange?.toString(),
         changeLabel: pick(["change_label", "direction_label", "type_label", "label"])?.toString(),
         changeTone: pick(["change_tone", "tone", "status_tone"])?.toString(),
@@ -167,7 +179,7 @@ class PackageItemModel {
         limitViolations: rawViolations is List
             ? rawViolations.map(PackageLimitViolation.fromJson).toList()
             : const [],
-        isCurrent: _bool(json["is_current"] ?? json["current"] ?? json["is_selected"]),
+        isCurrent: _bool(json["is_current"] ?? json["current"] ?? json["is_selected"] ?? json["is_active"]),
         canSelect: _bool(pick(["can_select", "selectable", "is_selectable", "can_choose", "allowed"])),
         blockedReason: pick(["blocked_reason", "blocker", "reason", "unavailable_reason"])?.toString(),
       );
@@ -199,6 +211,36 @@ class PackageItemModel {
         "validity_days": validityDays,
         "required_deposit": requiredDeposit?.toJson(),
         "features": features != null ? List<dynamic>.from(features!.map((x) => x)) : [],
+        "is_active": isActive,
+        "active_term": activeTerm?.toJson(),
+      };
+}
+
+class PackageActiveTermModel {
+  final String? status;
+  final String? label;
+  final String? tone;
+  final String? expiresAt;
+
+  PackageActiveTermModel({
+    this.status,
+    this.label,
+    this.tone,
+    this.expiresAt,
+  });
+
+  factory PackageActiveTermModel.fromJson(Map<String, dynamic> json) => PackageActiveTermModel(
+        status: json["status"]?.toString(),
+        label: json["label"]?.toString(),
+        tone: json["tone"]?.toString(),
+        expiresAt: json["expires_at"]?.toString(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        "status": status,
+        "label": label,
+        "tone": tone,
+        "expires_at": expiresAt,
       };
 }
 

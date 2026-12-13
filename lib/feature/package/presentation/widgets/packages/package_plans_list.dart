@@ -54,16 +54,16 @@ class _PackagePlansListState extends State<PackagePlansList> {
   Future<void> _refresh() => context.read<PackagesProvider>().fetchPackages(force: true);
 
   bool _isCurrent(PackageItemModel pkg, PackageResponseModel data, String? currentName) {
-    if (pkg.isCurrent == true) return true;
-    final selected = data.selectedSlug ?? context.read<PackagesProvider>().lastSelection?.selectedSlug;
+    if (pkg.isCurrent == true || pkg.isActive == true) return true;
+    final selected = data.selectedSlug ?? data.activeSlug ?? context.read<PackagesProvider>().lastSelection?.selectedSlug;
     if (selected != null) return pkg.slug == selected;
     return currentName != null && pkg.name?.toLowerCase() == currentName.toLowerCase();
   }
 
-  Future<void> _choose(PackageItemModel pkg) async {
+  Future<void> _choose(PackageItemModel pkg, bool isCurrent) async {
     final slug = pkg.slug;
     if (slug == null || slug.isEmpty) return;
-    final confirmed = await _confirm(pkg);
+    final confirmed = await _confirm(pkg, isCurrent: isCurrent);
     if (!confirmed || !mounted) return;
 
     final (success, error) = await context.read<PackagesProvider>().selectPackage(slug);
@@ -83,21 +83,28 @@ class _PackagePlansListState extends State<PackagePlansList> {
     Navigator.pushNamed(context, Routes.activationCheckoutScreen);
   }
 
-  Future<bool> _confirm(PackageItemModel pkg) async {
+  Future<bool> _confirm(PackageItemModel pkg, {bool isCurrent = false}) async {
     final payable = pkg.payableNow?.formatted ?? pkg.activationTotal?.formatted;
+    final title = isCurrent
+        ? 'Upgrade Plan: @package'.trParams({'package': pkg.name ?? ''})
+        : 'pkg_confirm_title'.trParams({'package': pkg.name ?? ''});
+    final message = isCurrent
+        ? 'Do you want to upgrade your subscription plan to @package?'.trParams({'package': pkg.name ?? ''})
+        : (payable == null
+            ? 'pkg_confirm_message'.tr
+            : '${'pkg_confirm_message'.tr}\n\n${'pkg_payable_now'.tr}: $payable');
+
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColorsTheme.cardBg(context),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
         title: Text(
-          'pkg_confirm_title'.trParams({'package': pkg.name ?? ''}),
+          title,
           style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
         ),
         content: Text(
-          payable == null
-              ? 'pkg_confirm_message'.tr
-              : '${'pkg_confirm_message'.tr}\n\n${'pkg_payable_now'.tr}: $payable',
+          message,
           style: TextStyle(fontSize: 13.sp, height: 1.4, color: AppColorsTheme.textMutedColor(context)),
         ),
         actions: [
@@ -108,7 +115,7 @@ class _PackagePlansListState extends State<PackagePlansList> {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: primaryOrange),
-            child: Text('pkg_choose_plan'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Text(isCurrent ? 'Upgrade Plan'.tr : 'pkg_choose_plan'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -171,7 +178,7 @@ class _PackagePlansListState extends State<PackagePlansList> {
             isCurrent: _isCurrent(pkg, data, currentName),
             isSelecting: provider.selectingSlug == pkg.slug,
             isDisabled: provider.isSelecting,
-            onChoose: () => _choose(pkg),
+            onChoose: () => _choose(pkg, _isCurrent(pkg, data, currentName)),
           ),
           UIHelper.verticalSpace(14.h),
         ],

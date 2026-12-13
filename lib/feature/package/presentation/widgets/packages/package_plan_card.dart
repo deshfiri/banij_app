@@ -11,9 +11,7 @@ import '../subscription/subscription_format.dart';
 /// One plan in the Packages list (also Account › Package), in brand orange:
 /// a left-side bar, tinted header, gradient plan icon, large price with
 /// validity, "What's included" checklist, payable-now / deposit figures, any
-/// over-limit warning and the "Choose this plan" button. The current plan
-/// gets an orange outline and glow and shows "You're on this plan" instead
-/// of the button.
+/// over-limit warning and the "Upgrade Plan" / "Activate Package" button.
 class PackagePlanCard extends StatefulWidget {
   final PackageItemModel package;
   final bool isCurrent;
@@ -43,9 +41,12 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
 
   PackageItemModel get _pkg => widget.package;
 
-  /// Badge label + tone from the change type ("Downgraded", "Upgrade", …).
+  /// Badge label + tone from active term or change type ("Active", "Upgrade", …).
   (String, String)? get _badge {
-    if (widget.isCurrent) return ('pkg_current_plan'.tr, 'success');
+    if (_pkg.activeTerm != null) {
+      return (_pkg.activeTerm!.label ?? 'Active'.tr, _pkg.activeTerm!.tone ?? 'success');
+    }
+    if (widget.isCurrent || _pkg.isActive == true) return ('pkg_current_plan'.tr, 'success');
     final type = _pkg.changeType?.toLowerCase() ?? '';
     final label = _pkg.changeLabel;
     final tone = _pkg.changeTone ??
@@ -58,7 +59,7 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isCurrent = widget.isCurrent;
+    final isCurrent = widget.isCurrent || _pkg.isActive == true;
     const accent = primaryOrange;
     // Lifted in dark mode so icons and text stay readable on dark cards.
     final accentFg = isDark ? Color.lerp(accent, Colors.white, 0.25)! : accent;
@@ -68,7 +69,7 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
     final appliesFrom = SubscriptionFormat.date(_pkg.appliesFrom);
     final features = _pkg.features ?? const <String>[];
     final violations = _pkg.limitViolations;
-    final canChoose = !isCurrent && _pkg.canSelect != false;
+    final canChoose = _pkg.canSelect != false;
     final cardBg = AppColorsTheme.cardBg(context);
     final radius = BorderRadius.circular(20.r);
 
@@ -78,6 +79,8 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
       if (showPayable) _Figure(label: 'pkg_payable_now'.tr, value: payable, highlight: true),
       if (deposit != null) _Figure(label: 'pkg_required_deposit'.tr, value: deposit),
     ];
+
+    final String buttonLabel = isCurrent ? 'Upgrade Plan'.tr : 'Activate Package'.tr;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,10 +228,9 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
                 _MetaLine(icon: Icons.info_outline_rounded, text: _pkg.blockedReason!),
                 UIHelper.verticalSpace(14.h),
               ],
-              if (isCurrent)
-                const _ActivePlanBar()
-              else if (canChoose)
+              if (canChoose)
                 _ChooseButton(
+                  label: buttonLabel,
                   accent: accent,
                   isLoading: widget.isSelecting,
                   isDisabled: widget.isDisabled,
@@ -525,14 +527,16 @@ class _FiguresBox extends StatelessWidget {
   }
 }
 
-/// Full-width "Choose this plan →" on the card's accent gradient.
+/// Full-width "Choose this plan →" / "Upgrade Plan →" button.
 class _ChooseButton extends StatelessWidget {
+  final String label;
   final Color accent;
   final bool isLoading;
   final bool isDisabled;
   final VoidCallback onPressed;
 
   const _ChooseButton({
+    required this.label,
     required this.accent,
     required this.isLoading,
     required this.isDisabled,
@@ -566,7 +570,7 @@ class _ChooseButton extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'pkg_choose_plan'.tr,
+                          label,
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w800,
@@ -581,36 +585,6 @@ class _ChooseButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Replaces the button on the current plan.
-class _ActivePlanBar extends StatelessWidget {
-  const _ActivePlanBar();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final green = isDark ? const Color(0xFF34D399) : successGreenDark;
-    return Container(
-      height: 46.h,
-      decoration: BoxDecoration(
-        color: successGreen.withValues(alpha: isDark ? 0.14 : 0.08),
-        borderRadius: BorderRadius.circular(28.r),
-        border: Border.all(color: successGreen.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.verified_rounded, size: 18.sp, color: green),
-          UIHelper.horizontalSpace(8.w),
-          Text(
-            'pkg_active_plan'.tr,
-            style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800, color: green),
-          ),
-        ],
       ),
     );
   }
