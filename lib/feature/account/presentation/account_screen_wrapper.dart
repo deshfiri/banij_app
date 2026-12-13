@@ -13,11 +13,16 @@ class AccountScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Partners: the page scrolls on behind the floating glass bar.
+    final glassBar = initialTab != 'supplier';
+
     return Scaffold(
       backgroundColor: AppColorsTheme.pageBackground(context),
+      extendBody: glassBar,
       // The header runs up under the status bar like every other screen's.
       body: SafeArea(
         top: false,
+        bottom: !glassBar,
         child: AccountScreenBody(initialTab: initialTab),
       ),
       bottomNavigationBar: CustomBottomNavBar(

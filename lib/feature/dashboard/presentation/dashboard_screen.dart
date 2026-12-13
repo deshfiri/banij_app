@@ -74,8 +74,12 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       ),
       child: Scaffold(
         backgroundColor: AppColorsTheme.pageBackground(context),
+        // The tabs scroll on behind the floating glass bar; each tab pads
+        // its end by CustomBottomNavBar.contentClearance.
+        extendBody: true,
         body: SafeArea(
           top: false,
+          bottom: false,
           child: IndexedStack(
             index: dashboardProvider.currentIndex,
             children: [

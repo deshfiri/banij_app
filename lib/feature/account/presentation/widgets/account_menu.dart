@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
+import '../../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 
 /// One row of an [AccountMenuGroup].
 class AccountMenuItem {
@@ -165,7 +166,7 @@ class AccountPageBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, bottomPadding.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, bottomPadding.h + CustomBottomNavBar.contentClearance(context)),
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(

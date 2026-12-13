@@ -23,6 +23,7 @@ import 'dashboard_home/dashboard_home_hero.dart';
 import 'dashboard_home/dashboard_overview_card.dart';
 import 'dashboard_home/dashboard_product_banners.dart';
 import 'quick_access_section_widget.dart';
+import 'custom_bottom_nav_bar.dart';
 
 /// The partner's home tab: greeting and balances, what needs attention,
 /// shortcuts, a short spending and orders overview (full view one tap
@@ -66,6 +67,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
     final spend = provider.spendSummary;
 
     return SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: CustomBottomNavBar.contentClearance(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

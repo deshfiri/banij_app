@@ -18,6 +18,7 @@ import '../dashboard_shimmer.dart';
 import '../package_selection_widget.dart';
 import '../status_card_widget.dart';
 import 'account_setup_header.dart';
+import '../custom_bottom_nav_bar.dart';
 
 /// The Home tab until the business account is activated: the step the
 /// server reports — KYC → package (and payment) → approval. Nothing here
@@ -61,7 +62,7 @@ class AccountSetupView extends StatelessWidget {
           children: [
             AccountSetupHeader(title: _title(step), currentStep: step, isApproved: false),
             Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 28.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 28.h + CustomBottomNavBar.contentClearance(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

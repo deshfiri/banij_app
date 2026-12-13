@@ -13,6 +13,7 @@ import '../../../providers/supplier_dashboard_provider.dart';
 import '../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 import 'widgets/finance_tab/finance_action.dart';
 import 'widgets/finance_tab/finance_hero_header.dart';
+import '../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 
 /// Finance tab: hero header and a grid of finance shortcuts
 /// (wallet, withdrawals, payout methods, invoices, receipts).
@@ -85,7 +86,7 @@ class FinanceScreenBody extends StatelessWidget {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 50.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 50.h + CustomBottomNavBar.contentClearance(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

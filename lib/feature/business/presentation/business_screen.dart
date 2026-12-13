@@ -11,6 +11,7 @@ import '../../../providers/supplier_dashboard_provider.dart';
 import '../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 import 'widgets/business_tab/business_hero_header.dart';
 import 'widgets/business_tab/business_tab_items.dart';
+import '../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 
 /// Business tab: hero header and a grid of business tools
 /// (verification, subscription, partner network, addresses).
@@ -61,7 +62,7 @@ class BusinessScreenBody extends StatelessWidget {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 100.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h + CustomBottomNavBar.contentClearance(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
