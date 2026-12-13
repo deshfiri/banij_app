@@ -1,39 +1,38 @@
-import 'package:flutter/material.dart';
 import '../../../../../constants/image_const.dart';
 
-/// One onboarding slide holding image asset, title key, background color, and hero banner flag.
+/// One onboarding slide: illustration, headline key, description key, and
+/// whether the illustration is drawn as a full hero banner.
 class OnboardingSlide {
   final String imageAsset;
   final String titleKey;
-  final Color backgroundColor;
+  final String subtitleKey;
   final bool isHeroBanner;
 
   const OnboardingSlide({
     required this.imageAsset,
     required this.titleKey,
-    required this.backgroundColor,
+    required this.subtitleKey,
     this.isHeroBanner = false,
   });
 
   /// The three onboarding steps, in order: products → e-commerce → payment.
-  /// The illustrations are drawn for a white page, so every step uses white.
   static const List<OnboardingSlide> all = [
     OnboardingSlide(
       imageAsset: onboProductsImage,
       titleKey: 'onboarding_slide_1',
-      backgroundColor: Colors.white,
+      subtitleKey: 'onboarding_subtitle_1',
       isHeroBanner: true,
     ),
     OnboardingSlide(
       imageAsset: onboEcommerceImage,
       titleKey: 'onboarding_slide_2',
-      backgroundColor: Colors.white,
+      subtitleKey: 'onboarding_subtitle_2',
       isHeroBanner: true,
     ),
     OnboardingSlide(
       imageAsset: onboPaymentImage,
       titleKey: 'onboarding_slide_3',
-      backgroundColor: Colors.white,
+      subtitleKey: 'onboarding_subtitle_3',
       isHeroBanner: true,
     ),
   ];

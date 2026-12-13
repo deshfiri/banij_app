@@ -1,22 +1,26 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../../../common_widget/animated_gradient_button.dart';
+import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/di.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../login_screen/loginScreen.dart';
+import '../widgets/auth_components.dart';
+import '../widgets/auth_scaffold.dart';
 import 'widgets/onboarding_page_indicator.dart';
 import 'widgets/onboarding_slide.dart';
 import 'widgets/onboarding_slide_view.dart';
 import 'widgets/wave_reveal_route.dart';
 
-/// Onboarding Screen with manual Carousel Slider (`PageView`), dot indicators (No auto-slide),
-/// and top Language Toggle & Skip buttons:
-/// White background (dark theme: [darkBackground]), top language toggle & Skip,
-/// three full-illustration steps (products → e-commerce → payment), slide titles, and animated gradient button.
+/// Onboarding, in the sign-in screens' frame ([AuthScaffold]): the orange
+/// header with the logo, theme and language switches and a "1/3" step pill;
+/// then a swipeable illustration (no auto-slide), the slide's headline and
+/// description, page dots, and Skip / Continue (Get Started on the last
+/// slide).
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -27,9 +31,9 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const List<OnboardingSlide> _slides = OnboardingSlide.all;
   static const String _seenKey = 'seen_onboarding';
-  // Full-width pages: each illustration gets the whole width, and no slice of
-  // the next/previous illustration peeks in at the screen edges.
-  static const double _viewportFraction = 1.0;
+
+  /// Width cap for the content on tablets.
+  static const double _maxContentWidth = 520;
 
   late final PageController _pageController;
   int _currentPage = 0;
@@ -38,7 +42,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: _viewportFraction);
+    _pageController = PageController();
   }
 
   @override
@@ -81,48 +85,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final slide = _slides[_currentPage];
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? darkBackground : slide.backgroundColor;
+    final isLast = _currentPage == _slides.length - 1;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: bgColor,
-        body: SafeArea(
+    return AuthScaffold(
+      title: 'onboarding_welcome'.tr,
+      subtitle: 'onboarding_title'.tr,
+      badge: HeroCountPill(label: '${_currentPage + 1}/${_slides.length}'),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxContentWidth),
           child: Column(
             children: [
-              // Top Bar with Language Toggle and Skip Button
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const _LanguageToggle(),
-                    TextButton(
-                      onPressed: _navigateToLogin,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColorsTheme.textMainColor(context),
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'skip'.tr,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w700,
-                          color: AppColorsTheme.textMainColor(context),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Carousel Slider (PageView - Manual Swipe Only)
+              UIHelper.verticalSpace(8.h),
+              // Swipeable illustrations (manual only).
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
@@ -131,35 +106,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   itemBuilder: (_, index) => _CarouselPage(
                     controller: _pageController,
                     index: index,
-                    child: OnboardingSlideView(slide: _slides[index], maxWidth: 520),
+                    child: OnboardingSlideView(slide: _slides[index], maxWidth: _maxContentWidth),
                   ),
                 ),
               ),
               UIHelper.verticalSpace(12.h),
-              // Headline Title
-              _Headline(slide: slide),
-              UIHelper.verticalSpace(16.h),
-              // Pagination Indicators (Dots)
-              OnboardingPageIndicator(
-                count: _slides.length,
-                current: _currentPage,
-                onTap: _goToPage,
-              ),
-              UIHelper.verticalSpace(20.h),
-              // Continue / Get Started Animated Action Button
+              _SlideText(slide: slide),
+              UIHelper.verticalSpace(14.h),
+              OnboardingPageIndicator(count: _slides.length, current: _currentPage, onTap: _goToPage),
+              UIHelper.verticalSpace(14.h),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: AnimatedGradientButton(
-                    label: (_currentPage == _slides.length - 1 ? 'get_started'.tr : 'continue'.tr).toUpperCase(),
-                    height: 52,
-                    fontSize: 15,
-                    onPressed: _handleContinue,
-                  ),
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Row(
+                  children: [
+                    if (!isLast) ...[
+                      Expanded(
+                        flex: 2,
+                        child: AuthOutlinedButton(label: 'skip'.tr, onPressed: _navigateToLogin, radius: 14),
+                      ),
+                      UIHelper.horizontalSpace(12.w),
+                    ],
+                    Expanded(
+                      flex: 3,
+                      child: AuthPrimaryButton(
+                        label: (isLast ? 'get_started' : 'continue').tr,
+                        trailingIcon: Icons.arrow_forward_rounded,
+                        onPressed: _handleContinue,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              UIHelper.verticalSpace(24.h),
+              UIHelper.verticalSpace(16.h),
             ],
           ),
         ),
@@ -168,78 +146,65 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _LanguageToggle extends StatefulWidget {
-  const _LanguageToggle();
-
-  @override
-  State<_LanguageToggle> createState() => _LanguageToggleState();
-}
-
-class _LanguageToggleState extends State<_LanguageToggle> {
-  late bool _isBengali = appData.read('isBengali') ?? (Get.locale?.languageCode == 'bn');
-
-  Future<void> _toggle() async {
-    final newIsBengali = !_isBengali;
-    await appData.write('isBengali', newIsBengali);
-    if (!mounted) return;
-    setState(() => _isBengali = newIsBengali);
-    Get.updateLocale(newIsBengali ? const Locale('bn', 'BD') : const Locale('en', 'US'));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: _toggle,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-        decoration: BoxDecoration(
-          // A light orange tint so the chip still reads on the white page.
-          color: isDark ? Colors.white.withValues(alpha: 0.6) : primaryOrange.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: primaryOrange.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.language_rounded, size: 15.sp, color: primaryOrange),
-            SizedBox(width: 4.w),
-            Text(
-              _isBengali ? 'বাংলা' : 'ENG',
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w800,
-                color: AppColorsTheme.textMainColor(context),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Headline extends StatelessWidget {
+/// The slide's headline and description, cross-faded when the slide
+/// changes. The block keeps a fixed height (two headline lines, three
+/// description lines), so the illustration above never jumps.
+class _SlideText extends StatelessWidget {
   final OnboardingSlide slide;
 
-  const _Headline({required this.slide});
+  const _SlideText({required this.slide});
+
+  static const double _titleHeight = 1.3;
+  static const double _bodyHeight = 1.5;
 
   @override
   Widget build(BuildContext context) {
+    // Capped so tablets (where .sp keeps growing with the width) still fit
+    // the text in the content column.
+    final titleSize = math.min(20.sp, 26.0);
+    final bodySize = math.min(13.sp, 17.0);
+    final gap = 8.h;
+
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 28.w),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Text(
-          slide.titleKey.tr,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 20.sp,
-            height: 1.3,
-            fontWeight: FontWeight.w900,
-            color: AppColorsTheme.textMainColor(context),
+      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      child: SizedBox(
+        // A few pixels spare for line-height rounding.
+        height: titleSize * _titleHeight * 2 + gap + bodySize * _bodyHeight * 3 + 4.h,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 280),
+          layoutBuilder: (current, previous) => Stack(
+            alignment: Alignment.topCenter,
+            children: [...previous, ?current],
+          ),
+          child: Column(
+            key: ValueKey(slide.titleKey),
+            children: [
+              Text(
+                slide.titleKey.tr,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: titleSize,
+                  height: _titleHeight,
+                  fontWeight: FontWeight.w600,
+                  color: AppColorsTheme.textMainColor(context),
+                ),
+              ),
+              SizedBox(height: gap),
+              Text(
+                slide.subtitleKey.tr,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: bodySize,
+                  height: _bodyHeight,
+                  fontWeight: FontWeight.w400,
+                  color: AppColorsTheme.textMutedColor(context),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -247,6 +212,7 @@ class _Headline extends StatelessWidget {
   }
 }
 
+/// Fades and slightly shrinks an illustration as it slides away.
 class _CarouselPage extends StatelessWidget {
   final PageController controller;
   final int index;

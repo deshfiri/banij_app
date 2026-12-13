@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../constants/color.dart';
 
-/// Capsule indicator: the active page stretches into an orange gradient pill.
+/// Capsule indicator: the active page stretches into a pill in the
+/// dashboard hero's orange gradient.
 /// Dots are tappable (with a comfortable touch area) when [onTap] is set.
 /// Fixed sizes, so the dots look the same on phones, tablets and landscape.
 class OnboardingPageIndicator extends StatelessWidget {
@@ -28,7 +29,7 @@ class OnboardingPageIndicator extends StatelessWidget {
           width: isActive ? 26 : 8,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(4),
-            gradient: isActive ? const LinearGradient(colors: [primaryOrange, secondaryOrange]) : null,
+            gradient: isActive ? const LinearGradient(colors: [heroHomeStart, heroHomeEnd]) : null,
             color: isActive ? null : (isDark ? darkControlOutline : primaryOrange.withValues(alpha: 0.2)),
           ),
         );
