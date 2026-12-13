@@ -159,7 +159,7 @@ class _ProductsView extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _chooseProducts(context),
           backgroundColor: primaryOrange,

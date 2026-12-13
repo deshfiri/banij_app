@@ -62,7 +62,7 @@ class _NotificationView extends StatelessWidget {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: Column(
         children: [
           HeroPageHeader(

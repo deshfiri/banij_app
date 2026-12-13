@@ -53,7 +53,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final passwordRules = _securityModel?.data?.passwordRules;
 
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: SafeArea(
         top: false,
         child: Column(

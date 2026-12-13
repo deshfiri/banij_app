@@ -15,7 +15,8 @@ import 'widgets/wave_reveal_route.dart';
 
 /// Onboarding Screen with manual Carousel Slider (`PageView`), dot indicators (No auto-slide),
 /// and top Language Toggle & Skip buttons:
-/// Cream background (`#F8E9D3`), top language toggle & Skip, card poster slides, slide titles, and animated gradient button.
+/// White background (dark theme: [darkBackground]), top language toggle & Skip,
+/// three full-illustration steps (products → e-commerce → payment), slide titles, and animated gradient button.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -26,7 +27,9 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const List<OnboardingSlide> _slides = OnboardingSlide.all;
   static const String _seenKey = 'seen_onboarding';
-  static const double _viewportFraction = 0.88;
+  // Full-width pages: each illustration gets the whole width, and no slice of
+  // the next/previous illustration peeks in at the screen edges.
+  static const double _viewportFraction = 1.0;
 
   late final PageController _pageController;
   int _currentPage = 0;
@@ -185,12 +188,14 @@ class _LanguageToggleState extends State<_LanguageToggle> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: _toggle,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.6),
+          // A light orange tint so the chip still reads on the white page.
+          color: isDark ? Colors.white.withValues(alpha: 0.6) : primaryOrange.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: primaryOrange.withValues(alpha: 0.3)),
         ),

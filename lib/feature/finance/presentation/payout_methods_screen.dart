@@ -107,7 +107,7 @@ class _PayoutMethodsScreenState extends State<PayoutMethodsScreen> {
     final hasApiMethods = apiMethods.isNotEmpty || apiTypes.isNotEmpty;
 
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../helpers/di.dart';
+import 'app_constants.dart';
+
 // Primary Brand Colors
 // Light theme: a warm cream page, warm-white cards and beige raised areas,
 // so every surface (including dialogs, sheets and menus) stays in one family.
@@ -76,6 +79,19 @@ class AppColorsTheme {
   static Color background(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return isDark ? darkBackground : lightBackground;
+  }
+
+  /// Signed in as a partner (any account that is not a supplier). The role
+  /// is saved at sign-in and read on every build, so it is always current.
+  static bool get isPartner => appData.read(kKeyIsSupplier) != true;
+
+  /// Screen (page) colour: white for partners in light mode, the cream
+  /// [background] for suppliers, the dark page in dark mode. Form fields and
+  /// insets inside cards keep [background].
+  static Color pageBackground(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (isDark) return darkBackground;
+    return isPartner ? Colors.white : lightBackground;
   }
 
   static Color cardBg(BuildContext context) {

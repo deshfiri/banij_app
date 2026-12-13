@@ -48,7 +48,7 @@ AppBar financeAppBar(
   VoidCallback? onAction,
 }) {
   return AppBar(
-    backgroundColor: backgroundColor ?? AppColorsTheme.background(context),
+    backgroundColor: backgroundColor ?? AppColorsTheme.pageBackground(context),
     elevation: elevation,
     leading: IconButton(
       icon: Icon(Icons.arrow_back_rounded, color: AppColorsTheme.textMainColor(context)),

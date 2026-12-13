@@ -120,7 +120,7 @@ class PaymentResultScreen extends StatelessWidget {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         child: Scaffold(
-          backgroundColor: AppColorsTheme.background(context),
+          backgroundColor: AppColorsTheme.pageBackground(context),
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(

@@ -36,7 +36,7 @@ class _PartnerNetworkScreenState extends State<PartnerNetworkScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: Column(
           children: [
             const HeroPageHeader(

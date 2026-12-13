@@ -82,7 +82,7 @@ class KycVerificationScreen extends StatelessWidget {
 
   Widget _buildScaffold(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       bottomNavigationBar: AuthBottomNavigationBar(
         continueLabel: 'submit_kyc'.tr,
         isLoading: context.select<KycVerificationProvider, bool>((p) => p.isSubmitting),

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_constants.dart';
 import '../constants/color.dart';
-import '../helpers/di.dart';
 
 /// Which header look a screen gets, by the signed-in role.
 ///
@@ -14,7 +12,7 @@ class HeroStyle {
   HeroStyle._();
 
   /// Read each time a header builds; the role is saved at sign-in.
-  static bool get partner => appData.read(kKeyIsSupplier) != true;
+  static bool get partner => AppColorsTheme.isPartner;
 
   /// Header (and other brand-panel) gradient for the current role.
   static List<Color> gradient(BuildContext context) =>

@@ -71,7 +71,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: Column(
           children: [
             TabHeroHeader(

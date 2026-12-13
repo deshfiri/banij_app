@@ -52,7 +52,7 @@ class BusinessScreenBody extends StatelessWidget {
     final items = BusinessTabItem.all;
 
     return Container(
-      color: AppColorsTheme.background(context),
+      color: AppColorsTheme.pageBackground(context),
       child: Column(
         children: [
           BusinessHeroHeader(

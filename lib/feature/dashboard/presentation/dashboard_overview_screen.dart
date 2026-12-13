@@ -31,7 +31,7 @@ class DashboardOverviewScreen extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: Column(
           children: [
             HeroPageHeader(title: 'dash_overview_title'.tr, subtitle: 'dash_overview_subtitle'.tr),

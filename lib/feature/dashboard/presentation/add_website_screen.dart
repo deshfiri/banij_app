@@ -88,7 +88,7 @@ class _AddWebsiteScreenState extends State<AddWebsiteScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: Column(
         children: [
           HeroPageHeader(

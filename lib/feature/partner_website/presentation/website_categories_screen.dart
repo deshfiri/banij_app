@@ -110,7 +110,7 @@ class _CategoriesView extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: c.isSaving ? null : () => _add(context, c),
           backgroundColor: primaryOrange,

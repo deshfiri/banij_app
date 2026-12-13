@@ -76,7 +76,7 @@ class FinanceScreenBody extends StatelessWidget {
     }
 
     return Container(
-      color: AppColorsTheme.background(context),
+      color: AppColorsTheme.pageBackground(context),
       child: Column(
         children: [
           FinanceHeroHeader(

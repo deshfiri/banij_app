@@ -313,7 +313,7 @@ class _SslCommerzPaymentScreenState extends State<SslCommerzPaymentScreen> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: AppColorsTheme.background(context),
+          backgroundColor: AppColorsTheme.pageBackground(context),
           body: Column(
             children: [
               HeroPageHeader(
@@ -398,7 +398,7 @@ class _ReturningOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColorsTheme.background(context),
+      color: AppColorsTheme.pageBackground(context),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

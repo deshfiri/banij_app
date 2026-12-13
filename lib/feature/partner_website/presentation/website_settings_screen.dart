@@ -94,7 +94,7 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: AppColorsTheme.background(context),
+          backgroundColor: AppColorsTheme.pageBackground(context),
           body: Column(
             children: [
               HeroPageHeader(

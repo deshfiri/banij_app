@@ -302,7 +302,7 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: Column(
           children: [
             _buildHeroHeader(context, invoice),
@@ -848,7 +848,7 @@ class _TicketDivider extends StatelessWidget {
     // Page colour plus the card's outline, so the cut reads even though the
     // card and page colours are close.
     final notchDecoration = BoxDecoration(
-      color: AppColorsTheme.background(context),
+      color: AppColorsTheme.pageBackground(context),
       shape: BoxShape.circle,
       border: Border.all(
         color: isDark

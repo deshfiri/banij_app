@@ -82,7 +82,7 @@ class _OrdersView extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: Column(
           children: [
             // Same header size as the other website screens; search sits

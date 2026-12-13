@@ -26,7 +26,7 @@ class SupplierOperationsScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColorsTheme.background(context),
+      color: AppColorsTheme.pageBackground(context),
       child: Column(
         children: [
           TabHeroHeader(

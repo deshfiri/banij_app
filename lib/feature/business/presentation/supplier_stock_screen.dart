@@ -43,7 +43,7 @@ class _SupplierStockView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: Column(
         children: [
           HeroPageHeader(

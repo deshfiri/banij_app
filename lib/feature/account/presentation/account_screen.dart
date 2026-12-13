@@ -257,7 +257,7 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
     final canPop = Navigator.canPop(context);
 
     return Container(
-      color: AppColorsTheme.background(context),
+      color: AppColorsTheme.pageBackground(context),
       child: Column(
         children: [
           AccountHeroHeader(

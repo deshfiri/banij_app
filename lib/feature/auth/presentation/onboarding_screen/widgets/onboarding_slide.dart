@@ -15,23 +15,25 @@ class OnboardingSlide {
     this.isHeroBanner = false,
   });
 
+  /// The three onboarding steps, in order: products → e-commerce → payment.
+  /// The illustrations are drawn for a white page, so every step uses white.
   static const List<OnboardingSlide> all = [
     OnboardingSlide(
-      imageAsset: onboImage,
+      imageAsset: onboProductsImage,
       titleKey: 'onboarding_slide_1',
-      backgroundColor: Color(0xFFF8E9D3),
+      backgroundColor: Colors.white,
       isHeroBanner: true,
     ),
     OnboardingSlide(
-      imageAsset: onboImage2,
+      imageAsset: onboEcommerceImage,
       titleKey: 'onboarding_slide_2',
-      backgroundColor: Color(0xFFF8E9D3),
+      backgroundColor: Colors.white,
       isHeroBanner: true,
     ),
     OnboardingSlide(
-      imageAsset: onboImage3,
+      imageAsset: onboPaymentImage,
       titleKey: 'onboarding_slide_3',
-      backgroundColor: Color(0xFFF8E9D3),
+      backgroundColor: Colors.white,
       isHeroBanner: true,
     ),
   ];

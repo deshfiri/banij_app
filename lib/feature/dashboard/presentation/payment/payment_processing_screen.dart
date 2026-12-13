@@ -184,7 +184,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: AppColorsTheme.background(context),
+          backgroundColor: AppColorsTheme.pageBackground(context),
           body: Column(
             children: [
               HeroPageHeader(

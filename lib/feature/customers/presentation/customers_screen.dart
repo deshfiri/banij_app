@@ -68,7 +68,7 @@ class _CustomersView extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: Column(
           children: [
             HeroPageHeader(title: 'hub_customers'.tr, subtitle: _subtitle(c)),

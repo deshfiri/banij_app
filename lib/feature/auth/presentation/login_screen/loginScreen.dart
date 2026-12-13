@@ -69,6 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final authProvider = context.watch<AuthProvider>();
 
     return AuthScaffold(
+      lightBackgroundColor: Colors.white,
       body: AuthScrollBody(
         children: [
           AuthHeroTitle(title: 'welcome_back'.tr, subtitle: 'sign_in_workspace'.tr),

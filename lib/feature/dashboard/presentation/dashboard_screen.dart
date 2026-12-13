@@ -73,7 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         onCloseDrawer: _closeDrawer,
       ),
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: SafeArea(
           top: false,
           child: IndexedStack(

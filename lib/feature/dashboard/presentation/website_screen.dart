@@ -105,7 +105,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
         combinedList.where((item) => item.matches(_searchQuery, _selectedStatusFilter, _everyStatus)).toList();
 
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: Column(
         children: [
           _buildHeroHeader(context),

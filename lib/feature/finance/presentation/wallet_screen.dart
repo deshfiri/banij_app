@@ -75,7 +75,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: Column(
           children: [
             _buildHeroHeader(context),
@@ -90,7 +90,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final visible = transactions.where(_filter.matches).toList();
 
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: Column(
         children: [
           _buildHeroHeader(context),

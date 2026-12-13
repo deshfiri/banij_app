@@ -67,7 +67,7 @@ class _WithdrawalsScreenState extends State<WithdrawalsScreen> {
     final apiItems = _withdrawalListModel?.data ?? [];
 
     return Scaffold(
-      backgroundColor: AppColorsTheme.background(context),
+      backgroundColor: AppColorsTheme.pageBackground(context),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

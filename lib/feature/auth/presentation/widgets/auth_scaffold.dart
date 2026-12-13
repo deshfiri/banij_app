@@ -25,6 +25,10 @@ class AuthScaffold extends StatefulWidget {
   final bool showToggles;
   final bool showToggleSnackBars;
 
+  /// Page colour in light mode; defaults to the app's cream background.
+  /// Dark mode always uses the normal dark background.
+  final Color? lightBackgroundColor;
+
   const AuthScaffold({
     super.key,
     required this.body,
@@ -33,6 +37,7 @@ class AuthScaffold extends StatefulWidget {
     this.onBack,
     this.showToggles = true,
     this.showToggleSnackBars = false,
+    this.lightBackgroundColor,
   });
 
   @override
@@ -76,7 +81,9 @@ class _AuthScaffoldState extends State<AuthScaffold> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: Theme.of(context).brightness == Brightness.light && widget.lightBackgroundColor != null
+            ? widget.lightBackgroundColor
+            : AppColorsTheme.background(context),
         bottomNavigationBar: widget.bottomNavigationBar,
         body: Stack(
           children: [

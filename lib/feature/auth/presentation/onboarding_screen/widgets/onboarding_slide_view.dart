@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../constants/color.dart';
 import 'onboarding_slide.dart';
 
-/// One static onboarding illustration view with a transparent background color blend overlay.
+/// One onboarding slide: a full illustration (hero banner) or a poster card.
 class OnboardingSlideView extends StatelessWidget {
   static const double posterAspectRatio = 1080 / 1400;
 
@@ -16,30 +16,24 @@ class OnboardingSlideView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (slide.isHeroBanner) {
-      return SizedBox.expand(
-        child: ShaderMask(
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFFF8E9D3).withValues(alpha: 0.12),
-                Colors.transparent,
-                const Color(0xFFF8E9D3).withValues(alpha: 0.22),
-              ],
-            ).createShader(bounds);
-          },
-          blendMode: BlendMode.multiply,
-          child: Image.asset(
-            slide.imageAsset,
-            fit: BoxFit.contain,
-            alignment: Alignment.center,
-            filterQuality: FilterQuality.high,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => ColoredBox(
-              color: AppColorsTheme.cardBg(context),
-              child: Center(
-                child: Icon(Icons.image_not_supported_rounded, size: 56.sp, color: primaryOrange),
+      // The illustration has a transparent background and is drawn as-is (no
+      // tint overlay), so it sits directly on the white page with no box.
+      // Width is capped at [maxWidth] so tablets don't upscale it into blur.
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SizedBox.expand(
+              child: Image.asset(
+                slide.imageAsset,
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
+                filterQuality: FilterQuality.high,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => Center(
+                  child: Icon(Icons.image_not_supported_rounded, size: 56.sp, color: primaryOrange),
+                ),
               ),
             ),
           ),

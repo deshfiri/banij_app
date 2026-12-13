@@ -42,7 +42,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
         onCloseDrawer: _closeDrawer,
       ),
       child: Scaffold(
-        backgroundColor: AppColorsTheme.background(context),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         body: SafeArea(
           top: false,
           child: IndexedStack(
