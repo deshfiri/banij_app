@@ -27,4 +27,12 @@ final class ReceiptRx extends RxResponseInt<ReceiptListResponseModel> {
       return handleErrorWithReturn(error);
     }
   }
+
+  Future<ReceiptItemModel> fetchReceiptDetail(String id) async {
+    try {
+      return await _api.getReceiptDetail(id);
+    } catch (error) {
+      rethrow;
+    }
+  }
 }

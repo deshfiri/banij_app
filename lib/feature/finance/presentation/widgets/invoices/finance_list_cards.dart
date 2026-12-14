@@ -92,8 +92,10 @@ class ReceiptListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = receipt.displayStatus;
-    final statusColor = financeStatusColor(status.toUpperCase());
+    final statusColor = financeStatusColor(receipt.displayTone.toUpperCase());
     final muted = AppColorsTheme.textMutedColor(context);
+    final customer = receipt.customer;
+    final invoiceRef = receipt.invoice;
 
     return FinanceDocumentCard(
       icon: Icons.payments_rounded,
@@ -107,6 +109,8 @@ class ReceiptListCard extends StatelessWidget {
       detailTitle: receipt.displayGateway,
       detailGap: 3,
       detailMeta: Wrap(
+        spacing: 10.w,
+        runSpacing: 3.h,
         children: [
           FinanceMetaItem(
             icon: Icons.access_time_rounded,
@@ -115,13 +119,40 @@ class ReceiptListCard extends StatelessWidget {
             weight: FontWeight.w500,
             textColor: muted,
           ),
+          if (customer != null && customer.trim().isNotEmpty)
+            FinanceMetaItem(
+              icon: Icons.person_outline_rounded,
+              iconColor: muted,
+              text: customer.trim(),
+              weight: FontWeight.w500,
+              textColor: muted,
+            ),
+          if (invoiceRef != null && invoiceRef.trim().isNotEmpty)
+            FinanceMetaItem(
+              icon: Icons.receipt_outlined,
+              iconColor: primaryOrange,
+              text: 'Invoice: ${invoiceRef.trim()}',
+              weight: FontWeight.w600,
+              textColor: primaryOrange,
+            ),
         ],
       ),
-      amountLabel: 'Verified Amount',
+      amountLabel: 'Paid Amount',
       amountLabelSize: 9.5,
       amount: receipt.displayAmount,
       amountColor: statusColor,
       buttonColor: statusColor,
+      onCardTap: () => InvoiceReceiptPreviewModal.show(
+        context,
+        title: 'Receipt',
+        docNo: receipt.displayNumber,
+        clientOrGateway: receipt.displayGateway,
+        date: receipt.displayDate,
+        dueDateOrTime: receipt.displayDate,
+        amount: receipt.displayAmount,
+        status: status,
+        isInvoice: false,
+      ),
       onPreview: () => InvoiceReceiptPreviewModal.show(
         context,
         title: 'Receipt',

@@ -80,7 +80,7 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
       if (deposit != null) _Figure(label: 'pkg_required_deposit'.tr, value: deposit),
     ];
 
-    final String buttonLabel = isCurrent ? 'Upgrade Plan'.tr : 'Activate Package'.tr;
+    final String buttonLabel = isCurrent ? 'upgrade_plan'.tr : 'activate_package'.tr;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

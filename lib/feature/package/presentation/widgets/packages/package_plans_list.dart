@@ -86,10 +86,10 @@ class _PackagePlansListState extends State<PackagePlansList> {
   Future<bool> _confirm(PackageItemModel pkg, {bool isCurrent = false}) async {
     final payable = pkg.payableNow?.formatted ?? pkg.activationTotal?.formatted;
     final title = isCurrent
-        ? 'Upgrade Plan: @package'.trParams({'package': pkg.name ?? ''})
+        ? 'upgrade_plan_title'.trParams({'package': pkg.name ?? ''})
         : 'pkg_confirm_title'.trParams({'package': pkg.name ?? ''});
     final message = isCurrent
-        ? 'Do you want to upgrade your subscription plan to @package?'.trParams({'package': pkg.name ?? ''})
+        ? 'upgrade_plan_confirm_message'.trParams({'package': pkg.name ?? ''})
         : (payable == null
             ? 'pkg_confirm_message'.tr
             : '${'pkg_confirm_message'.tr}\n\n${'pkg_payable_now'.tr}: $payable');
@@ -115,7 +115,7 @@ class _PackagePlansListState extends State<PackagePlansList> {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: primaryOrange),
-            child: Text(isCurrent ? 'Upgrade Plan'.tr : 'pkg_choose_plan'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
+            child: Text(isCurrent ? 'upgrade_plan'.tr : 'pkg_choose_plan'.tr, style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
       ),

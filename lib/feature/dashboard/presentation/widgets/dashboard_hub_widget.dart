@@ -66,30 +66,38 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
     final standing = data?.standing;
     final spend = provider.spendSummary;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(bottom: CustomBottomNavBar.contentClearance(context)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _hero(context, data, spend),
-          // The hero's sheet corners curve down into this space.
-          SizedBox(height: HeroSurface.sheetRadius * heroScale(context)),
-          if (standing?.needsAttention == true)
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
-              child: _attention(context, standing!),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _hero(context, data, spend),
+        Expanded(
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.only(bottom: CustomBottomNavBar.contentClearance(context)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The hero's sheet corners curve down into this space.
+                SizedBox(height: HeroSurface.sheetRadius * heroScale(context)),
+                if (standing?.needsAttention == true)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+                    child: _attention(context, standing!),
+                  ),
+                // UIHelper.verticalSpace(20.h),
+                const QuickAccessSectionWidget(),
+                DashboardOverviewCard(
+                  spend: spend,
+                  orders: provider.orderStages,
+                  onDetails: () => DashboardOverviewScreen.open(context),
+                ),
+                const DashboardProductBanners(),
+                UIHelper.verticalSpace(20.h),
+              ],
             ),
-          UIHelper.verticalSpace(18.h),
-          const QuickAccessSectionWidget(),
-          DashboardOverviewCard(
-            spend: spend,
-            orders: provider.orderStages,
-            onDetails: () => DashboardOverviewScreen.open(context),
           ),
-          const DashboardProductBanners(),
-          UIHelper.verticalSpace(20.h),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

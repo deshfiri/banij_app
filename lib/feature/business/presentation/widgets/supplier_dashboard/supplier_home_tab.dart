@@ -55,26 +55,26 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
     );
     final data = provider.data;
 
-    return RefreshIndicator(
-      color: primaryOrange,
-      backgroundColor: AppColorsTheme.cardBg(context),
-      onRefresh: _refresh,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SupplierDashboardHero(
-              summary: data?.summary,
-              profile: data?.profile,
-              fallbackName: appData.read(KkName)?.toString() ?? '',
-              unreadCount: unreadCount,
-              onMenu: widget.onOpenDrawer,
-              onNotifications: () => _open(Routes.notificationScreen),
-              onProfile: widget.onOpenAccount,
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 0.h),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SupplierDashboardHero(
+          summary: data?.summary,
+          profile: data?.profile,
+          fallbackName: appData.read(KkName)?.toString() ?? '',
+          unreadCount: unreadCount,
+          onMenu: widget.onOpenDrawer,
+          onNotifications: () => _open(Routes.notificationScreen),
+          onProfile: widget.onOpenAccount,
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: primaryOrange,
+            backgroundColor: AppColorsTheme.cardBg(context),
+            onRefresh: _refresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 24.h),
               child: SupplierDashboardContent(
                 data: data,
                 isLoading: provider.isLoading,
@@ -87,9 +87,9 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
                 onOpenFinance: () => provider.setBottomNavIndex(1),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
