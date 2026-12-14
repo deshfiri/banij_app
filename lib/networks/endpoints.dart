@@ -104,7 +104,8 @@ final class EndPoints {
   static String language() => "/locale";
   static String storePartner() => "/partner-information/store";
   // endpoint here (e.g. /invoices) — confirm with the backend.
-  static String receiptsList() => "/finance/receipts.php";
+  static String receiptsList() => "/receipts";
+  static String receiptsDetails(String id) => "/receipts/$id";
   static String invoice() => "/invoices";
   static String invoiceDetails(String id) => "/invoices/$id";
 
