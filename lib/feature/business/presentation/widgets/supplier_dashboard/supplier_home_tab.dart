@@ -60,6 +60,7 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
       children: [
         SupplierDashboardHero(
           summary: data?.summary,
+          counts: data?.counts,
           profile: data?.profile,
           fallbackName: appData.read(KkName)?.toString() ?? '',
           unreadCount: unreadCount,

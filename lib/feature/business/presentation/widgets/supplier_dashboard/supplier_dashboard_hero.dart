@@ -13,6 +13,7 @@ import '../../../model/supplier_dashboard_model.dart';
 class SupplierDashboardHero extends StatelessWidget {
   /// `GET /supplier/dashboard`: status and money figures.
   final SupplierDashboardSummary? summary;
+  final SupplierActivityCounts? counts;
 
   /// `GET /supplier/auth/me`: name and status tone.
   final SupplierAccountModel? profile;
@@ -27,6 +28,7 @@ class SupplierDashboardHero extends StatelessWidget {
   const SupplierDashboardHero({
     super.key,
     required this.summary,
+    this.counts,
     required this.profile,
     this.fallbackName = '',
     required this.unreadCount,

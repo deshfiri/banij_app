@@ -84,7 +84,6 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     _precacheIcons(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Widget tab(_NavTab t) => Expanded(
       child: _NavItem(tab: t, isActive: currentIndex == t.index, onTap: () => onTap(t.index)),
@@ -98,7 +97,7 @@ class CustomBottomNavBar extends StatelessWidget {
             child: _QuickActionButton(
               icon: isSupplier ? null : Icons.settings_rounded,
               semanticLabel: (isSupplier ? 'Quick action' : 'security').tr,
-              glassRim: !isSupplier,
+              glassRim: true,
               onTap: () => onTap(quickActionIndex),
             ),
           ),
@@ -108,33 +107,7 @@ class CustomBottomNavBar extends StatelessWidget {
       ],
     );
 
-    if (!isSupplier) return _GlassNavBar(activeSlot: currentIndex, slotCount: 5, child: row);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        border: Border(
-          top: BorderSide(color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.18)),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
-            blurRadius: 12.r,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 62.h,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14.w),
-            child: row,
-          ),
-        ),
-      ),
-    );
+    return _GlassNavBar(activeSlot: currentIndex, slotCount: 5, child: row);
   }
 }
 

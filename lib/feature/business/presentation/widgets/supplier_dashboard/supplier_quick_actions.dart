@@ -32,7 +32,16 @@ class SupplierQuickActions extends StatelessWidget {
         'supplier_qa_wallet'.tr,
         onWallet,
       ),
-      (Icons.badge_outlined, 'supplier_qa_application'.tr, onApplication),
+      (
+        Icons.verified_user_outlined,
+        'supplier_qa_application'.tr,
+        onApplication,
+      ),
+      (
+        Icons.storefront_outlined,
+        'My Store'.tr,
+        onOperations,
+      ),
     ];
 
     return Container(
@@ -51,7 +60,7 @@ class SupplierQuickActions extends StatelessWidget {
   }
 }
 
-class _Action extends StatelessWidget {
+class _Action extends StatefulWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -59,37 +68,59 @@ class _Action extends StatelessWidget {
   const _Action({required this.icon, required this.label, required this.onTap});
 
   @override
+  State<_Action> createState() => _ActionState();
+}
+
+class _ActionState extends State<_Action> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14.r),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 2.w),
-        child: Column(
-          children: [
-            Container(
-              width: 46.w,
-              height: 46.w,
-              decoration: BoxDecoration(
-                color: primaryOrange.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(15.r),
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.94 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeInOut,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 2.w),
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                width: 46.w,
+                height: 46.w,
+                decoration: BoxDecoration(
+                  color: primaryOrange.withValues(alpha: _isPressed ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(15.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: primaryOrange.withValues(alpha: _isPressed ? 0.2 : 0.08),
+                      blurRadius: _isPressed ? 4.r : 8.r,
+                      offset: Offset(0, _isPressed ? 1 : 3),
+                    ),
+                  ],
+                ),
+                child: Icon(widget.icon, color: primaryOrange, size: 22.sp),
               ),
-              child: Icon(icon, color: primaryOrange, size: 22.sp),
-            ),
-            UIHelper.verticalSpace(7.h),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5.sp,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
-                color: AppColorsTheme.textMainColor(context),
+              UIHelper.verticalSpace(7.h),
+              Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5.sp,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: AppColorsTheme.textMainColor(context),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

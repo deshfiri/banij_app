@@ -140,10 +140,8 @@ class _PayablesPieChart extends StatelessWidget {
         final chartSlices = !hasData
             ? [
                 PieChartSectionData(
-                  value: 1,
-                  color: isDark
-                      ? const Color(0xFF3A3C56)
-                      : lightSurfaceRaised,
+                  value: 100,
+                  color: primaryOrange,
                   radius: donutRadius,
                   showTitle: false,
                 ),
