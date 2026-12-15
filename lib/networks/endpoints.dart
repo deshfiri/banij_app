@@ -1,5 +1,3 @@
-
-
 // const String url = "https://staging.deshfiri.com/api/mobile/v1";
 const String url = "https://hub.banij.co/api/mobile/v1";
 
@@ -108,5 +106,4 @@ final class EndPoints {
   static String receiptsDetails(String id) => "/receipts/$id";
   static String invoice() => "/invoices";
   static String invoiceDetails(String id) => "/invoices/$id";
-
 }
