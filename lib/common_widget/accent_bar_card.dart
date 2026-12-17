@@ -184,8 +184,7 @@ class CountPill extends StatelessWidget {
   }
 }
 
-/// Orange gradient banner with soft decorative circles, for the summary at
-/// the top of a screen. Text on it should be white.
+
 class BrandHeroCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets? padding;

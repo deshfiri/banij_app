@@ -59,16 +59,30 @@ class SupplierDashboardContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Application status (a slim strip once approved)
+        // 1. Quick Access Shortcuts
+        DashboardSectionHeader(
+          title: 'Quick Access'.tr,
+          actionLabel: onOpenOperations == null ? null : 'supplier_view_all'.tr,
+          onAction: onOpenOperations ?? onOpenAccount,
+        ),
+        UIHelper.verticalSpace(12.h),
+        SupplierQuickActions(
+          onOperations: onOpenOperations ?? onOpenAccount,
+          onWallet: onOpenFinance ?? onOpenAccount,
+          onApplication: onOpenApplication,
+        ),
+        UIHelper.verticalSpace(20.h),
+
+        // 2. Application status
         SupplierApprovalCard(
           state: SupplierApprovalState.of(summary.status),
           statusLabel: summary.statusLabel,
           onOpenApplication: onOpenApplication,
           onViewHistory: onOpenHistory,
         ),
-        UIHelper.verticalSpace(16.h),
+        UIHelper.verticalSpace(20.h),
 
-        // 2. Earnings near the top for quick financial visibility.
+        // 3. Earnings & Payables Overview
         DashboardSectionHeader(
           title: 'supplier_earnings'.tr,
           actionLabel: onOpenFinance == null ? null : 'supplier_view_wallet'.tr,
@@ -79,31 +93,19 @@ class SupplierDashboardContent extends StatelessWidget {
           payables: snapshot?.payables ?? const SupplierPayableTotals(),
           balances: snapshot?.wallet,
         ),
-        UIHelper.verticalSpace(24.h),
+        UIHelper.verticalSpace(20.h),
 
-        // 3. Shortcuts
-        DashboardSectionHeader(title: 'Quick Access'.tr),
-        UIHelper.verticalSpace(12.h),
-        SupplierQuickActions(
-          onOperations: onOpenOperations ?? onOpenAccount,
-          onWallet: onOpenFinance ?? onOpenAccount,
-          onApplication: onOpenApplication,
-        ),
-        UIHelper.verticalSpace(24.h),
-
-        // 4. Active listings, approved offers, stock available, and what
-        // awaits review
+        // 4. Business Overview & Operations Stats
         DashboardSectionHeader(title: 'supplier_business_overview'.tr),
         UIHelper.verticalSpace(12.h),
         SupplierOverviewStats(
           counts: data.counts,
           isOperational: summary.isOperational,
         ),
-        UIHelper.verticalSpace(24.h),
+        UIHelper.verticalSpace(20.h),
 
-        // 5. Recent activity shares the wallet request.
+        // 5. Recent Activity
         if (wallet != null) ...[
-          // UIHelper.verticalSpace(5.h),
           DashboardSectionHeader(
             title: 'supplier_recent_activity'.tr,
             actionLabel: onOpenFinance == null || wallet.recentEntries.isEmpty

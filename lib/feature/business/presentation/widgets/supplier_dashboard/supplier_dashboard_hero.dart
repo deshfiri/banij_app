@@ -68,12 +68,16 @@ class SupplierDashboardHero extends StatelessWidget {
         DashboardHeroMetric(
           title: 'supplier_withdrawable'.tr,
           value: _money((s) => s.wallet?.availableForWithdrawal),
+          subtitle: 'Available to withdraw'.tr,
           iconAsset: walletIconAsset,
+          onTap: onProfile,
         ),
         DashboardHeroMetric(
           title: 'supplier_settled_earnings'.tr,
           value: _money((s) => s.payables.settled),
+          subtitle: 'Settled payables'.tr,
           iconAsset: paidMediaIconAsset,
+          onTap: onProfile,
         ),
       ],
     );

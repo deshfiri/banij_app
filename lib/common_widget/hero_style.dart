@@ -16,5 +16,5 @@ class HeroStyle {
 
   /// Header (and other brand-panel) gradient for the current role.
   static List<Color> gradient(BuildContext context) =>
-      partner ? AppColorsTheme.homeHeroGradient(context) : AppColorsTheme.heroGradient(context);
+      AppColorsTheme.homeHeroGradient(context);
 }

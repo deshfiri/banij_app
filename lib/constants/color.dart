@@ -4,11 +4,7 @@ import '../helpers/di.dart';
 import 'app_constants.dart';
 
 // Primary Brand Colors
-// Light theme: a warm cream page, warm-white cards and beige raised areas,
-// so every surface (including dialogs, sheets and menus) stays in one family.
-const Color lightBackground = Color(0xFFF8E9D3);
-const Color lightSurface = Color(0xFFFFFBF4);
-const Color lightSurfaceRaised = Color(0xFFF1DFC3);
+const Color lightBackground = Color(0xFFFFFFFF);
 
 // Dark theme: a deep navy-charcoal page with cards one step lighter and
 // raised elements one more step up, so surfaces separate by tone rather
@@ -25,12 +21,14 @@ const Color darkShimmerHighlight = Color(0xFF36384F);
 const Color darkControlOutline = Color(0xFF5C5F7E);
 const Color darkSwitchTrackOff = Color(0xFF3A3C56);
 const Color darkSwitchThumbOff = Color(0xFFA4A7BF);
-const Color lightControlOutline = Color(0xFFD4BA95);
+const Color lightControlOutline = Color(0xFFCBD5E1);
 
-const Color cardBorderColor = Color(0xFFE5CCAA);
+const Color cardBorderColor = Color(0xFFE2E8F0);
 const Color darkCardBorderColor = Color(0xFF30324A);
 
-const Color inputFillColor = Color(0xFFFFFBF4);
+const Color inputFillColor = Color(0xFFFFFFFF);
+const Color lightSurface = Color(0xFFFFFFFF);
+const Color lightSurfaceRaised = Color(0xFFF8FAFC);
 
 /// Dark card surface (kept under its old name; `AppColorsTheme.cardBg`).
 const Color darkInputFillColor = darkSurface;
@@ -78,21 +76,18 @@ const Color nagadRed = Color(0xFFED1C24);
 class AppColorsTheme {
   static Color background(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkBackground : lightBackground;
+    return isDark ? darkBackground : Colors.white;
   }
 
   /// Signed in as a partner (any account that is not a supplier). The role
   /// is saved at sign-in and read on every build, so it is always current.
   static bool get isPartner => appData.read(kKeyIsSupplier) != true;
 
-  /// Screen (page) colour: white for partners in light mode, the cream
-  /// [background] for suppliers, the dark page in dark mode. Form fields and
-  /// insets inside cards keep [background]. [partner] overrides the signed-in
-  /// role (the sign-in screens always use the partner look).
+  /// Screen (page) colour: white in light mode, dark page in dark mode.
   static Color pageBackground(BuildContext context, {bool? partner}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (isDark) return darkBackground;
-    return (partner ?? isPartner) ? Colors.white : lightBackground;
+    return Colors.white;
   }
 
   static Color cardBg(BuildContext context) {
@@ -121,12 +116,12 @@ class AppColorsTheme {
   /// Loading-shimmer colours that sit naturally on the page.
   static Color shimmerBase(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkShimmerBase : const Color(0xFFE8D4B8);
+    return isDark ? darkShimmerBase : const Color(0xFFE0E0E0);
   }
 
   static Color shimmerHighlight(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? darkShimmerHighlight : const Color(0xFFFDF7EE);
+    return isDark ? darkShimmerHighlight : const Color(0xFFF5F5F5);
   }
 
   static Color borderColor(BuildContext context) {
@@ -145,8 +140,8 @@ class AppColorsTheme {
     return isDark ? const [heroDarkStart, heroDarkEnd] : const [primaryOrange, secondaryOrange];
   }
 
-  /// The dashboard home's hero: deeper orange than [heroGradient] in light
-  /// mode, the same slate in dark mode.
+  /// Dashboard home hero gradient in light mode: bright orange top-left
+  /// deepening to red-orange bottom-right; slate in dark mode.
   static List<Color> homeHeroGradient(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return isDark ? const [heroDarkStart, heroDarkEnd] : const [heroHomeStart, heroHomeEnd];

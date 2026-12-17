@@ -10,6 +10,7 @@ import '../../../../constants/color.dart';
 class DashboardHeroMetric {
   final String title;
   final String value;
+  final String? subtitle;
   /// Single-colour PNG (tinted to the theme) or, when null, [icon].
   final String? iconAsset;
   final IconData icon;
@@ -18,6 +19,7 @@ class DashboardHeroMetric {
   const DashboardHeroMetric({
     required this.title,
     required this.value,
+    this.subtitle,
     this.iconAsset,
     this.icon = Icons.account_balance_wallet_rounded,
     this.onTap,
@@ -100,6 +102,7 @@ class DashboardHeroHeader extends StatelessWidget {
             unreadCount: unreadCount,
             onNotifications: onNotifications,
             avatarName: avatarName,
+            logoBesideLeading: true,
           ),
           SizedBox(height: 10 * scale),
           _greetingRow(context, scale),
@@ -216,8 +219,8 @@ class _HeroAvatar extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 42 * scale,
-        height: 60 * scale,
+        width: 44 * scale,
+        height: 44 * scale,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
@@ -358,6 +361,31 @@ class _MetricCardState extends State<_MetricCard> {
                         ),
                       ),
                     ),
+                    if (metric.subtitle != null && metric.subtitle!.isNotEmpty) ...[
+                      SizedBox(height: 2 * scale),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              metric.subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 9.5 * scale,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 11 * scale,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
