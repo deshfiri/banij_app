@@ -19,6 +19,8 @@ final class NotificationRx extends RxResponseInt<NotificationResponseModel> {
     try {
       NotificationResponseModel data = await _api.getNotifications();
       return handleSuccessWithReturn(data);
+
+
     } catch (error) {
       return handleErrorWithReturn(error);
     }

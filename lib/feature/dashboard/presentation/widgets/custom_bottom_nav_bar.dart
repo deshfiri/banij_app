@@ -23,12 +23,6 @@ class _NavTab {
 /// The main bottom bar: Dashboard and Finance, the orange quick-action
 /// circle in the middle, then Business (Operations for suppliers) and
 /// Account. The active tab shows its filled icon and label in brand orange.
-///
-/// Partners get a floating "liquid glass" pill: frosted and see-through,
-/// with a tinted glass lens that slides behind the active tab. Its Scaffold
-/// must set `extendBody: true` so the content scrolls behind the glass, and
-/// the tab content must end with [contentClearance] of padding. Suppliers
-/// get the full-width bar on the card surface.
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -45,8 +39,7 @@ class CustomBottomNavBar extends StatelessWidget {
 
   static const int quickActionIndex = 2;
 
-  /// Bottom padding a tab's scrolling content needs to clear the bar: with
-  /// `extendBody` the Scaffold reports the bar's height here; otherwise 0.
+  /// Bottom padding a tab's scrolling content needs to clear the bar.
   static double contentClearance(BuildContext context) => MediaQuery.paddingOf(context).bottom;
 
   static const List<_NavTab> _leftTabs = [
@@ -111,9 +104,7 @@ class CustomBottomNavBar extends StatelessWidget {
   }
 }
 
-/// The partner bar's floating frosted-glass pill: blurred, see-through
-/// fill with a light sheen, a bright rim and an outer shadow, and a tinted
-/// glass lens that glides to the active slot of [child].
+/// Floating frosted-glass pill bottom bar without heavy watermark tile behind active slot.
 class _GlassNavBar extends StatelessWidget {
   final int activeSlot;
   final int slotCount;
@@ -127,7 +118,6 @@ class _GlassNavBar extends StatelessWidget {
     final height = 64.h;
     final radius = BorderRadius.circular(height / 2);
     final inset = 5.r;
-    // Sits a little into the home-indicator area, as system tab bars do.
     final bottom = math.max(MediaQuery.paddingOf(context).bottom - 8, 12.0);
 
     return Padding(
@@ -137,7 +127,6 @@ class _GlassNavBar extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,
-            // Soft and faint, so little of it shows through the glass.
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.09),
@@ -157,8 +146,8 @@ class _GlassNavBar extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: isDark
-                        ? [const Color(0xFF2C2E44).withValues(alpha: 0.74), const Color(0xFF181A2A).withValues(alpha: 0.66)]
-                        : [Colors.white.withValues(alpha: 0.72), Colors.white.withValues(alpha: 0.52)],
+                        ? [const Color(0xFF2C2E44).withValues(alpha: 0.82), const Color(0xFF181A2A).withValues(alpha: 0.74)]
+                        : [Colors.white.withValues(alpha: 0.88), Colors.white.withValues(alpha: 0.72)],
                   ),
                   border: Border.all(
                     color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.95),
@@ -167,7 +156,7 @@ class _GlassNavBar extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Specular highlight along the top edge.
+                    // Specular highlight along top edge.
                     Positioned(
                       top: 0,
                       left: height / 2,
@@ -189,26 +178,7 @@ class _GlassNavBar extends StatelessWidget {
                     ),
                     Padding(
                       padding: EdgeInsets.all(inset),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          AnimatedAlign(
-                            alignment: Alignment(slotCount == 1 ? 0 : -1 + 2 * activeSlot / (slotCount - 1), 0),
-                            duration: const Duration(milliseconds: 420),
-                            // A slight overshoot gives the lens its liquid glide.
-                            curve: Curves.easeOutBack,
-                            child: FractionallySizedBox(
-                              widthFactor: 1 / slotCount,
-                              heightFactor: 1,
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 2.w),
-                                child: _GlassLens(radius: height / 2 - inset),
-                              ),
-                            ),
-                          ),
-                          child,
-                        ],
-                      ),
+                      child: child,
                     ),
                   ],
                 ),
@@ -216,32 +186,6 @@ class _GlassNavBar extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The orange-tinted glass bubble behind the active tab.
-class _GlassLens extends StatelessWidget {
-  final double radius;
-
-  const _GlassLens({required this.radius});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [primaryOrange.withValues(alpha: 0.28), primaryOrange.withValues(alpha: 0.14)]
-              : [Colors.white.withValues(alpha: 0.9), primaryOrange.withValues(alpha: 0.12)],
-        ),
-        border: Border.all(color: primaryOrange.withValues(alpha: isDark ? 0.40 : 0.22)),
       ),
     );
   }
@@ -291,7 +235,11 @@ class _NavItem extends StatelessWidget {
                 child: Text(
                   tab.labelKey.tr,
                   maxLines: 1,
-                  style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w500, color: color),
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
+                    color: color,
+                  ),
                 ),
               ),
             ],
@@ -307,8 +255,6 @@ class _QuickActionButton extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
   final String semanticLabel;
-
-  /// Partner glass bar: the dashboard hero's gradient and a bright rim.
   final bool glassRim;
 
   const _QuickActionButton({required this.onTap, this.icon, required this.semanticLabel, this.glassRim = false});
