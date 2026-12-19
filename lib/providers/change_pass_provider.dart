@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../helpers/error_message.dart';
-import '../feature/account/data/account_api.dart';
+import '../feature/shared/account/data/account_api.dart';
 import '../helpers/toast.dart';
 
 class ChangePassProvider extends ChangeNotifier {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../helpers/error_message.dart';
-import '../feature/auth/model/response_model.dart';
+import '../feature/shared/auth/model/response_model.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 

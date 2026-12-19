@@ -3,61 +3,61 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 
 import 'auth_routing.dart';
-import '../feature/account/presentation/account_screen_wrapper.dart';
-import '../feature/account/presentation/change_password_screen.dart';
-import '../feature/account/presentation/security_screen.dart';
-import '../feature/account/presentation/delete_account_screen.dart';
-import '../feature/auth/presentation/forgot_password_screen/forgot_password_screen.dart';
-import '../feature/auth/presentation/two_factor_challenge_screen.dart';
-import '../feature/auth/presentation/login_screen/loginScreen.dart';
-import '../feature/auth/presentation/onboarding_screen/onboarding_screen.dart';
-import '../feature/auth/presentation/register_screen/registerScreen.dart';
-import '../feature/auth/presentation/supplier_register_screen/supplier_register_screen.dart';
-import '../feature/business/presentation/kyc_verification_screen.dart';
-import '../feature/business/presentation/notification_screen.dart';
-import '../feature/business/presentation/supplier_dashboard_screen.dart';
-import '../feature/business/presentation/supplier_listings_screen.dart';
-import '../feature/business/presentation/new_supplier_listing_screen.dart';
-import '../feature/business/presentation/supplier_listing_batches_screen.dart';
-import '../feature/business/presentation/new_supplier_listing_batch_screen.dart';
-import '../feature/business/presentation/supplier_withdrawals_screen.dart';
-import '../feature/business/presentation/supplier_payout_methods_screen.dart';
-import '../feature/business/presentation/supplier_allocation_detail_screen.dart';
-import '../feature/business/presentation/supplier_allocations_screen.dart';
-import '../feature/business/presentation/supplier_fulfilment_detail_screen.dart';
-import '../feature/business/presentation/supplier_fulfilment_screen.dart';
-import '../feature/business/presentation/supplier_kyc_screen.dart';
-import '../feature/business/presentation/supplier_payables_screen.dart';
-import '../feature/business/presentation/supplier_withdrawal_detail_screen.dart';
-import '../feature/business/presentation/supplier_payable_detail_screen.dart';
-import '../feature/business/presentation/supplier_my_products_screen.dart';
-import '../feature/business/presentation/supplier_offer_detail_screen.dart';
-import '../feature/business/presentation/supplier_stock_screen.dart';
-import '../feature/business/presentation/supplier_wallet_screen.dart';
-import '../feature/business/presentation/supplier_listing_detail_screen.dart';
-import '../feature/business/model/supplier_listing_model.dart';
-import '../feature/business/presentation/supplier_listing_batch_detail_screen.dart';
-import '../feature/business/presentation/supplier_listing_batch_item_form_screen.dart';
-import '../feature/business/model/supplier_listing_batch_model.dart';
-import '../feature/business/presentation/verification_history_screen.dart';
-import '../feature/business/presentation/partner_network_screen.dart';
-import '../feature/dashboard/model/address_model.dart';
-import '../feature/dashboard/model/my_product_model.dart';
-import '../feature/dashboard/presentation/dashboard_screen.dart';
-import '../feature/dashboard/presentation/product_detail_screen.dart';
-import '../feature/dashboard/presentation/cart_screen.dart';
-import '../feature/dashboard/presentation/activation_checkout_screen.dart';
-import '../feature/dashboard/presentation/order_now_screen.dart';
-import '../feature/dashboard/presentation/order_detail_screen.dart';
-import '../feature/dashboard/presentation/add_website_screen.dart';
-import '../feature/dashboard/presentation/website_screen.dart';
-import '../feature/dashboard/presentation/add_address_screen.dart';
-import '../feature/dashboard/presentation/addresses_screen.dart';
-import '../feature/finance/presentation/wallet_screen.dart';
-import '../feature/finance/presentation/withdrawals_screen.dart';
-import '../feature/finance/presentation/payout_methods_screen.dart';
-import '../feature/package/presentation/packages_screen.dart';
-import '../feature/package/presentation/subscription_screen.dart';
+import '../feature/shared/account/presentation/account_screen_wrapper.dart';
+import '../feature/shared/account/presentation/change_password_screen.dart';
+import '../feature/shared/account/presentation/security_screen.dart';
+import '../feature/shared/account/presentation/delete_account_screen.dart';
+import '../feature/shared/auth/presentation/forgot_password_screen/forgot_password_screen.dart';
+import '../feature/shared/auth/presentation/two_factor_challenge_screen.dart';
+import '../feature/shared/auth/presentation/login_screen/loginScreen.dart';
+import '../feature/shared/auth/presentation/onboarding_screen/onboarding_screen.dart';
+import '../feature/partner/auth/presentation/register_screen/registerScreen.dart';
+import '../feature/supplier/auth/presentation/supplier_register_screen/supplier_register_screen.dart';
+import '../feature/shared/kyc/presentation/kyc_verification_screen.dart';
+import '../feature/shared/notification/presentation/notification_screen.dart';
+import '../feature/supplier/dashboard/presentation/supplier_dashboard_screen.dart';
+import '../feature/supplier/products/presentation/supplier_listings_screen.dart';
+import '../feature/supplier/products/presentation/new_supplier_listing_screen.dart';
+import '../feature/supplier/products/presentation/supplier_listing_batches_screen.dart';
+import '../feature/supplier/products/presentation/new_supplier_listing_batch_screen.dart';
+import '../feature/supplier/finance/presentation/supplier_withdrawals_screen.dart';
+import '../feature/supplier/finance/presentation/supplier_payout_methods_screen.dart';
+import '../feature/supplier/orders/presentation/supplier_allocation_detail_screen.dart';
+import '../feature/supplier/orders/presentation/supplier_allocations_screen.dart';
+import '../feature/supplier/orders/presentation/supplier_fulfilment_detail_screen.dart';
+import '../feature/supplier/orders/presentation/supplier_fulfilment_screen.dart';
+import '../feature/supplier/kyc/presentation/supplier_kyc_screen.dart';
+import '../feature/supplier/finance/presentation/supplier_payables_screen.dart';
+import '../feature/supplier/finance/presentation/supplier_withdrawal_detail_screen.dart';
+import '../feature/supplier/finance/presentation/supplier_payable_detail_screen.dart';
+import '../feature/supplier/products/presentation/supplier_my_products_screen.dart';
+import '../feature/supplier/products/presentation/supplier_offer_detail_screen.dart';
+import '../feature/supplier/products/presentation/supplier_stock_screen.dart';
+import '../feature/supplier/finance/presentation/supplier_wallet_screen.dart';
+import '../feature/supplier/products/presentation/supplier_listing_detail_screen.dart';
+import '../feature/supplier/products/model/supplier_listing_model.dart';
+import '../feature/supplier/products/presentation/supplier_listing_batch_detail_screen.dart';
+import '../feature/supplier/products/presentation/supplier_listing_batch_item_form_screen.dart';
+import '../feature/supplier/products/model/supplier_listing_batch_model.dart';
+import '../feature/shared/kyc/presentation/verification_history_screen.dart';
+import '../feature/partner/business/presentation/partner_network_screen.dart';
+import '../feature/shared/address/model/address_model.dart';
+import '../feature/partner/dashboard/model/my_product_model.dart';
+import '../feature/partner/dashboard/presentation/dashboard_screen.dart';
+import '../feature/partner/dashboard/presentation/product_detail_screen.dart';
+import '../feature/partner/dashboard/presentation/cart_screen.dart';
+import '../feature/partner/dashboard/presentation/activation_checkout_screen.dart';
+import '../feature/partner/dashboard/presentation/order_now_screen.dart';
+import '../feature/partner/dashboard/presentation/order_detail_screen.dart';
+import '../feature/partner/dashboard/presentation/add_website_screen.dart';
+import '../feature/partner/dashboard/presentation/website_screen.dart';
+import '../feature/shared/address/presentation/add_address_screen.dart';
+import '../feature/shared/address/presentation/addresses_screen.dart';
+import '../feature/partner/finance/presentation/wallet_screen.dart';
+import '../feature/partner/finance/presentation/withdrawals_screen.dart';
+import '../feature/partner/finance/presentation/payout_methods_screen.dart';
+import '../feature/partner/package/presentation/packages_screen.dart';
+import '../feature/partner/package/presentation/subscription_screen.dart';
 
 final class Routes {
   static final Routes _routes = Routes._internal();
@@ -530,11 +530,17 @@ final class RouteGenerator {
         final address = settings.arguments as AddressItemModel?;
         return Platform.isAndroid
             ? _LightningFastTransitionRoute(
-                widget: AddAddressScreen(address: address),
+                widget: AddAddressScreen(
+                  address: address,
+                  isSupplier: AuthRouting.hasSupplierSession,
+                ),
                 settings: settings,
               )
             : CupertinoPageRoute(
-                builder: (context) => AddAddressScreen(address: address),
+                builder: (context) => AddAddressScreen(
+                  address: address,
+                  isSupplier: AuthRouting.hasSupplierSession,
+                ),
                 settings: settings,
               );
       case Routes.walletScreen:

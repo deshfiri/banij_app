@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../feature/business/model/supplier_notification_model.dart';
-import '../feature/notification/model/notification_category.dart';
-import '../feature/notification/model/notification_model.dart';
+import '../feature/supplier/notification/model/supplier_notification_model.dart';
+import '../feature/shared/notification/model/notification_category.dart';
+import '../feature/shared/notification/model/notification_model.dart';
 import '../helpers/auth_routing.dart';
 import '../helpers/error_message.dart';
 import '../networks/api_access.dart';

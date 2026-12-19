@@ -31,6 +31,7 @@ final class EndPoints {
   static String subscriptionChange() => "/subscription/change";
   static String subscriptionRenew() => "/subscription/renew";
   static String addressList() => "/addresses";
+  
   static String referrals() => "/referrals";
   static String dashborad() => "/dashboard";
   static String currentUser() => "/auth/me";

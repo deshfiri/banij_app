@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../feature/finance/model/invoice_detail_model.dart';
-import '../feature/finance/model/invoice_list_model.dart';
-import '../feature/finance/model/receipt_list_model.dart';
+import '../feature/partner/finance/model/invoice_detail_model.dart';
+import '../feature/partner/finance/model/invoice_list_model.dart';
+import '../feature/partner/finance/model/receipt_list_model.dart';
 import '../helpers/error_message.dart';
 import '../networks/api_access.dart';
 

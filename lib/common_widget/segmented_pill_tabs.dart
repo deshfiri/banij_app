@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../constants/color.dart';
-import '../feature/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../feature/shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
 
 /// One tab of [SegmentedPillTabs].
 class SegmentedPillTab {

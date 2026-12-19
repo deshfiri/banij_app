@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../feature/business/model/referrals_model.dart';
-import '../feature/business/model/supplier_dashboard_model.dart';
-import '../feature/business/model/verification_history_model.dart';
+import '../feature/partner/business/model/referrals_model.dart';
+import '../feature/supplier/dashboard/model/supplier_dashboard_model.dart';
+import '../feature/shared/kyc/model/verification_history_model.dart';
 import '../helpers/error_message.dart';
 import '../networks/api_access.dart';
 

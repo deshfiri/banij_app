@@ -8,7 +8,7 @@ import '../helpers/all_routes.dart';
 import '../helpers/di.dart';
 import '../helpers/navigation_service.dart';
 
-import '../feature/account/model/account_model.dart';
+import '../feature/shared/account/model/account_model.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 

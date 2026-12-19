@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../feature/dashboard/model/current_user_model.dart';
+import '../feature/shared/dashboard/model/current_user_model.dart';
 import '../helpers/all_routes.dart';
 import '../networks/api_access.dart';
 import '../providers/notification_provider.dart';

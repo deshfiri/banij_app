@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../feature/package/model/subscription_model.dart';
+import '../feature/partner/package/model/subscription_model.dart';
 import '../helpers/error_message.dart';
 import '../networks/api_access.dart';
 

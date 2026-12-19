@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../feature/dashboard/model/payment_status.dart';
+import '../feature/partner/dashboard/model/payment_status.dart';
 import '../helpers/ui_helpers.dart';
 
 /// Coloured payment-status pill built from the backend's status string.

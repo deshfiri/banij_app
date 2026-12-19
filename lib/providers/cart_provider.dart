@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../helpers/error_message.dart';
-import '../feature/dashboard/model/my_product_model.dart';
-import '../feature/dashboard/model/wholesale_cart_model.dart';
+import '../feature/partner/dashboard/model/my_product_model.dart';
+import '../feature/partner/dashboard/model/wholesale_cart_model.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 

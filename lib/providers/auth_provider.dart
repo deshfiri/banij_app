@@ -8,7 +8,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../helpers/auth_routing.dart';
 import '../helpers/error_message.dart';
 import '../constants/app_constants.dart';
-import '../feature/auth/model/response_model.dart';
+import '../feature/shared/auth/model/response_model.dart';
 import '../helpers/all_routes.dart';
 import '../helpers/di.dart';
 import '../helpers/navigation_service.dart';
