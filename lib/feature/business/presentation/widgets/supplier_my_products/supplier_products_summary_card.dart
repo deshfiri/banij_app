@@ -26,7 +26,7 @@ class SupplierProductsSummaryCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
+          colors: AppColorsTheme.homeHeroGradient(context),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

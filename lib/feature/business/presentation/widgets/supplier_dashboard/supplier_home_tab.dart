@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../../common_widget/hero_page_header.dart';
+import '../../../../../common_widget/hero_shell.dart';
 import '../../../../../constants/app_constants.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/all_routes.dart';
 import '../../../../../helpers/di.dart';
 import '../../../../../providers/notification_provider.dart';
 import '../../../../../providers/supplier_dashboard_provider.dart';
+import '../../../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 import 'supplier_dashboard_content.dart';
 import 'supplier_dashboard_hero.dart';
 
@@ -75,7 +78,14 @@ class _SupplierHomeTabState extends State<SupplierHomeTab> {
             onRefresh: _refresh,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 24.h),
+              // The hero's sheet corners curve down into the top padding,
+              // as on the partner home; the end clears the floating bar.
+              padding: EdgeInsets.fromLTRB(
+                20.w,
+                HeroSurface.sheetRadius * heroScale(context) + 8.h,
+                20.w,
+                24.h + CustomBottomNavBar.contentClearance(context),
+              ),
               child: SupplierDashboardContent(
                 data: data,
                 isLoading: provider.isLoading,

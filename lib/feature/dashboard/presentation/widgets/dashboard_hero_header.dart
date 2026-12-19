@@ -102,7 +102,6 @@ class DashboardHeroHeader extends StatelessWidget {
             unreadCount: unreadCount,
             onNotifications: onNotifications,
             avatarName: avatarName,
-            logoBesideLeading: true,
           ),
           SizedBox(height: 10 * scale),
           _greetingRow(context, scale),

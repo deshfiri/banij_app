@@ -43,7 +43,6 @@ class DashboardHomeHero extends StatelessWidget {
     final scale = heroScale(context);
 
     return HeroSurface(
-      sheetBelow: true,
       colors: AppColorsTheme.homeHeroGradient(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,7 +52,6 @@ class DashboardHomeHero extends StatelessWidget {
             unreadCount: unreadCount,
             onNotifications: onNotifications,
             avatarName: avatarName,
-            logoBesideLeading: true,
           ),
           SizedBox(height: 20 * scale),
           _GreetingRow(

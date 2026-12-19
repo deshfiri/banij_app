@@ -29,7 +29,7 @@ class SupplierBalanceCard extends StatelessWidget {
       padding: EdgeInsets.all(18.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: AppColorsTheme.heroGradient(context),
+          colors: AppColorsTheme.homeHeroGradient(context),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

@@ -6,6 +6,7 @@ import '../../../common_widget/hero_page_header.dart';
 import '../../../common_widget/tab_hero_header.dart';
 import '../../../constants/color.dart';
 import '../../../helpers/ui_helpers.dart';
+import '../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 import '../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 import 'widgets/supplier_operations/supplier_operation_items.dart';
 import 'widgets/supplier_operations/supplier_operations_menu.dart';
@@ -39,7 +40,7 @@ class SupplierOperationsScreenBody extends StatelessWidget {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 100.h),
+              padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h + CustomBottomNavBar.contentClearance(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

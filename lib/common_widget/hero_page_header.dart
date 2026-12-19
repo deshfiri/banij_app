@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../constants/color.dart';
 import '../constants/image_const.dart';
@@ -53,15 +52,12 @@ const double _kHeroBottomPadding = 16;
 const double _kHeroTitleSize = 20;
 const double _kHeroSubtitleSize = 12;
 
-/// The standard header for every screen except the dashboards: brand
-/// gradient (orange in light mode, navy in dark); a top bar with the back
-/// button, the white Banij logo and an optional [trailing] action; then the
-/// [title] (with an optional [badge]) and up to two lines of [subtitle].
-///
-/// Partner screens get the partner dashboard's look ([HeroStyle]): deep
-/// orange, rounded-square buttons, the logo beside the back button and the
-/// page sheet's rounded top below. Supplier screens keep the round buttons,
-/// centred logo and rounded header bottom.
+/// The standard header for every screen except the dashboards, for both
+/// roles, in the partner dashboard's look ([HeroStyle]): deep orange (navy
+/// in dark mode); a top bar with the rounded-square back button, the white
+/// Banij logo beside it and an optional [trailing] action; then the [title]
+/// (with an optional [badge]) and up to two lines of [subtitle]; the page
+/// sheet's rounded top below.
 ///
 /// The title block has a fixed height, so every header is the same size
 /// whatever the subtitle length. [bottom] (e.g. a search row) is added
@@ -90,10 +86,6 @@ class HeroPageHeader extends StatelessWidget {
   /// first page of its stack).
   final bool showLeading;
 
-  /// Partner (dashboard) or supplier look; follows the signed-in role when
-  /// null ([HeroStyle.partner]).
-  final bool? partnerStyle;
-
   const HeroPageHeader({
     super.key,
     required this.title,
@@ -106,115 +98,60 @@ class HeroPageHeader extends StatelessWidget {
     this.leadingTooltip,
     this.scaleOverride,
     this.showLeading = true,
-    this.partnerStyle,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = scaleOverride ?? heroScale(context);
-    final side = heroSidePadding(context);
-    final partner = partnerStyle ?? HeroStyle.partner;
     final back = HeroIconButton(
       icon: leadingIcon ?? Icons.arrow_back_rounded,
       tooltip: leadingTooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
       onTap: onBack ?? () => Navigator.maybePop(context),
-      square: partner,
     );
     final logo = Image.asset(
       whiteLogo,
       height: 28 * scale,
       width: 96 * scale,
       fit: BoxFit.contain,
-      alignment: partner ? Alignment.centerLeft : Alignment.center,
-    );
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Top bar: back · logo · action (logo beside the back button on
-        // partner screens, centred on supplier ones).
-        SizedBox(
-          height: _kHeroTopBarHeight * scale,
-          child: partner
-              ? Row(
-                  children: [
-                    if (showLeading) ...[back, SizedBox(width: 14 * scale)],
-                    logo,
-                    const Spacer(),
-                    ?trailing,
-                  ],
-                )
-              : Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    logo,
-                    if (showLeading) Align(alignment: Alignment.centerLeft, child: back),
-                    if (trailing != null) Align(alignment: Alignment.centerRight, child: trailing!),
-                  ],
-                ),
-        ),
-        SizedBox(height: _kHeroGap * scale),
-        _titleBlock(context, scale, partner),
-        if (bottom != null) ...[SizedBox(height: 14 * scale), bottom!],
-      ],
+      alignment: Alignment.centerLeft,
     );
 
-    if (partner) {
-      // Same overall padding as the classic header, inside the shared
-      // partner frame.
-      return HeroSurface(
-        // Explicit, so [partnerStyle] wins over the role; for a partner
-        // these are the same values HeroSurface would pick itself.
-        sheetBelow: true,
-        colors: AppColorsTheme.homeHeroGradient(context),
-        child: Padding(
-          padding: const EdgeInsets.only(
-            top: _kHeroTopPadding - HeroSurface.topPadding,
-            bottom: _kHeroBottomPadding - HeroSurface.bottomPadding,
-          ),
-          child: content,
+    // [HeroSurface] adds its own top and bottom padding; these make up the
+    // rest of the header's padding.
+    return HeroSurface(
+      child: Padding(
+        padding: const EdgeInsets.only(
+          top: _kHeroTopPadding - HeroSurface.topPadding,
+          bottom: _kHeroBottomPadding - HeroSurface.bottomPadding,
         ),
-      );
-    }
-
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: AppColorsTheme.heroGradient(context),
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(28),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? Colors.black.withValues(alpha: 0.35)
-                  : primaryOrange.withValues(alpha: 0.25),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top bar: back · logo · action.
+            SizedBox(
+              height: _kHeroTopBarHeight * scale,
+              child: Row(
+                children: [
+                  if (showLeading) ...[back, SizedBox(width: 14 * scale)],
+                  logo,
+                  const Spacer(),
+                  ?trailing,
+                ],
+              ),
             ),
+            SizedBox(height: _kHeroGap * scale),
+            _titleBlock(context, scale),
+            if (bottom != null) ...[SizedBox(height: 14 * scale), bottom!],
           ],
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(side, _kHeroTopPadding, side, _kHeroBottomPadding),
-            child: content,
-          ),
         ),
       ),
     );
   }
 
-  /// Fixed-height title block, contents centred in it: the title (bold on
-  /// supplier screens, semi-bold like the dashboard's on partner ones) with
-  /// its [badge], then up to two lines of [subtitle].
-  Widget _titleBlock(BuildContext context, double scale, bool partner) {
+  /// Fixed-height title block, contents centred in it: the semi-bold title
+  /// (like the dashboard's) with its [badge], then up to two lines of
+  /// [subtitle].
+  Widget _titleBlock(BuildContext context, double scale) {
     return SizedBox(
       height: _heroTitleBlockHeight(context, scale),
       child: Column(
@@ -231,7 +168,7 @@ class HeroPageHeader extends StatelessWidget {
                   style: TextStyle(
                     fontSize: _kHeroTitleSize * scale,
                     height: 1.25,
-                    fontWeight: partner ? FontWeight.w600 : FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
                 ),
@@ -339,17 +276,13 @@ class HeroCountPill extends StatelessWidget {
   }
 }
 
-/// Round translucent icon button for the hero gradient (40px), with an
-/// optional count badge. Also the header's back button.
+/// Rounded-square translucent icon button for the hero gradient (40px),
+/// with an optional count badge. Also the header's back button.
 class HeroIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final int badgeCount;
   final String? tooltip;
-
-  /// Rounded square instead of a circle; follows the role
-  /// ([HeroStyle.partner]) when null.
-  final bool? square;
 
   const HeroIconButton({
     super.key,
@@ -357,18 +290,16 @@ class HeroIconButton extends StatelessWidget {
     required this.onTap,
     this.badgeCount = 0,
     this.tooltip,
-    this.square,
   });
 
   @override
   Widget build(BuildContext context) {
     final scale = heroScale(context);
     final size = 40 * scale;
-    final square = this.square ?? HeroStyle.partner;
-    final side = BorderSide(color: Colors.white.withValues(alpha: square ? 0.22 : 0.32));
-    final ShapeBorder shape = square
-        ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12 * scale), side: side)
-        : CircleBorder(side: side);
+    final ShapeBorder shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12 * scale),
+      side: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
+    );
     final button = Material(
       color: Colors.white.withValues(alpha: 0.18),
       shape: shape,
@@ -396,7 +327,7 @@ class HeroIconButton extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: square ? const Color(0xFFFFF0D9) : Colors.white,
+                color: const Color(0xFFFFF0D9),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: primaryOrange, width: 1.2),
               ),

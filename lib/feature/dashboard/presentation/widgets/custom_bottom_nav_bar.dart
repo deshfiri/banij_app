@@ -20,9 +20,9 @@ class _NavTab {
   const _NavTab(this.index, this.labelKey, {this.icon, this.activeIcon, this.iconData, this.activeIconData});
 }
 
-/// The main bottom bar: Dashboard and Finance, the orange quick-action
-/// circle in the middle, then Business (Operations for suppliers) and
-/// Account. The active tab shows its filled icon and label in brand orange.
+/// The main bottom bar: Dashboard and Finance, the orange settings circle
+/// in the middle, then Business (Operations for suppliers) and Account.
+/// The active tab shows its filled icon and label in brand orange.
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -65,7 +65,6 @@ class CustomBottomNavBar extends StatelessWidget {
     navBusinessActiveIcon,
     navAccountIcon,
     navAccountActiveIcon,
-    navPlusIcon,
   ];
 
   static void _precacheIcons(BuildContext context) {
@@ -88,8 +87,8 @@ class CustomBottomNavBar extends StatelessWidget {
         Expanded(
           child: Center(
             child: _QuickActionButton(
-              icon: isSupplier ? null : Icons.settings_rounded,
-              semanticLabel: (isSupplier ? 'Quick action' : 'security').tr,
+              icon: Icons.settings_rounded,
+              semanticLabel: (isSupplier ? 'settings' : 'security').tr,
               glassRim: true,
               onTap: () => onTap(quickActionIndex),
             ),
@@ -250,14 +249,14 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The orange circle in the middle of the bar.
+/// The orange settings circle in the middle of the bar.
 class _QuickActionButton extends StatelessWidget {
   final VoidCallback onTap;
-  final IconData? icon;
+  final IconData icon;
   final String semanticLabel;
   final bool glassRim;
 
-  const _QuickActionButton({required this.onTap, this.icon, required this.semanticLabel, this.glassRim = false});
+  const _QuickActionButton({required this.onTap, required this.icon, required this.semanticLabel, this.glassRim = false});
 
   @override
   Widget build(BuildContext context) {
@@ -289,15 +288,7 @@ class _QuickActionButton extends StatelessWidget {
             ),
           ],
         ),
-        child: icon != null
-            ? Icon(icon, size: 22.w, color: Colors.white, semanticLabel: semanticLabel)
-            : Image.asset(
-                navPlusIcon,
-                width: 18.w,
-                height: 18.w,
-                color: Colors.white,
-                semanticLabel: semanticLabel,
-              ),
+        child: Icon(icon, size: 22.w, color: Colors.white, semanticLabel: semanticLabel),
       ),
     );
   }

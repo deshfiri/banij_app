@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../common_widget/side_menu.dart';
@@ -43,8 +42,13 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
       ),
       child: Scaffold(
         backgroundColor: AppColorsTheme.pageBackground(context),
+        // As on the partner dashboard: the tabs scroll on behind the
+        // floating glass bar; each tab pads its end by
+        // CustomBottomNavBar.contentClearance.
+        extendBody: true,
         body: SafeArea(
           top: false,
+          bottom: false,
           child: IndexedStack(
             index: provider.currentIndex,
             children: [
@@ -69,19 +73,15 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
           ),
         ),
 
-        // Matching Custom Bottom Navigation Bar
+        // Custom Bottom Navigation Bar
         bottomNavigationBar: CustomBottomNavBar(
           isSupplier: true,
           currentIndex: provider.currentIndex == 2 ? 0 : provider.currentIndex,
           onTap: (index) {
-            if (index == 2) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('quick_action_clicked'.tr),
-                  backgroundColor: primaryOrange,
-                  duration: const Duration(milliseconds: 800),
-                ),
-              );
+            if (index == CustomBottomNavBar.quickActionIndex) {
+              // Centre (settings) button: the Account tab, where the
+              // supplier's profile, appearance and language settings live.
+              _openAccountTab();
               return;
             }
             provider.setBottomNavIndex(index);

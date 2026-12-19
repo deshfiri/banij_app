@@ -12,25 +12,21 @@ import 'hero_style.dart';
 /// (Finance, Business, Account) so every tab has the same frame, top bar,
 /// tiles and pills in light and dark.
 
-/// Gradient frame of a tab / dashboard hero: brand gradient, two
-/// decorative circles, light status-bar icons and the standard side
-/// padding.
+/// Gradient frame of every hero (page, tab and dashboard headers, both
+/// roles): brand gradient, two decorative circles, light status-bar icons
+/// and the standard side padding.
 ///
-/// Partners ([HeroStyle.partner]) get the dashboard look: a square bottom
-/// whose corners curve down around the rounded top of the page below, so
-/// the page reads as a sheet laid over the header. The corners are painted
-/// just below the header and take no layout space. Suppliers keep the
-/// rounded bottom and soft shadow.
+/// The bottom is square, with corners that curve down around the rounded
+/// top of the page below, so the page reads as a sheet laid over the
+/// header. The corners are painted just below the header and take no
+/// layout space.
 class HeroSurface extends StatelessWidget {
   final Widget child;
-
-  /// Sheet bottom; follows the role when null.
-  final bool? sheetBelow;
 
   /// Gradient colours; [HeroStyle.gradient] when null.
   final List<Color>? colors;
 
-  const HeroSurface({super.key, required this.child, this.sheetBelow, this.colors});
+  const HeroSurface({super.key, required this.child, this.colors});
 
   /// Space above and below the content, inside the safe area.
   static const double topPadding = 2;
@@ -41,10 +37,8 @@ class HeroSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = heroScale(context);
     final side = heroSidePadding(context);
-    final sheet = sheetBelow ?? HeroStyle.partner;
     final gradient = colors ?? HeroStyle.gradient(context);
     final body = Stack(
       children: [
@@ -62,30 +56,10 @@ class HeroSurface extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: sheet
-          ? CustomPaint(
-              painter: _SheetHeroPainter(colors: gradient, radius: sheetRadius * scale),
-              child: SizedBox(width: double.infinity, child: body),
-            )
-          : Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: gradient,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.25),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: body,
-            ),
+      child: CustomPaint(
+        painter: _SheetHeroPainter(colors: gradient, radius: sheetRadius * scale),
+        child: SizedBox(width: double.infinity, child: body),
+      ),
     );
   }
 
@@ -134,12 +108,10 @@ class _SheetHeroPainter extends CustomPainter {
       oldDelegate.radius != radius || !listEquals(oldDelegate.colors, colors);
 }
 
-/// Top bar of the tab / dashboard heroes, always 44 (scaled) tall: back or
-/// menu on the left, the white logo centred, the bell with the unread
-/// count and (when [onProfile] is set) the initials avatar on the right.
-///
-/// Partners ([HeroStyle.partner]) get the dashboard layout: the logo right
-/// after the menu / back button, and rounded-square buttons.
+/// Top bar of the tab / dashboard heroes, always 44 (scaled) tall, in the
+/// dashboard layout: rounded-square back or menu button on the left with
+/// the white logo right after it, then the bell with the unread count and
+/// (when [onProfile] is set) the initials avatar on the right.
 class HeroTopBar extends StatelessWidget {
   final VoidCallback? onMenu;
 
@@ -152,9 +124,6 @@ class HeroTopBar extends StatelessWidget {
   /// Null hides the avatar (e.g. on the Account tab itself).
   final VoidCallback? onProfile;
 
-  /// Dashboard layout; follows the role when null.
-  final bool? logoBesideLeading;
-
   const HeroTopBar({
     super.key,
     this.onMenu,
@@ -163,7 +132,6 @@ class HeroTopBar extends StatelessWidget {
     required this.onNotifications,
     this.avatarName = '',
     this.onProfile,
-    this.logoBesideLeading,
   });
 
   static double heightOf(BuildContext context) => 44 * heroScale(context);
@@ -171,59 +139,33 @@ class HeroTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = heroScale(context);
-    final logoStart = logoBesideLeading ?? HeroStyle.partner;
-    final square = logoStart;
     final leading = onBack != null
-        ? HeroIconButton(icon: Icons.arrow_back_rounded, tooltip: 'back'.tr, onTap: onBack!, square: square)
-        : (onMenu != null
-            ? HeroIconButton(icon: Icons.menu_rounded, tooltip: 'menu'.tr, onTap: onMenu!, square: square)
-            : null);
-    final logo = Image.asset(
-      whiteLogo,
-      height: 28 * scale,
-      width: 98 * scale,
-      fit: BoxFit.contain,
-      alignment: logoStart ? Alignment.centerLeft : Alignment.center,
-    );
-    final trailing = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        HeroIconButton(
-          icon: Icons.notifications_none_rounded,
-          tooltip: 'notifications'.tr,
-          badgeCount: unreadCount,
-          onTap: onNotifications,
-          square: square,
-        ),
-        if (onProfile != null) ...[
-          SizedBox(width: 8 * scale),
-          HeroAvatar(name: avatarName, onTap: onProfile),
-        ],
-      ],
-    );
-
-    if (logoStart) {
-      return SizedBox(
-        height: heightOf(context),
-        child: Row(
-          children: [
-            if (leading != null) ...[leading, SizedBox(width: 14 * scale)],
-            logo,
-            const Spacer(),
-            trailing,
-          ],
-        ),
-      );
-    }
+        ? HeroIconButton(icon: Icons.arrow_back_rounded, tooltip: 'back'.tr, onTap: onBack!)
+        : (onMenu != null ? HeroIconButton(icon: Icons.menu_rounded, tooltip: 'menu'.tr, onTap: onMenu!) : null);
 
     return SizedBox(
       height: heightOf(context),
-      child: Stack(
-        alignment: Alignment.center,
+      child: Row(
         children: [
-          logo,
-          if (leading != null) Align(alignment: Alignment.centerLeft, child: leading),
-          Align(alignment: Alignment.centerRight, child: trailing),
+          if (leading != null) ...[leading, SizedBox(width: 14 * scale)],
+          Image.asset(
+            whiteLogo,
+            height: 28 * scale,
+            width: 98 * scale,
+            fit: BoxFit.contain,
+            alignment: Alignment.centerLeft,
+          ),
+          const Spacer(),
+          HeroIconButton(
+            icon: Icons.notifications_none_rounded,
+            tooltip: 'notifications'.tr,
+            badgeCount: unreadCount,
+            onTap: onNotifications,
+          ),
+          if (onProfile != null) ...[
+            SizedBox(width: 8 * scale),
+            HeroAvatar(name: avatarName, onTap: onProfile),
+          ],
         ],
       ),
     );

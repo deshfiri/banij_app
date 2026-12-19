@@ -2,19 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../constants/color.dart';
 
-/// Which header look a screen gets, by the signed-in role.
-///
-/// Partner screens follow the partner dashboard: deep orange, rounded-square
+/// The header look shared by every screen, partner and supplier alike: the
+/// partner dashboard's deep orange (slate in dark mode), rounded-square
 /// buttons, the logo beside the first button and the page sheet's rounded
-/// top under the header. Supplier screens keep the classic header: lighter
-/// orange, round buttons, the logo centred and a rounded header bottom.
+/// top under the header.
 class HeroStyle {
   HeroStyle._();
 
-  /// Read each time a header builds; the role is saved at sign-in.
-  static bool get partner => AppColorsTheme.isPartner;
-
-  /// Header (and other brand-panel) gradient for the current role.
-  static List<Color> gradient(BuildContext context) =>
-      AppColorsTheme.homeHeroGradient(context);
+  /// Header (and other brand-panel) gradient.
+  static List<Color> gradient(BuildContext context) => AppColorsTheme.homeHeroGradient(context);
 }

@@ -34,7 +34,6 @@ class AuthHeroToggles extends StatelessWidget {
         HeroIconButton(
           icon: isDark ? Icons.wb_sunny_rounded : Icons.dark_mode_outlined,
           tooltip: 'dark_mode'.tr,
-          square: true,
           onTap: () => context.read<ThemeProvider>().toggleDarkMode(!isDark),
         ),
         SizedBox(width: 8 * scale),

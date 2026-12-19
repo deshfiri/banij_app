@@ -3,13 +3,16 @@ import 'package:get/get.dart';
 
 import '../../../../../constants/image_const.dart';
 import '../../../../auth/model/response_model.dart';
-import '../../../../dashboard/presentation/widgets/dashboard_hero_header.dart';
+import '../../../../dashboard/presentation/widgets/dashboard_hero_header.dart' show GreetingPeriod;
+import '../../../../dashboard/presentation/widgets/dashboard_home/dashboard_balance_panel.dart';
+import '../../../../dashboard/presentation/widgets/dashboard_home/dashboard_home_hero.dart';
 import '../../../model/supplier_dashboard_model.dart';
 
-/// The shared [DashboardHeroHeader] filled from the dashboard summary and
-/// the supplier profile: greeting, name, approval status pill, withdrawable
-/// balance and settled earnings. Shows [fallbackName] and "—" figures until
-/// they load.
+/// The partner home's hero ([DashboardHomeHero] over a
+/// [DashboardBalancePanel]) filled from the dashboard summary and the
+/// supplier profile: greeting, name, approval status (verified tick or
+/// pill), withdrawable balance and settled earnings. Shows [fallbackName]
+/// and "—" figures until they load.
 class SupplierDashboardHero extends StatelessWidget {
   /// `GET /supplier/dashboard`: status and money figures.
   final SupplierDashboardSummary? summary;
@@ -38,10 +41,10 @@ class SupplierDashboardHero extends StatelessWidget {
   });
 
   /// Money from the loaded dashboard (৳0.00 before the supplier is
-  /// operational or has a wallet); empty, shown as "—", while loading.
+  /// operational or has a wallet); "—" while loading.
   String _money(SupplierMoney? Function(SupplierDashboardSnapshot s) pick) {
     final summary = this.summary;
-    if (summary == null) return '';
+    if (summary == null) return '—';
     final snapshot = summary.snapshot;
     return ((snapshot == null ? null : pick(snapshot)) ?? SupplierMoney.zero).display;
   }
@@ -54,7 +57,7 @@ class SupplierDashboardHero extends StatelessWidget {
     final profileTone = profile?.statusTone == 'neutral' ? 'info' : profile?.statusTone;
     final tone = profileTone ?? summary?.status ?? profile?.status;
 
-    return DashboardHeroHeader(
+    return DashboardHomeHero(
       greeting: GreetingPeriod.resolve(null),
       title: name.isEmpty ? 'supplier_dashboard'.tr : name,
       statusLabel: summary?.statusLabel ?? profile?.statusLabel,
@@ -64,22 +67,22 @@ class SupplierDashboardHero extends StatelessWidget {
       onMenu: onMenu,
       onNotifications: onNotifications,
       onProfile: onProfile,
-      metrics: [
-        DashboardHeroMetric(
-          title: 'supplier_withdrawable'.tr,
+      body: DashboardBalancePanel(
+        wallet: DashboardBalanceFigure(
+          label: 'supplier_withdrawable'.tr,
           value: _money((s) => s.wallet?.availableForWithdrawal),
-          subtitle: 'Available to withdraw'.tr,
+          caption: 'Available to withdraw'.tr,
           iconAsset: walletIconAsset,
           onTap: onProfile,
         ),
-        DashboardHeroMetric(
-          title: 'supplier_settled_earnings'.tr,
+        paid: DashboardBalanceFigure(
+          label: 'supplier_settled_earnings'.tr,
           value: _money((s) => s.payables.settled),
-          subtitle: 'Settled payables'.tr,
+          caption: 'Settled payables'.tr,
           iconAsset: paidMediaIconAsset,
           onTap: onProfile,
         ),
-      ],
+      ),
     );
   }
 }

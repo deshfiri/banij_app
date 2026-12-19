@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../helpers/di.dart';
-import 'app_constants.dart';
-
 // Primary Brand Colors
 const Color lightBackground = Color(0xFFFFFFFF);
 
@@ -79,12 +76,9 @@ class AppColorsTheme {
     return isDark ? darkBackground : Colors.white;
   }
 
-  /// Signed in as a partner (any account that is not a supplier). The role
-  /// is saved at sign-in and read on every build, so it is always current.
-  static bool get isPartner => appData.read(kKeyIsSupplier) != true;
-
-  /// Screen (page) colour: white in light mode, dark page in dark mode.
-  static Color pageBackground(BuildContext context, {bool? partner}) {
+  /// Screen (page) colour for both roles: white in light mode, the dark
+  /// page in dark mode.
+  static Color pageBackground(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (isDark) return darkBackground;
     return Colors.white;

@@ -10,9 +10,6 @@ import 'auth_hero_toggles.dart';
 /// the standard [HeroPageHeader] (deep orange, logo, rounded-square buttons,
 /// the page sheet's rounded top below) with the theme and language switches
 /// on the right, then the screen [body] on the white page.
-///
-/// The sign-in screens always use the partner look, whatever role was last
-/// signed in on the device.
 class AuthScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -42,7 +39,7 @@ class AuthScaffold extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColorsTheme.pageBackground(context, partner: true),
+        backgroundColor: AppColorsTheme.pageBackground(context),
         bottomNavigationBar: bottomNavigationBar,
         body: Column(
           children: [
@@ -50,7 +47,6 @@ class AuthScaffold extends StatelessWidget {
               title: title,
               subtitle: subtitle,
               badge: badge,
-              partnerStyle: true,
               showLeading: onBack != null,
               onBack: onBack,
               trailing: showToggles ? const AuthHeroToggles() : null,

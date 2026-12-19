@@ -143,17 +143,23 @@ class DashboardSectionHeader extends StatelessWidget {
   }
 }
 
+/// One shortcut: an orange icon in a soft orange circle, its title below.
+/// Shared by the partner and supplier dashboards and their tool grids.
 class QuickAccessTile extends StatefulWidget {
   final String title;
-  final String iconAsset;
+
+  /// Single-colour PNG tinted orange; [icon] is drawn when null.
+  final String? iconAsset;
+  final IconData? icon;
   final VoidCallback? onTap;
 
   const QuickAccessTile({
     super.key,
     required this.title,
-    required this.iconAsset,
+    this.iconAsset,
+    this.icon,
     this.onTap,
-  });
+  }) : assert(iconAsset != null || icon != null, 'Give an iconAsset or an icon');
 
   @override
   State<QuickAccessTile> createState() => _QuickAccessTileState();
@@ -199,14 +205,16 @@ class _QuickAccessTileState extends State<QuickAccessTile> {
                     ),
                   ],
                 ),
-                child: Image.asset(
-                  widget.iconAsset,
-                  width: 22.w,
-                  height: 22.w,
-                  fit: BoxFit.contain,
-                  color: primaryOrange,
-                  colorBlendMode: BlendMode.srcIn,
-                ),
+                child: widget.iconAsset != null
+                    ? Image.asset(
+                        widget.iconAsset!,
+                        width: 22.w,
+                        height: 22.w,
+                        fit: BoxFit.contain,
+                        color: primaryOrange,
+                        colorBlendMode: BlendMode.srcIn,
+                      )
+                    : Icon(widget.icon, size: 22.w, color: primaryOrange),
               ),
               UIHelper.verticalSpace(6.h),
               Text(
