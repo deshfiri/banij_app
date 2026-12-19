@@ -177,7 +177,7 @@ class _PayablesPieChart extends StatelessWidget {
                 width: centerRadius * 1.65,
                 height: centerRadius * 1.65,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF0F172A) : Colors.white,
+                  color: isDark ? darkSurface : Colors.white,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(

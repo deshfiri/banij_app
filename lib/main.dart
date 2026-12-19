@@ -94,8 +94,8 @@ class UtillScreenMobile extends StatelessWidget {
   const UtillScreenMobile({super.key});
 
   /// Light and dark themes share everything except the brightness-specific
-  /// colours. Each mode uses its palette from `color.dart` (warm cream in
-  /// light, navy-charcoal in dark) for every Material surface (dialogs,
+  /// colours. Each mode uses its palette from `color.dart` (white in light,
+  /// near-black in dark) for every Material surface (dialogs,
   /// sheets, menus, dividers…) so nothing falls back to Material's default
   /// whites and greys.
   static ThemeData _buildTheme(Brightness brightness) {

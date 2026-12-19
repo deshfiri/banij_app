@@ -145,11 +145,11 @@ class _GlassNavBar extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: isDark
-                        ? [const Color(0xFF2C2E44).withValues(alpha: 0.82), const Color(0xFF181A2A).withValues(alpha: 0.74)]
+                        ? [darkSurfaceRaised.withValues(alpha: 0.88), darkSurface.withValues(alpha: 0.82)]
                         : [Colors.white.withValues(alpha: 0.88), Colors.white.withValues(alpha: 0.72)],
                   ),
                   border: Border.all(
-                    color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.95),
+                    color: isDark ? Colors.white.withValues(alpha: 0.09) : Colors.white.withValues(alpha: 0.95),
                   ),
                 ),
                 child: Stack(

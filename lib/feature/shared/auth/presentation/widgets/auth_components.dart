@@ -158,7 +158,7 @@ class AuthOutlinedButton extends StatelessWidget {
           height: 50.h,
           padding: EdgeInsets.symmetric(horizontal: 10.w),
           decoration: BoxDecoration(
-            color: isDark ? AppColorsTheme.innerCardBg(context) : lightBackground,
+            color: isDark ? AppColorsTheme.inputFill(context) : lightBackground,
             borderRadius: radius,
             border: Border.all(color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.25)),
           ),

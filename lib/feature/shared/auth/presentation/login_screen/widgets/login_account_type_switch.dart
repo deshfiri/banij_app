@@ -78,6 +78,8 @@ class _Segment extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? (isDark ? darkSurfaceRaised : Colors.white) : Colors.transparent,
             borderRadius: BorderRadius.circular(10.r),
+            // A hairline edge lifts the selected tab off the dark track.
+            border: isDark && selected ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
             boxShadow: selected
                 ? [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.07), blurRadius: 6.r, offset: const Offset(0, 2))]
                 : null,

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,9 @@ import 'hero_style.dart';
 
 /// Gradient frame of every hero (page, tab and dashboard headers, both
 /// roles): brand gradient, two decorative circles, light status-bar icons
-/// and the standard side padding.
+/// and the standard side padding. In dark mode the header is the page's
+/// near-black with a warm orange glow in the top corner instead (the
+/// sign-in design), so header and page read as one surface.
 ///
 /// The bottom is square, with corners that curve down around the rounded
 /// top of the page below, so the page reads as a sheet laid over the
@@ -27,7 +30,7 @@ import 'hero_style.dart';
 class HeroSurface extends StatelessWidget {
   final Widget child;
 
-  /// Gradient colours; [HeroStyle.gradient] when null.
+  /// Gradient colours in light mode; [HeroStyle.gradient] when null.
   final List<Color>? colors;
 
   const HeroSurface({super.key, required this.child, this.colors});
@@ -43,11 +46,14 @@ class HeroSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = heroScale(context);
     final side = heroSidePadding(context);
-    final gradient = colors ?? HeroStyle.gradient(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final gradient = isDark ? const [darkBackground, darkBackground] : colors ?? HeroStyle.gradient(context);
     final body = Stack(
       children: [
-        Positioned(top: -60, right: -40, child: _circle(180 * scale, 0.08)),
-        Positioned(bottom: 30, left: -50, child: _circle(120 * scale, 0.06)),
+        if (!isDark) ...[
+          Positioned(top: -60, right: -40, child: _circle(180 * scale, 0.08)),
+          Positioned(bottom: 30, left: -50, child: _circle(120 * scale, 0.06)),
+        ],
         SafeArea(
           bottom: false,
           child: Padding(
@@ -61,7 +67,11 @@ class HeroSurface extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: CustomPaint(
-        painter: _SheetHeroPainter(colors: gradient, radius: sheetRadius * scale),
+        painter: _SheetHeroPainter(
+          colors: gradient,
+          radius: sheetRadius * scale,
+          glow: isDark ? heroBandDarkGlow : null,
+        ),
         child: SizedBox(width: double.infinity, child: body),
       ),
     );
@@ -78,12 +88,15 @@ class HeroSurface extends StatelessWidget {
 
 /// The header's gradient over its own box plus, just below it, the two
 /// corner pieces beside the page sheet's rounded top ([radius]), in the
-/// same gradient so they read as part of the header.
+/// same gradient so they read as part of the header. A [glow] colour adds
+/// a soft radial light in the top-right corner, faded out before the
+/// header's bottom edge.
 class _SheetHeroPainter extends CustomPainter {
   final List<Color> colors;
   final double radius;
+  final Color? glow;
 
-  const _SheetHeroPainter({required this.colors, required this.radius});
+  const _SheetHeroPainter({required this.colors, required this.radius, this.glow});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -105,11 +118,25 @@ class _SheetHeroPainter extends CustomPainter {
       ..arcToPoint(Offset(0, h + r), radius: Radius.circular(r), clockwise: false)
       ..close();
     canvas.drawPath(outline, paint);
+
+    final glow = this.glow;
+    if (glow != null) {
+      final center = Offset(w * 0.88, -h * 0.15);
+      final reach = math.max(h * 1.05, w * 0.55);
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [glow, glow.withValues(alpha: glow.a * 0.35), glow.withValues(alpha: 0)],
+            stops: const [0, 0.45, 1],
+          ).createShader(Rect.fromCircle(center: center, radius: reach)),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(_SheetHeroPainter oldDelegate) =>
-      oldDelegate.radius != radius || !listEquals(oldDelegate.colors, colors);
+      oldDelegate.radius != radius || oldDelegate.glow != glow || !listEquals(oldDelegate.colors, colors);
 }
 
 /// Top bar of the tab / dashboard heroes, always 44 (scaled) tall, in the
@@ -177,8 +204,8 @@ class HeroTopBar extends StatelessWidget {
 }
 
 /// White circle with the person's profile photo, or their initials (person
-/// icon when unknown): orange text on the orange hero, navy text on the
-/// navy hero.
+/// icon when unknown): orange text on the orange hero, dark text on the
+/// dark hero.
 class HeroAvatar extends StatelessWidget {
   final String name;
   final VoidCallback? onTap;
@@ -243,7 +270,7 @@ class HeroAvatar extends StatelessWidget {
 }
 
 /// Brand icon tile on the hero: white tile with an orange icon on the
-/// orange hero, orange gradient tile with a white icon on the navy hero.
+/// orange hero, orange gradient tile with a white icon on the dark hero.
 class HeroIconTile extends StatelessWidget {
   final IconData icon;
 

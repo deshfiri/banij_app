@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import 'drawer/drawer_menu_config.dart';
 import 'drawer/drawer_menu_tile.dart';
@@ -39,6 +40,7 @@ class SupplierDrawerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Drawer(
       elevation: 0,
       width: math.min(300.0, MediaQuery.sizeOf(context).width * 0.82),
@@ -47,12 +49,21 @@ class SupplierDrawerWidget extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Container(
+        // Dark mode: the card surface with the headers' warm glow in the
+        // top corner, rather than a full-height brand panel.
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: HeroStyle.gradient(context),
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: isDark
+              ? RadialGradient(
+                  center: Alignment.topRight,
+                  radius: 1.2,
+                  colors: [Color.alphaBlend(heroBandDarkGlow, darkSurface), darkSurface],
+                  stops: const [0, 0.55],
+                )
+              : LinearGradient(
+                  colors: HeroStyle.gradient(context),
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
         ),
         child: SafeArea(
           child: Padding(

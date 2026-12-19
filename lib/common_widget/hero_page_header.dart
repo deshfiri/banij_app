@@ -53,9 +53,10 @@ const double _kHeroTitleSize = 20;
 const double _kHeroSubtitleSize = 12;
 
 /// The standard header for every screen except the dashboards, for both
-/// roles, in the partner dashboard's look ([HeroStyle]): deep orange (navy
-/// in dark mode); a top bar with the rounded-square back button, the white
-/// Banij logo beside it and an optional [trailing] action; then the [title]
+/// roles, in the partner dashboard's look ([HeroStyle]): deep orange (the
+/// near-black page with a warm glow in dark mode); a top bar with the
+/// rounded-square back button, the white Banij logo beside it and an
+/// optional [trailing] action; then the [title]
 /// (with an optional [badge]) and up to two lines of [subtitle]; the page
 /// sheet's rounded top below.
 ///
@@ -277,7 +278,8 @@ class HeroCountPill extends StatelessWidget {
 }
 
 /// Rounded-square translucent icon button for the hero gradient (40px),
-/// with an optional count badge. Also the header's back button.
+/// with an optional count badge. Also the header's back button. On the
+/// dark header it is a quieter tile with a hairline border.
 class HeroIconButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
@@ -294,14 +296,15 @@ class HeroIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final scale = heroScale(context);
     final size = 40 * scale;
     final ShapeBorder shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12 * scale),
-      side: BorderSide(color: Colors.white.withValues(alpha: 0.22)),
+      side: BorderSide(color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.22)),
     );
     final button = Material(
-      color: Colors.white.withValues(alpha: 0.18),
+      color: Colors.white.withValues(alpha: isDark ? 0.06 : 0.18),
       shape: shape,
       child: InkWell(
         onTap: onTap,

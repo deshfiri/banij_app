@@ -32,14 +32,20 @@ class CustomersScreen extends StatelessWidget {
   const CustomersScreen({super.key, this.controller, this.api});
 
   static Future<void> open(BuildContext context, {CustomerApi? api}) {
-    return Navigator.push(context, MaterialPageRoute(builder: (_) => CustomersScreen(api: api)));
+    return Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CustomersScreen(api: api)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = this.controller;
     if (controller != null) {
-      return ChangeNotifierProvider.value(value: controller, child: const _CustomersView());
+      return ChangeNotifierProvider.value(
+        value: controller,
+        child: const _CustomersView(),
+      );
     }
     return ChangeNotifierProvider(
       create: (_) => CustomersController(api: api)..refresh(),
@@ -53,12 +59,18 @@ class _CustomersView extends StatelessWidget {
   const _CustomersView();
 
   Future<void> _open(BuildContext context, CustomerSummary customer) =>
-      CustomerDetailScreen.open(context, customer: customer, api: context.read<CustomersController>().api);
+      CustomerDetailScreen.open(
+        context,
+        customer: customer,
+        api: context.read<CustomersController>().api,
+      );
 
   static String _subtitle(CustomersController c) {
     final total = c.total;
     if (total == null) return 'customers_subtitle'.tr;
-    return total == 1 ? 'customers_count_one'.tr : 'customers_count'.trParams({'count': '$total'});
+    return total == 1
+        ? 'customers_count_one'.tr
+        : 'customers_count'.trParams({'count': '$total'});
   }
 
   @override
@@ -92,7 +104,11 @@ class _CustomersView extends StatelessWidget {
               onSourceToggled: c.toggleSource,
               onStoreSelected: c.setStore,
             ),
-            Expanded(child: _CustomersList(onOpen: (customer) => _open(context, customer))),
+            Expanded(
+              child: _CustomersList(
+                onOpen: (customer) => _open(context, customer),
+              ),
+            ),
           ],
         ),
       ),
@@ -136,7 +152,9 @@ class _CustomersListState extends State<_CustomersList> {
   Widget build(BuildContext context) {
     final c = context.watch<CustomersController>();
     if (c.isLoading && c.customers.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: primaryOrange));
+      return const Center(
+        child: CircularProgressIndicator(color: primaryOrange),
+      );
     }
     if (c.error != null && c.customers.isEmpty) {
       return PartnerErrorView(message: c.error!, onRetry: c.refresh);
@@ -173,10 +191,16 @@ class _CustomersListState extends State<_CustomersList> {
               separatorBuilder: (_, _) => UIHelper.verticalSpace(10.h),
               itemBuilder: (context, i) {
                 if (i == c.customers.length) {
-                  return WebsiteOrdersFooter(isLoadingMore: c.isLoadingMore, hasMore: c.hasMore);
+                  return WebsiteOrdersFooter(
+                    isLoadingMore: c.isLoadingMore,
+                    hasMore: c.hasMore,
+                  );
                 }
                 final customer = c.customers[i];
-                return CustomerCard(customer: customer, onTap: () => widget.onOpen(customer));
+                return CustomerCard(
+                  customer: customer,
+                  onTap: () => widget.onOpen(customer),
+                );
               },
             ),
     );

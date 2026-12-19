@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/color.dart';
 
 /// The header look shared by every screen, partner and supplier alike: the
-/// partner dashboard's deep orange (slate in dark mode), rounded-square
+/// partner dashboard's deep orange (warm ember in dark mode), rounded-square
 /// buttons, the logo beside the first button and the page sheet's rounded
 /// top under the header.
 class HeroStyle {
