@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,9 +19,10 @@ class _NavTab {
   const _NavTab(this.index, this.labelKey, {this.icon, this.activeIcon, this.iconData, this.activeIconData});
 }
 
-/// The main bottom bar: Dashboard and Finance, the orange settings circle
-/// in the middle, then Business (Operations for suppliers) and Account.
-/// The active tab shows its filled icon and label in brand orange.
+/// The main bottom bar, the same for partners and suppliers: Dashboard and
+/// Finance, the raised orange settings button in the middle, then Business
+/// (Operations for suppliers) and Account. The active tab shows its filled
+/// icon and label in brand orange.
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -86,12 +86,8 @@ class CustomBottomNavBar extends StatelessWidget {
         ..._leftTabs.map(tab),
         Expanded(
           child: Center(
-            child: _QuickActionButton(
-              icon: Icons.settings_rounded,
-              semanticLabel: (isSupplier ? 'settings' : 'security').tr,
-              glassRim: true,
-              onTap: () => onTap(quickActionIndex),
-            ),
+            // Room for the settings button, which is drawn above the row.
+            child: SizedBox(width: _QuickActionButton.size + _FloatingNavBar.gap * 2),
           ),
         ),
         tab(isSupplier ? _operationsTab : _businessTab),
@@ -99,95 +95,160 @@ class CustomBottomNavBar extends StatelessWidget {
       ],
     );
 
-    return _GlassNavBar(activeSlot: currentIndex, slotCount: 5, child: row);
+    return _FloatingNavBar(
+      centerButton: _QuickActionButton(
+        icon: Icons.settings_rounded,
+        semanticLabel: (isSupplier ? 'settings' : 'security').tr,
+        onTap: () => onTap(quickActionIndex),
+      ),
+      child: row,
+    );
   }
 }
 
-/// Floating frosted-glass pill bottom bar without heavy watermark tile behind active slot.
-class _GlassNavBar extends StatelessWidget {
-  final int activeSlot;
-  final int slotCount;
+/// The floating bar: a solid rounded panel (card white in light mode, a
+/// charcoal panel in dark mode) with a hairline outline and a soft shadow,
+/// and [centerButton] sitting in a curved notch cut into the middle of its
+/// top edge. The notch follows the button's rounded-square shape with an
+/// even gap, so the curve reads clearly in both modes.
+class _FloatingNavBar extends StatelessWidget {
+  final Widget centerButton;
   final Widget child;
 
-  const _GlassNavBar({required this.activeSlot, required this.slotCount, required this.child});
+  const _FloatingNavBar({required this.centerButton, required this.child});
+
+  /// How far the settings button rises above the bar.
+  static double get rise => 20.r;
+
+  /// Space between the button and the notch's edge.
+  static double get gap => 6.r;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final height = 64.h;
-    final radius = BorderRadius.circular(height / 2);
-    final inset = 5.r;
     final bottom = math.max(MediaQuery.paddingOf(context).bottom - 8, 12.0);
+    final button = _QuickActionButton.size;
 
+    // The bar sits [rise] below the top so the button stays inside this box
+    // (and so is tappable all over).
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, bottom),
       child: SizedBox(
-        height: height,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.09),
-                blurRadius: 24,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: radius,
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: isDark
-                        ? [darkSurfaceRaised.withValues(alpha: 0.88), darkSurface.withValues(alpha: 0.82)]
-                        : [Colors.white.withValues(alpha: 0.88), Colors.white.withValues(alpha: 0.72)],
+        height: height + rise,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              top: rise,
+              child: CustomPaint(
+                painter: _NotchedBarPainter(
+                  color: isDark ? darkNavBarColor : lightSurface,
+                  borderColor: isDark ? Colors.white.withValues(alpha: 0.08) : cardBorderColor,
+                  shadow: BoxShadow(
+                    color: isDark ? Colors.black.withValues(alpha: 0.5) : textMain.withValues(alpha: 0.10),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
                   ),
-                  border: Border.all(
-                    color: isDark ? Colors.white.withValues(alpha: 0.09) : Colors.white.withValues(alpha: 0.95),
-                  ),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Specular highlight along top edge.
-                    Positioned(
-                      top: 0,
-                      left: height / 2,
-                      right: height / 2,
-                      height: 1.2,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.white.withValues(alpha: 0),
-                                Colors.white.withValues(alpha: isDark ? 0.35 : 1),
-                                Colors.white.withValues(alpha: 0),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.all(inset),
-                      child: child,
-                    ),
-                  ],
+                  cornerRadius: 22.r,
+                  notchHalfWidth: button / 2 + gap,
+                  notchDepth: button - rise + gap,
+                  notchCornerRadius: _QuickActionButton.cornerRadius + gap,
+                  shoulderRadius: 10.r,
                 ),
               ),
             ),
-          ),
+            Positioned.fill(
+              top: rise,
+              child: Padding(padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 5.r), child: child),
+            ),
+            Positioned(top: 0, left: 0, right: 0, child: Center(child: centerButton)),
+          ],
         ),
       ),
     );
   }
+}
+
+/// Paints the bar: a rounded rectangle whose top edge dips into a U-shaped
+/// notch in the middle (rounded shoulders, rounded bottom corners), with its
+/// shadow, fill and hairline outline all following the notch.
+class _NotchedBarPainter extends CustomPainter {
+  final Color color;
+  final Color borderColor;
+  final BoxShadow shadow;
+  final double cornerRadius;
+  final double notchHalfWidth;
+  final double notchDepth;
+  final double notchCornerRadius;
+  final double shoulderRadius;
+
+  const _NotchedBarPainter({
+    required this.color,
+    required this.borderColor,
+    required this.shadow,
+    required this.cornerRadius,
+    required this.notchHalfWidth,
+    required this.notchDepth,
+    required this.notchCornerRadius,
+    required this.shoulderRadius,
+  });
+
+  Path _outline(Size size) {
+    final w = size.width;
+    final h = size.height;
+    final r = math.min(cornerRadius, h / 2);
+    final cx = w / 2;
+    final a = notchHalfWidth;
+    final d = notchDepth;
+    final s = shoulderRadius;
+    final rc = math.min(notchCornerRadius, math.min(a, d - s));
+
+    return Path()
+      ..moveTo(0, r)
+      ..arcToPoint(Offset(r, 0), radius: Radius.circular(r))
+      ..lineTo(cx - a - s, 0)
+      // Left shoulder, rolling over into the notch.
+      ..arcToPoint(Offset(cx - a, s), radius: Radius.circular(s))
+      ..lineTo(cx - a, d - rc)
+      ..arcToPoint(Offset(cx - a + rc, d), radius: Radius.circular(rc), clockwise: false)
+      ..lineTo(cx + a - rc, d)
+      ..arcToPoint(Offset(cx + a, d - rc), radius: Radius.circular(rc), clockwise: false)
+      ..lineTo(cx + a, s)
+      // Right shoulder.
+      ..arcToPoint(Offset(cx + a + s, 0), radius: Radius.circular(s))
+      ..lineTo(w - r, 0)
+      ..arcToPoint(Offset(w, r), radius: Radius.circular(r))
+      ..lineTo(w, h - r)
+      ..arcToPoint(Offset(w - r, h), radius: Radius.circular(r))
+      ..lineTo(r, h)
+      ..arcToPoint(Offset(0, h - r), radius: Radius.circular(r))
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = _outline(size);
+    canvas.drawPath(outline.shift(shadow.offset), shadow.toPaint());
+    canvas.drawPath(outline, Paint()..color = color);
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = borderColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_NotchedBarPainter old) =>
+      old.color != color ||
+      old.borderColor != borderColor ||
+      old.shadow != shadow ||
+      old.cornerRadius != cornerRadius ||
+      old.notchHalfWidth != notchHalfWidth ||
+      old.notchDepth != notchDepth ||
+      old.notchCornerRadius != notchCornerRadius ||
+      old.shoulderRadius != shoulderRadius;
 }
 
 class _NavItem extends StatelessWidget {
@@ -249,46 +310,44 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The orange settings circle in the middle of the bar.
+/// The orange settings button in the middle of the bar: a rounded square
+/// sitting in the bar's notch, with an orange glow below and the icon in
+/// the page colour.
 class _QuickActionButton extends StatelessWidget {
   final VoidCallback onTap;
   final IconData icon;
   final String semanticLabel;
-  final bool glassRim;
 
-  const _QuickActionButton({required this.onTap, required this.icon, required this.semanticLabel, this.glassRim = false});
+  const _QuickActionButton({required this.onTap, required this.icon, required this.semanticLabel});
+
+  static double get size => 48.r;
+  static double get cornerRadius => 14.r;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 44.r,
-        height: 44.r,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: glassRim ? const [heroHomeStart, heroHomeEnd] : const [primaryOrange, secondaryOrange],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: glassRim
-              ? Border.all(
-                  color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.3 : 0.85),
-                  width: 2,
-                )
-              : null,
-          boxShadow: [
-            BoxShadow(
-              color: primaryOrange.withValues(alpha: 0.35),
-              blurRadius: 12.r,
-              offset: const Offset(0, 4),
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(cornerRadius),
+            gradient: const LinearGradient(
+              colors: [secondaryOrange, primaryOrange],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
             ),
-          ],
+            boxShadow: [
+              BoxShadow(color: primaryOrange.withValues(alpha: 0.4), blurRadius: 14.r, offset: Offset(0, 5.r)),
+            ],
+          ),
+          child: Icon(icon, size: 24.w, color: AppColorsTheme.pageBackground(context)),
         ),
-        child: Icon(icon, size: 22.w, color: Colors.white, semanticLabel: semanticLabel),
       ),
     );
   }

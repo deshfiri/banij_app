@@ -24,6 +24,9 @@ const Color lightControlOutline = Color(0xFFCBD5E1);
 const Color cardBorderColor = Color(0xFFE2E8F0);
 const Color darkCardBorderColor = Color(0xFF24272F);
 
+/// The floating bottom bar's panel in dark mode.
+const Color darkNavBarColor = Color(0xFF18181E);
+
 const Color inputFillColor = Color(0xFFFFFFFF);
 const Color lightSurface = Color(0xFFFFFFFF);
 const Color lightSurfaceRaised = Color(0xFFF8FAFC);
