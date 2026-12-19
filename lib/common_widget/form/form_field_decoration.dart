@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../constants/color.dart';
+import '../../constants/color.dart';
 
 /// Shared input decoration: filled, rounded, orange border on focus.
-InputDecoration addressFieldDecoration(BuildContext context, {required String hint, IconData? icon}) {
+InputDecoration formFieldDecoration(BuildContext context, {required String hint, IconData? icon}) {
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: BorderSide(color: color, width: width),
-      );
+    borderRadius: BorderRadius.circular(12.r),
+    borderSide: BorderSide(color: color, width: width),
+  );
   return InputDecoration(
     hintText: hint,
     hintStyle: TextStyle(fontSize: 12.5.sp, color: AppColorsTheme.textMutedColor(context)),

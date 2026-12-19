@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/address_form_controller.dart';
-import 'address_form_section.dart';
+import '../../../../../../common_widget/form/form_section_card.dart';
 import 'address_type_chips.dart';
 
 /// "Address Type": Business / Operational / Shipping.
@@ -13,7 +13,7 @@ class AddressTypeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<AddressFormController>();
 
-    return AddressFormSection(
+    return FormSectionCard(
       title: 'Address Type',
       icon: Icons.category_outlined,
       children: [

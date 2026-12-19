@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import 'address_field_decoration.dart';
+import '../../../../../../common_widget/form/form_field_decoration.dart';
 
 /// Searchable dropdown for a location level (division, district, ...).
 /// Items are raw maps with `name_en` / `name`. Disabled (faded) when
@@ -120,7 +120,7 @@ class LocationDropdown extends StatelessWidget {
                   controller: searchController,
                   cursorColor: primaryOrange,
                   style: TextStyle(fontSize: 13.sp, color: mainColor),
-                  decoration: addressFieldDecoration(context, hint: 'Search...', icon: Icons.search_rounded),
+                  decoration: formFieldDecoration(context, hint: 'Search...', icon: Icons.search_rounded),
                 ),
               ),
               searchMatchFn: (item, searchValue) {

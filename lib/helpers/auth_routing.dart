@@ -1,4 +1,5 @@
 import '../constants/app_constants.dart';
+import '../networks/api_access.dart';
 import '../networks/dio/dio.dart';
 import 'all_routes.dart';
 import 'di.dart';
@@ -37,6 +38,7 @@ abstract final class AuthRouting {
     await appData.remove(KkName);
     await appData.remove(KkUserEmail);
     await appData.remove(KkID);
+    supplierProfileRxObj.reset();
     DioSingleton.instance.create();
   }
 }

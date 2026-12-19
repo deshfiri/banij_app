@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/address_form_controller.dart';
-import 'address_form_section.dart';
-import 'address_labeled_field.dart';
+import '../../../../../../common_widget/form/form_section_card.dart';
+import '../../../../../../common_widget/form/labeled_form_field.dart';
 import 'location_dropdown.dart';
 
 /// "Location": division › district › upazila › union, each enabled once
@@ -15,12 +15,12 @@ class AddressLocationSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<AddressFormController>();
 
-    return AddressFormSection(
+    return FormSectionCard(
       title: 'Location',
       subtitle: 'Choose each level in order.',
       icon: Icons.map_outlined,
       children: [
-        AddressLabeledField(
+        LabeledFormField(
           label: 'Division *',
           field: LocationDropdown(
             hint: 'Search & select Division',
@@ -31,7 +31,7 @@ class AddressLocationSection extends StatelessWidget {
             searchController: controller.divisionSearchController,
           ),
         ),
-        AddressLabeledField(
+        LabeledFormField(
           label: 'District *',
           field: LocationDropdown(
             hint: controller.selectedDivision == null ? 'Select Division first' : 'Search & select District',
@@ -42,7 +42,7 @@ class AddressLocationSection extends StatelessWidget {
             searchController: controller.districtSearchController,
           ),
         ),
-        AddressLabeledField(
+        LabeledFormField(
           label: 'Upazila / Thana *',
           field: LocationDropdown(
             hint: controller.selectedDistrict == null ? 'Select District first' : 'Search & select Upazila',
@@ -53,7 +53,7 @@ class AddressLocationSection extends StatelessWidget {
             searchController: controller.upazilaSearchController,
           ),
         ),
-        AddressLabeledField(
+        LabeledFormField(
           label: 'Union (Optional)',
           isLast: true,
           field: LocationDropdown(

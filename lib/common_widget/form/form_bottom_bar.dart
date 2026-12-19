@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../constants/color.dart';
-import '../../../../../../helpers/ui_helpers.dart';
+import '../../constants/color.dart';
+import '../../helpers/ui_helpers.dart';
 
 /// Sticky bottom bar holding the primary form button.
-class AddressBottomBar extends StatelessWidget {
+class FormBottomBar extends StatelessWidget {
   final String label;
   final IconData icon;
   final bool isLoading;
   final VoidCallback? onPressed;
 
-  const AddressBottomBar({
+  const FormBottomBar({
     super.key,
     required this.label,
     required this.icon,
@@ -53,7 +53,11 @@ class AddressBottomBar extends StatelessWidget {
                     gradient: const LinearGradient(colors: [primaryOrange, secondaryOrange]),
                     borderRadius: radius,
                     boxShadow: [
-                      BoxShadow(color: primaryOrange.withValues(alpha: 0.3), blurRadius: 12.r, offset: const Offset(0, 4)),
+                      BoxShadow(
+                        color: primaryOrange.withValues(alpha: 0.3),
+                        blurRadius: 12.r,
+                        offset: const Offset(0, 4),
+                      ),
                     ],
                   ),
                   child: Material(

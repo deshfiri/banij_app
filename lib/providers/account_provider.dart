@@ -80,26 +80,26 @@ class AccountProvider extends ChangeNotifier {
     }
   }
 
-  /// Saves name + email. Returns true when the API accepted the change.
-  Future<bool> saveProfile(BuildContext context) async {
+  /// Saves [name] and [email] (`PATCH /profile`). Returns true when the API
+  /// accepted the change; the profile then shows the saved values.
+  Future<bool> updateProfile({required String name, required String email}) async {
     try {
       final Map<String, dynamic> updateData = {
-        "name": nameController.text.trim(),
-        "email": emailController.text.trim(),
+        "name": name,
+        "email": email,
       };
 
       final accountModel = await accountRxObj.saveProfile(updateData);
 
-      if (accountModel.data != null) {
-        if (accountModel.data!.name != null) {
-          nameController.text = accountModel.data!.name!;
-          appData.write(KkName, accountModel.data!.name!);
-        }
-        if (accountModel.data!.email != null) {
-          emailController.text = accountModel.data!.email!;
-          appData.write(KkUserEmail, accountModel.data!.email!);
-        }
-      }
+      final savedName = accountModel.data?.name ?? name;
+      final savedEmail = accountModel.data?.email ?? email;
+      nameController.text = savedName;
+      emailController.text = savedEmail;
+      appData.write(KkName, savedName);
+      appData.write(KkUserEmail, savedEmail);
+      notifyListeners();
+      // Headers and the drawer read /auth/me: reload it with the new name.
+      currentUserRxObj.fetchCurrentUser().ignore();
 
       ToastUtil.showSuccessMessage('profile_updated_success'.tr);
       return true;

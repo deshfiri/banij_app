@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../constants/color.dart';
-import 'address_field_decoration.dart';
+import '../../constants/color.dart';
+import 'form_field_decoration.dart';
 
 /// Rounded text field with an orange leading icon and orange focus ring.
-class AddressTextField extends StatelessWidget {
+class FormTextInput extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
   final IconData icon;
@@ -13,7 +13,7 @@ class AddressTextField extends StatelessWidget {
   final int maxLines;
   final TextInputAction? textInputAction;
 
-  const AddressTextField({
+  const FormTextInput({
     super.key,
     required this.controller,
     required this.hint,
@@ -34,7 +34,7 @@ class AddressTextField extends StatelessWidget {
       textCapitalization: keyboardType == TextInputType.text ? TextCapitalization.words : TextCapitalization.none,
       cursorColor: primaryOrange,
       style: TextStyle(fontSize: 13.sp, color: AppColorsTheme.textMainColor(context)),
-      decoration: addressFieldDecoration(context, hint: hint, icon: icon),
+      decoration: formFieldDecoration(context, hint: hint, icon: icon),
     );
   }
 }

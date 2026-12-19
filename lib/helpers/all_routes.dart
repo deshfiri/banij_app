@@ -53,6 +53,7 @@ import '../feature/partner/dashboard/presentation/add_website_screen.dart';
 import '../feature/partner/dashboard/presentation/website_screen.dart';
 import '../feature/shared/address/presentation/add_address_screen.dart';
 import '../feature/shared/address/presentation/addresses_screen.dart';
+import '../feature/shared/account/presentation/edit_profile_screen.dart';
 import '../feature/partner/finance/presentation/wallet_screen.dart';
 import '../feature/partner/finance/presentation/withdrawals_screen.dart';
 import '../feature/partner/finance/presentation/payout_methods_screen.dart';
@@ -116,6 +117,7 @@ final class Routes {
   static const String payoutMethodsScreen = '/payoutMethodsScreen';
   static const String twoFactorChallengeScreen = '/twoFactorChallengeScreen';
   static const String addressesScreen = '/addressesScreen';
+  static const String editProfileScreen = '/editProfileScreen';
   static const String partnerNetworkScreen = '/partnerNetworkScreen';
   static const String orderDetailScreen = '/orderDetailScreen';
 }
@@ -723,6 +725,16 @@ final class RouteGenerator {
             : CupertinoPageRoute(
                 builder: (context) =>
                     AddressesScreen(isSupplier: AuthRouting.hasSupplierSession),
+                settings: settings,
+              );
+      case Routes.editProfileScreen:
+        return Platform.isAndroid
+            ? _LightningFastTransitionRoute(
+                widget: EditProfileScreen(isSupplier: AuthRouting.hasSupplierSession),
+                settings: settings,
+              )
+            : CupertinoPageRoute(
+                builder: (context) => EditProfileScreen(isSupplier: AuthRouting.hasSupplierSession),
                 settings: settings,
               );
       case Routes.partnerNetworkScreen:

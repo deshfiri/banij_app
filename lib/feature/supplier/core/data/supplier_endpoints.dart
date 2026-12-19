@@ -6,6 +6,10 @@ final class SupplierEndPoints {
 
   static String me() => "/supplier/auth/me";
 
+  /// The business details on file; `PATCH` here changes the contact
+  /// person, business address and preferred language.
+  static String profile() => "/supplier/profile";
+
   /// Status and, once operational, the headline figures.
   static String dashboard() => "/supplier/dashboard";
 

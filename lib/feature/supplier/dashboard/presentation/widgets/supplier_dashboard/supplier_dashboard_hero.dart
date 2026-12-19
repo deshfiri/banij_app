@@ -6,13 +6,14 @@ import '../../../../../shared/auth/model/response_model.dart';
 import '../../../../../shared/dashboard/presentation/widgets/dashboard_hero_header.dart' show GreetingPeriod;
 import '../../../../../shared/dashboard/presentation/widgets/dashboard_home/dashboard_balance_panel.dart';
 import '../../../../../shared/dashboard/presentation/widgets/dashboard_home/dashboard_home_hero.dart';
+import '../../../../account/presentation/widgets/supplier_identity_builder.dart';
 import '../../../model/supplier_dashboard_model.dart';
 
 /// The partner home's hero ([DashboardHomeHero] over a
 /// [DashboardBalancePanel]) filled from the dashboard summary and the
 /// supplier profile: greeting, name, approval status (verified tick or
 /// pill), withdrawable balance and settled earnings. Shows [fallbackName]
-/// and "—" figures until they load.
+/// and "—" figures until they load; the name follows Edit profile.
 class SupplierDashboardHero extends StatelessWidget {
   /// `GET /supplier/dashboard`: status and money figures.
   final SupplierDashboardSummary? summary;
@@ -51,8 +52,12 @@ class SupplierDashboardHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final profileName = (profile?.displayName ?? '').trim();
-    final name = profileName.isNotEmpty ? profileName : fallbackName.trim();
+    // The supplier profile's name (current after Edit profile), else the
+    // account's, else the one saved at sign-in.
+    return SupplierIdentityBuilder(builder: (context, identity) => _buildHero(identity.name ?? fallbackName.trim()));
+  }
+
+  Widget _buildHero(String name) {
     // "neutral" has no colour of its own in the pill; read it as info.
     final profileTone = profile?.statusTone == 'neutral' ? 'info' : profile?.statusTone;
     final tone = profileTone ?? summary?.status ?? profile?.status;

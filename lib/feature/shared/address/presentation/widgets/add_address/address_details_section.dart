@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../controllers/address_form_controller.dart';
-import 'address_form_section.dart';
-import 'address_labeled_field.dart';
-import 'address_text_field.dart';
+import '../../../../../../common_widget/form/form_section_card.dart';
+import '../../../../../../common_widget/form/labeled_form_field.dart';
+import '../../../../../../common_widget/form/form_text_input.dart';
 
 /// "Address Details": the detailed address, then landmark and postcode.
 class AddressDetailsSection extends StatelessWidget {
@@ -15,19 +15,19 @@ class AddressDetailsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.read<AddressFormController>();
-    final landmark = AddressLabeledField(
+    final landmark = LabeledFormField(
       label: 'Landmark',
       isLast: true,
-      field: AddressTextField(
+      field: FormTextInput(
         controller: controller.landmarkController,
         hint: 'e.g. Near City Hospital',
         icon: Icons.near_me_outlined,
       ),
     );
-    final postcode = AddressLabeledField(
+    final postcode = LabeledFormField(
       label: 'Postcode',
       isLast: true,
-      field: AddressTextField(
+      field: FormTextInput(
         controller: controller.postcodeController,
         hint: 'e.g. 1207',
         icon: Icons.markunread_mailbox_outlined,
@@ -36,13 +36,13 @@ class AddressDetailsSection extends StatelessWidget {
       ),
     );
 
-    return AddressFormSection(
+    return FormSectionCard(
       title: 'Address Details',
       icon: Icons.home_work_outlined,
       children: [
-        AddressLabeledField(
+        LabeledFormField(
           label: 'Detailed Address *',
-          field: AddressTextField(
+          field: FormTextInput(
             controller: controller.detailedAddressController,
             hint: 'e.g. House 42, Road 11, Mohammadpur, Dhaka',
             icon: Icons.location_on_outlined,

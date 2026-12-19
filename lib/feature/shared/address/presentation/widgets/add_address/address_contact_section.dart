@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/address_form_controller.dart';
-import 'address_form_section.dart';
-import 'address_labeled_field.dart';
-import 'address_text_field.dart';
+import '../../../../../../common_widget/form/form_section_card.dart';
+import '../../../../../../common_widget/form/labeled_form_field.dart';
+import '../../../../../../common_widget/form/form_text_input.dart';
 
 /// "Contact": who to reach at the address (name and mobile).
 class AddressContactSection extends StatelessWidget {
@@ -14,23 +14,23 @@ class AddressContactSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.read<AddressFormController>();
 
-    return AddressFormSection(
+    return FormSectionCard(
       title: 'Contact',
       subtitle: 'Who should we reach at this address?',
       icon: Icons.person_outline_rounded,
       children: [
-        AddressLabeledField(
+        LabeledFormField(
           label: 'Contact Name *',
-          field: AddressTextField(
+          field: FormTextInput(
             controller: controller.nameController,
             hint: 'e.g. Mohammad Rahim',
             icon: Icons.person_outline_rounded,
           ),
         ),
-        AddressLabeledField(
+        LabeledFormField(
           label: 'Contact Mobile *',
           isLast: true,
-          field: AddressTextField(
+          field: FormTextInput(
             controller: controller.mobileController,
             hint: '+8801711111111',
             icon: Icons.phone_outlined,

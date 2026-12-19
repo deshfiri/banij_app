@@ -12,6 +12,7 @@ import '../providers/invoice_provider.dart';
 import '../providers/kyc_verification_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/packages_provider.dart';
+import '../providers/profile_photo_provider.dart';
 import '../providers/sign_up_provider.dart';
 import '../providers/subscription_provider.dart';
 import '../providers/supplier_dashboard_provider.dart';
@@ -29,6 +30,7 @@ final providers = [
   ChangeNotifierProvider<InvoiceProvider>(create: (_) => InvoiceProvider()),
   ChangeNotifierProvider<SupplierDashboardProvider>(create: (_) => SupplierDashboardProvider()),
   ChangeNotifierProvider<AccountProvider>(create: (_) => AccountProvider()),
+  ChangeNotifierProvider<ProfilePhotoProvider>(create: (_) => ProfilePhotoProvider()),
   ChangeNotifierProvider<CartProvider>(create: (_) => CartProvider()),
   ChangeNotifierProvider<KycVerificationProvider>(create: (_) => KycVerificationProvider()),
   ChangeNotifierProvider<ChangePassProvider>(create: (_) => ChangePassProvider()),

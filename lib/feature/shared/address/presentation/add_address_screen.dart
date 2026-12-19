@@ -10,7 +10,7 @@ import '../../../../helpers/ui_helpers.dart';
 import '../../../supplier/address/presentation/controllers/supplier_address_form_controller.dart';
 import '../model/address_model.dart';
 import 'controllers/address_form_controller.dart';
-import 'widgets/add_address/address_bottom_bar.dart';
+import '../../../../common_widget/form/form_bottom_bar.dart';
 import 'widgets/add_address/address_contact_section.dart';
 import 'widgets/add_address/address_details_section.dart';
 import 'widgets/add_address/address_location_section.dart';
@@ -112,7 +112,7 @@ class _AddAddressView extends StatelessWidget {
         ),
         bottomNavigationBar: controller.isLoadingLocations
             ? null
-            : AddressBottomBar(
+            : FormBottomBar(
                 label: isEdit ? 'Update Address' : 'Save Address',
                 icon: Icons.check_circle_outline_rounded,
                 isLoading: controller.isLoading,

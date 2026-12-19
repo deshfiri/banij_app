@@ -261,6 +261,7 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
       child: Column(
         children: [
           AccountHeroHeader(
+            isSupplier: _isSupplier,
             onBack: canPop ? () => Navigator.pop(context) : null,
             onOpenDrawer: widget.onOpenDrawer,
             fallbackName: accountProvider.nameController.text,
@@ -330,7 +331,7 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
   ) {
     return Column(
       children: [
-        AccountProfileSection(accountProvider: accountProvider),
+        AccountProfileSection(accountProvider: accountProvider, isSupplier: true),
         UIHelper.verticalSpace(16.h),
         AccountAppearanceSection(
           showDescription: false,

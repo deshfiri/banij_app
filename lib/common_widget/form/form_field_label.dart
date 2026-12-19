@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../constants/color.dart';
+import '../../constants/color.dart';
 
 /// Field label; a trailing ` *` is drawn in orange to mark required fields.
-class AddressFieldLabel extends StatelessWidget {
+class FormFieldLabel extends StatelessWidget {
   final String text;
 
-  const AddressFieldLabel(this.text, {super.key});
+  const FormFieldLabel(this.text, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,14 +17,14 @@ class AddressFieldLabel extends StatelessWidget {
       TextSpan(
         text: label,
         children: [
-          if (isRequired) const TextSpan(text: ' *', style: TextStyle(color: primaryOrange)),
+          if (isRequired)
+            const TextSpan(
+              text: ' *',
+              style: TextStyle(color: primaryOrange),
+            ),
         ],
       ),
-      style: TextStyle(
-        fontSize: 12.sp,
-        fontWeight: FontWeight.w700,
-        color: AppColorsTheme.textMainColor(context),
-      ),
+      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700, color: AppColorsTheme.textMainColor(context)),
     );
   }
 }

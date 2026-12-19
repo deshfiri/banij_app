@@ -1,23 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../../constants/color.dart';
-import '../../../../../../helpers/ui_helpers.dart';
+import '../../constants/color.dart';
+import '../../helpers/ui_helpers.dart';
 
 /// Form section card: tinted icon, title, optional subtitle, then [children].
-class AddressFormSection extends StatelessWidget {
+class FormSectionCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData icon;
   final List<Widget> children;
 
-  const AddressFormSection({
-    super.key,
-    required this.title,
-    required this.icon,
-    required this.children,
-    this.subtitle,
-  });
+  const FormSectionCard({super.key, required this.title, required this.icon, required this.children, this.subtitle});
 
   @override
   Widget build(BuildContext context) {

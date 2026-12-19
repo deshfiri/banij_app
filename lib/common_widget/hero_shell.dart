@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 import '../constants/color.dart';
 import '../constants/image_const.dart';
+import '../providers/profile_photo_provider.dart';
 import 'hero_page_header.dart';
 import 'hero_style.dart';
 
@@ -172,8 +176,9 @@ class HeroTopBar extends StatelessWidget {
   }
 }
 
-/// White circle with the person's initials (person icon when unknown):
-/// orange text on the orange hero, navy text on the navy hero.
+/// White circle with the person's profile photo, or their initials (person
+/// icon when unknown): orange text on the orange hero, navy text on the
+/// navy hero.
 class HeroAvatar extends StatelessWidget {
   final String name;
   final VoidCallback? onTap;
@@ -199,22 +204,34 @@ class HeroAvatar extends StatelessWidget {
     final diameter = size * scale;
     final foreground = isDark ? heroDarkStart : primaryOrange;
     final initials = initialsOf(name);
+    // Null outside the app's providers (e.g. a lone widget test).
+    final photo = context.watch<ProfilePhotoProvider?>()?.photoPath;
 
+    final fallback = initials.isEmpty
+        ? Icon(Icons.person_rounded, color: foreground, size: diameter * 0.5)
+        : Text(
+            initials,
+            style: TextStyle(fontSize: diameter * 0.34, fontWeight: FontWeight.w900, color: foreground),
+          );
     final avatar = Container(
       width: diameter,
       height: diameter,
       alignment: Alignment.center,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2))],
       ),
-      child: initials.isEmpty
-          ? Icon(Icons.person_rounded, color: foreground, size: diameter * 0.5)
-          : Text(
-              initials,
-              style: TextStyle(fontSize: diameter * 0.34, fontWeight: FontWeight.w900, color: foreground),
+      child: photo == null
+          ? fallback
+          : Image.file(
+              File(photo),
+              width: diameter,
+              height: diameter,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => fallback,
             ),
     );
     if (onTap == null) return avatar;

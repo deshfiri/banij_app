@@ -69,3 +69,20 @@ Future<Response> supplierPut(String path, [dynamic data]) async {
     rethrow;
   }
 }
+
+/// `PATCH` [path] with [data] as the body; errors as in [supplierPost].
+Future<Response> supplierPatch(String path, [dynamic data]) async {
+  try {
+    final Response response = await patchHttp(path, data);
+    supplierEnsureSuccess(response);
+    return response;
+  } on DioException catch (dioError) {
+    final body = dioError.response?.data;
+    if (body is Map && body.containsKey('message')) {
+      throw Exception(body['message'].toString());
+    } else if (body is Map && body.containsKey('error')) {
+      throw Exception(body['error'].toString());
+    }
+    rethrow;
+  }
+}
