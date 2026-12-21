@@ -41,7 +41,7 @@ class CheckoutVoucherSection extends StatelessWidget {
           color: isDark ? AppColorsTheme.innerCardBg(context) : lightBackground,
           borderRadius: BorderRadius.circular(14.r),
           border: Border.all(
-            color: hasCoupon ? successGreen.withValues(alpha: 0.5) : primaryOrange.withValues(alpha: 0.2),
+            color: hasCoupon ? successGreen.withValues(alpha: 0.5) : AppColorsTheme.borderColor(context),
           ),
         ),
         child: Row(

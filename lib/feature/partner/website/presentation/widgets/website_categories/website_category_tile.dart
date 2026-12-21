@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/partner_website_models.dart';
 
 /// One category in the arrange list: drag handle, name and product count
@@ -13,7 +13,7 @@ import '../../../model/partner_website_models.dart';
 class WebsiteCategoryTile extends StatelessWidget {
   final WebsiteCategory category;
 
-  /// Its place in the list, for the drag handle.
+  /// Its place in the list, for the drag handle and the strip colour.
   final int index;
   final bool busy;
   final ValueChanged<bool> onActiveChanged;
@@ -32,10 +32,11 @@ class WebsiteCategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(index),
+      radius: 14,
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
-      decoration: DashboardCardDecoration.of(context, radius: 14),
       child: Row(
         children: [
           ReorderableDragStartListener(

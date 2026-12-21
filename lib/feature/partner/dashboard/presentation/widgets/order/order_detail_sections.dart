@@ -8,7 +8,7 @@ import '../../../../finance/model/invoice_list_model.dart';
 import '../../../../finance/presentation/invoice_details_screen.dart';
 import '../../../model/order_model.dart';
 import '../../../model/payment_status.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../../../../../../common_widget/payment_status_badge.dart';
 import 'order_status_style.dart';
@@ -63,12 +63,16 @@ class OrderDetailData {
   }
 }
 
-/// Dashboard-style card surface used by every section of the order detail screen.
+/// Card used by every section of the order detail screen, with a coloured
+/// strip down its left side (see [AccentStripCard]).
 class OrderDetailCard extends StatelessWidget {
   final Widget child;
   final double padding;
   final double radius;
   final EdgeInsetsGeometry? margin;
+
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
 
   const OrderDetailCard({
     super.key,
@@ -76,14 +80,16 @@ class OrderDetailCard extends StatelessWidget {
     this.padding = 16,
     this.radius = 18,
     this.margin,
+    this.accentColor = primaryOrange,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AccentStripCard(
+      accentColor: accentColor,
       margin: margin,
       padding: EdgeInsets.all(padding.w),
-      decoration: DashboardCardDecoration.of(context, radius: radius),
+      radius: radius,
       child: child,
     );
   }
@@ -203,6 +209,7 @@ class OrderProgressCard extends StatelessWidget {
     final steps = _computedSteps;
     return OrderDetailCard(
       padding: 14,
+      accentColor: AccentStripCard.neutralOf(context),
       child: Row(
         children: [
           for (int i = 0; i < steps.length; i++)
@@ -299,7 +306,6 @@ class OrderPaymentBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     if (paymentState == null || paymentState!.trim().isEmpty) return const SizedBox.shrink();
     final status = PaymentStatus.fromBackend(paymentState);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = status.color;
 
     final (String title, String message) = switch (status) {
@@ -312,13 +318,9 @@ class OrderPaymentBanner extends StatelessWidget {
       _ => ('Payment pending', 'This order has not been paid yet.'),
     };
 
-    return Container(
+    return AccentStripCard(
+      accentColor: color,
       padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.12 : 0.08),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
       child: Row(
         children: [
           Container(
@@ -366,6 +368,7 @@ class OrderLinesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (lines.isEmpty) {
       return OrderDetailCard(
+        accentColor: AccentStripCard.neutralOf(context),
         child: Row(
           children: [
             Icon(Icons.inventory_2_outlined, color: AppColorsTheme.textMutedColor(context), size: 20.sp),
@@ -379,7 +382,10 @@ class OrderLinesSection extends StatelessWidget {
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [for (final line in lines) _OrderLineTile(line: line, fallbackTotal: fallbackTotal)],
+      children: [
+        for (int i = 0; i < lines.length; i++)
+          _OrderLineTile(line: lines[i], fallbackTotal: fallbackTotal, accentColor: AccentStripCard.accentAt(i)),
+      ],
     );
   }
 }
@@ -388,7 +394,10 @@ class _OrderLineTile extends StatelessWidget {
   final OrderLineModel line;
   final String fallbackTotal;
 
-  const _OrderLineTile({required this.line, required this.fallbackTotal});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const _OrderLineTile({required this.line, required this.fallbackTotal, this.accentColor = primaryOrange});
 
   @override
   Widget build(BuildContext context) {
@@ -399,6 +408,7 @@ class _OrderLineTile extends StatelessWidget {
     return OrderDetailCard(
       padding: 12,
       margin: EdgeInsets.only(bottom: 10.h),
+      accentColor: accentColor,
       child: Row(
         children: [
           Container(
@@ -515,6 +525,7 @@ class _AddressBox extends StatelessWidget {
     return OrderDetailCard(
       padding: 12,
       radius: 16,
+      accentColor: AccentStripCard.accentAt(1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -572,6 +583,7 @@ class OrderTimelineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OrderDetailCard(
+      accentColor: AccentStripCard.accentAt(1),
       child: Column(
         children: [
           for (int i = 0; i < timeline.length; i++)
@@ -645,6 +657,7 @@ class OrderSummaryCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return OrderDetailCard(
+      accentColor: AccentStripCard.accentAt(2),
       child: Column(
         children: [
           _SummaryRow(label: 'Subtotal'.tr, value: totals?.subtotal?.formatted ?? data.displayTotal),
@@ -737,6 +750,7 @@ class OrderInvoiceCard extends StatelessWidget {
 
     return OrderDetailCard(
       padding: 14,
+      accentColor: AccentStripCard.accentAt(1),
       child: Row(
         children: [
           Container(

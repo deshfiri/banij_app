@@ -3,9 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../dashboard/presentation/widgets/accent_strip_card.dart';
 
-/// Dashboard-style card with an orange accent title and optional subtitle.
+/// Strip card ([AccentStripCard]) with an orange accent title and optional
+/// subtitle.
 class AccountSectionCard extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -14,31 +15,46 @@ class AccountSectionCard extends StatelessWidget {
   /// Optional widget at the right of the title row (e.g. an Edit button).
   final Widget? trailing;
 
-  const AccountSectionCard({super.key, required this.title, this.subtitle, required this.child, this.trailing});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const AccountSectionCard({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.child,
+    this.trailing,
+    this.accentColor = primaryOrange,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
-      decoration: DashboardCardDecoration.of(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (trailing == null)
-            AccountSectionTitle(title: title, subtitle: subtitle)
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: AccountSectionTitle(title: title, subtitle: subtitle)),
-                UIHelper.horizontalSpace(8.w),
-                trailing!,
-              ],
-            ),
-          UIHelper.verticalSpace(16.h),
-          child,
-        ],
+      child: AccentStripCard(
+        accentColor: accentColor,
+        radius: 18,
+        padding: EdgeInsets.all(16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (trailing == null)
+              AccountSectionTitle(title: title, subtitle: subtitle)
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: AccountSectionTitle(title: title, subtitle: subtitle),
+                  ),
+                  UIHelper.horizontalSpace(8.w),
+                  trailing!,
+                ],
+              ),
+            UIHelper.verticalSpace(16.h),
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -185,7 +201,11 @@ class AccountSettingTile extends StatelessWidget {
                   onChanged: onChanged,
                 )
               else
-                Icon(Icons.chevron_right_rounded, size: 20.sp, color: isDanger ? errorRed : AppColorsTheme.textMutedColor(context)),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20.sp,
+                  color: isDanger ? errorRed : AppColorsTheme.textMutedColor(context),
+                ),
             ],
           ),
         ),

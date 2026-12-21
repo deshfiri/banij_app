@@ -9,6 +9,7 @@ import '../../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/toast.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/referrals_model.dart';
 
 // -----------------------------------------------------------------------------
@@ -309,8 +310,10 @@ class PartnerStatsGrid extends StatelessWidget {
           ),
         ),
         UIHelper.verticalSpace(12.h),
-        AccentBarCard(
+        AccentStripCard(
+          accentColor: AccentStripCard.accentAt(2),
           padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 14.h),
+          radius: 18,
           child: IntrinsicHeight(
             child: Row(
               children: [
@@ -343,8 +346,10 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: AccentStripCard.neutralOf(context),
       padding: EdgeInsets.all(14.w),
+      radius: 18,
       child: Row(
         children: [
           GradientIconTile(icon: icon, size: 40),
@@ -475,12 +480,23 @@ class _ListCard extends StatelessWidget {
   final List<Widget> rows;
   final Widget empty;
 
-  const _ListCard({required this.icon, required this.title, required this.rows, required this.empty});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const _ListCard({
+    required this.icon,
+    required this.title,
+    required this.rows,
+    required this.empty,
+    required this.accentColor,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: accentColor,
       padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 6.h),
+      radius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -524,6 +540,7 @@ class PartnerMembersCard extends StatelessWidget {
         const _SectionHeading('Your network'),
         UIHelper.verticalSpace(12.h),
         _ListCard(
+          accentColor: AccentStripCard.accentAt(0),
           icon: Icons.storefront_rounded,
           title: 'Businesses in your Partner Network',
           rows: [for (final member in members) _MemberRow(member: member)],
@@ -610,6 +627,7 @@ class PartnerEarningsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ListCard(
+      accentColor: AccentStripCard.accentAt(2),
       icon: Icons.payments_rounded,
       title: 'Your earnings',
       rows: [for (final earning in earnings) _EarningRow(earning: earning)],

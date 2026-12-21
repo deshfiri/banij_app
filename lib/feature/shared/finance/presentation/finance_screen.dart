@@ -7,16 +7,17 @@ import '../../../../constants/color.dart';
 import '../../../../constants/image_const.dart';
 import '../../../../helpers/all_routes.dart';
 import '../../../../helpers/auth_routing.dart';
-import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/dashboard_provider.dart';
 import '../../../../providers/supplier_dashboard_provider.dart';
 import '../../dashboard/presentation/widgets/quick_access_section_widget.dart';
+import '../../dashboard/presentation/widgets/tile_section.dart';
 import 'widgets/finance_tab/finance_action.dart';
 import 'widgets/finance_tab/finance_hero_header.dart';
 import '../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 
-/// Finance tab: hero header and a grid of finance shortcuts
-/// (wallet, withdrawals, payout methods, invoices, receipts).
+/// Finance tab: hero header and the finance shortcuts (wallet, withdrawals,
+/// payout methods, invoices, receipts) as a [TileSection], like the All
+/// Modules screen.
 class FinanceScreenBody extends StatelessWidget {
   final VoidCallback? onOpenDrawer;
 
@@ -90,12 +91,7 @@ class FinanceScreenBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DashboardSectionHeader(title: 'Finance tools'.tr),
-                  UIHelper.verticalSpace(20.h),
-                  QuickAccessGrid(
-                    padding: EdgeInsets.fromLTRB(8.w, 0.h, 0.w, 10.h),
-                    tiles: tiles,
-                  ),
+                  TileSection(title: 'Finance tools'.tr, tiles: tiles),
                 ],
               ),
             ),

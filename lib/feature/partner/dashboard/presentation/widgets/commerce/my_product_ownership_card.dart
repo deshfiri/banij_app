@@ -12,6 +12,7 @@ import '../../../../finance/presentation/invoice_details_screen.dart';
 import '../../../../finance/presentation/invoices_receipts_screen.dart';
 import '../../../data/product_invoice_lookup.dart';
 import '../../../model/my_product_model.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'product_detail_widgets.dart';
 
 /// Read-only details of a product this account has bought (My Products):
@@ -73,6 +74,7 @@ class MyProductOwnershipCard extends StatelessWidget {
     final muted = AppColorsTheme.textMutedColor(context);
 
     return ProductSectionCard(
+      accentColor: AccentStripCard.accentAt(2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -132,6 +134,7 @@ class MyProductOwnershipCard extends StatelessWidget {
     final variants = units.length > 1 ? units : const <ProductOwnershipUnitModel>[];
 
     return ProductSectionCard(
+      accentColor: AccentStripCard.neutralOf(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -187,6 +190,7 @@ class MyProductOwnershipCard extends StatelessWidget {
         .toList();
 
     return ProductSectionCard(
+      accentColor: AccentStripCard.accentAt(1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

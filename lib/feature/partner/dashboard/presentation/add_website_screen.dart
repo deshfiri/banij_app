@@ -8,6 +8,7 @@ import '../../../../constants/color.dart';
 import '../../../../helpers/toast.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../data/website_api.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 class AddWebsiteScreen extends StatefulWidget {
   const AddWebsiteScreen({super.key});
@@ -119,16 +120,9 @@ class _AddWebsiteScreenState extends State<AddWebsiteScreen> {
   }
 
   Widget _buildForm(BuildContext context) {
-    return Container(
+    return AccentStripCard(
+      radius: 20,
       padding: EdgeInsets.all(20.w),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: AppColorsTheme.borderColor(context),
-          width: 1.w,
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -194,24 +188,15 @@ class _AddWebsiteScreenState extends State<AddWebsiteScreen> {
   }
 }
 
-/// Orange notice explaining what a dedicated website is.
+/// Notice with a light orange strip explaining what a dedicated website is.
 class _WebsiteInfoBanner extends StatelessWidget {
   const _WebsiteInfoBanner();
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(1),
       padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: primaryOrange.withValues(alpha: isDark ? 0.15 : 0.08),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: primaryOrange.withValues(alpha: 0.3),
-          width: 1.w,
-        ),
-      ),
       child: Row(
         children: [
           Icon(

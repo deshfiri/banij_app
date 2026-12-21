@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// "Manage store": the website administration shortcuts as one grouped
 /// list (icon, name, what it does, chevron), like a settings menu.
@@ -30,12 +30,14 @@ class WebsiteManageActions extends StatelessWidget {
       _ManageItem(Icons.tune_rounded, 'Website settings'.tr, 'Store and sync options'.tr, const Color(0xFF8B5CF6), onSettings),
       _ManageItem(Icons.extension_rounded, 'Integration'.tr, 'Store connection tools'.tr, const Color(0xFF0EA5E9), onIntegration),
     ];
-    final radius = BorderRadius.circular(18.r);
 
-    return Container(
-      decoration: DashboardCardDecoration.of(context, radius: 18),
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(1),
+      radius: 18,
+      padding: EdgeInsets.zero,
+      // The rows' ripples are cut just inside the card's border.
       child: ClipRRect(
-        borderRadius: radius,
+        borderRadius: BorderRadius.circular(17.r),
         child: Material(
           type: MaterialType.transparency,
           child: Column(

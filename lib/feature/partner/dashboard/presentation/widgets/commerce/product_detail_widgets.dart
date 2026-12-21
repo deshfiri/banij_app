@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/my_product_model.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
 
 /// Small rounded pill with an icon and label.
@@ -111,7 +112,6 @@ class _ProductHeroImageState extends State<ProductHeroImage> with SingleTickerPr
   Widget build(BuildContext context) {
     final image = widget.imageUrl?.trim();
     final category = widget.categoryName?.trim();
-    final radius = BorderRadius.circular(22.r);
 
     return FadeTransition(
       opacity: _fadeAnimation,
@@ -119,23 +119,27 @@ class _ProductHeroImageState extends State<ProductHeroImage> with SingleTickerPr
         scale: _scaleAnimation,
         child: Stack(
           children: [
-            Container(
+            SizedBox(
               width: double.infinity,
               height: 240.h,
-              decoration: DashboardCardDecoration.home(context, radius: 22),
-              child: ClipRRect(
-                borderRadius: radius,
-                child: image == null || image.isEmpty
-                    ? _ProductImagePlaceholder()
-                    : Semantics(
-                        label: widget.imageAlt,
-                        image: true,
-                        child: CachedNetworkImage(
-                          imageUrl: image,
-                          fit: BoxFit.cover,
-                          errorWidget: (_, _, _) => _ProductImagePlaceholder(),
+              child: AccentStripCard(
+                radius: 22,
+                padding: EdgeInsets.zero,
+                // The photo is cut just inside the card's border.
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(21.r),
+                  child: image == null || image.isEmpty
+                      ? _ProductImagePlaceholder()
+                      : Semantics(
+                          label: widget.imageAlt,
+                          image: true,
+                          child: CachedNetworkImage(
+                            imageUrl: image,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, _, _) => _ProductImagePlaceholder(),
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
             if (category != null && category.isNotEmpty)
@@ -233,19 +237,26 @@ class _ProductImagePlaceholder extends StatelessWidget {
   }
 }
 
-/// Raised card used for the product's details, prices and ordering.
+/// Raised card used for the product's details, prices and ordering, with a
+/// coloured strip down its left side (see [AccentStripCard]).
 class ProductSectionCard extends StatelessWidget {
   final Widget child;
 
-  const ProductSectionCard({super.key, required this.child});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const ProductSectionCard({super.key, required this.child, this.accentColor = primaryOrange});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
-      decoration: DashboardCardDecoration.home(context, radius: 20),
-      child: child,
+      child: AccentStripCard(
+        accentColor: accentColor,
+        radius: 20,
+        padding: EdgeInsets.all(16.w),
+        child: child,
+      ),
     );
   }
 }
@@ -327,6 +338,7 @@ class ProductPriceStockCard extends StatelessWidget {
     final others = prices.skip(1).toList();
 
     return ProductSectionCard(
+      accentColor: AccentStripCard.accentAt(2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

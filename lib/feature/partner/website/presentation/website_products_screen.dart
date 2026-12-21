@@ -10,6 +10,7 @@ import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/toast.dart';
 import '../../../../helpers/ui_helpers.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../data/partner_website_api.dart';
 import '../model/partner_website_models.dart';
 import 'choose_products_screen.dart';
@@ -321,6 +322,7 @@ class _ProductsListState extends State<_ProductsList> {
       onTogglePublished: () => widget.onTogglePublished(product),
       onEdit: () => widget.onEdit(product),
       onRemove: () => widget.onRemove(product),
+      accentColor: AccentStripCard.accentAt(index),
     );
   }
 }

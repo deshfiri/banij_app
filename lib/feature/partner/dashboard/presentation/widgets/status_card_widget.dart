@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// KYC step card: "Current status: KYC pending", a progress banner and the
 /// list of required documents. Default texts are translation keys.
@@ -38,9 +38,9 @@ class StatusCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
+    return AccentStripCard(
+      radius: 22,
       padding: EdgeInsets.all(18.w),
-      decoration: DashboardCardDecoration.of(context, radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

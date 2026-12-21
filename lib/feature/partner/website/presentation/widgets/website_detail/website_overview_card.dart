@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/toast.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/partner_website_models.dart';
 
 /// Top of the website detail: address (copyable), live state and three
@@ -28,9 +28,10 @@ class WebsiteOverviewCard extends StatelessWidget {
     final muted = AppColorsTheme.textMutedColor(context);
     final liveColor = website.isLive ? successGreen : muted;
 
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(0),
+      radius: 20,
       padding: EdgeInsets.all(16.w),
-      decoration: DashboardCardDecoration.of(context, radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

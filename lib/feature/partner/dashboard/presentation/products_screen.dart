@@ -149,7 +149,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 mainAxisExtent: ProductGridCard.extent,
               ),
               itemCount: products.length,
-              itemBuilder: (_, index) => ProductGridCard(product: products[index], isOwned: !_type.isCatalog),
+              itemBuilder: (_, index) => ProductGridCard(
+                product: products[index],
+                isOwned: !_type.isCatalog,
+                accentColor: ProductGridCard.accentAt(index),
+              ),
             ),
     );
   }

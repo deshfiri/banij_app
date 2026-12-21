@@ -4,17 +4,20 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
-/// Dashboard-style card for one checkout section: tinted [icon] (or an orange
-/// accent bar when no icon is given) + title, optional trailing widget, then
-/// [child].
+/// Card for one checkout section, in the cart's look (see [AccentStripCard]):
+/// tinted [icon] (or an orange accent bar when no icon is given) + title,
+/// optional trailing widget, then [child].
 class CheckoutSectionCard extends StatelessWidget {
   final String title;
   final Widget child;
   final Widget? trailing;
   final VoidCallback? onTap;
   final IconData? icon;
+
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
 
   const CheckoutSectionCard({
     super.key,
@@ -23,62 +26,56 @@ class CheckoutSectionCard extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.icon,
+    this.accentColor = primaryOrange,
   });
 
   @override
   Widget build(BuildContext context) {
-    final radius = 20.r;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        child: Ink(
-          padding: EdgeInsets.all(14.w),
-          decoration: DashboardCardDecoration.of(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AccentStripCard(
+      accentColor: accentColor,
+      radius: 18,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  if (icon != null)
-                    Container(
-                      padding: EdgeInsets.all(7.w),
-                      decoration: BoxDecoration(
-                        color: primaryOrange.withValues(alpha: isDark ? 0.18 : 0.12),
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      child: Icon(icon, size: 16.sp, color: primaryOrange),
-                    )
-                  else
-                    Container(
-                      width: 4.w,
-                      height: 15.h,
-                      decoration: BoxDecoration(color: primaryOrange, borderRadius: BorderRadius.circular(2.r)),
-                    ),
-                  UIHelper.horizontalSpace(icon != null ? 10.w : 8.w),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.5.sp,
-                        fontWeight: FontWeight.w900,
-                        color: AppColorsTheme.textMainColor(context),
-                      ),
-                    ),
+              if (icon != null)
+                Container(
+                  padding: EdgeInsets.all(7.w),
+                  decoration: BoxDecoration(
+                    color: primaryOrange.withValues(alpha: isDark ? 0.18 : 0.12),
+                    borderRadius: BorderRadius.circular(10.r),
                   ),
-                  ?trailing,
-                ],
+                  child: Icon(icon, size: 16.sp, color: primaryOrange),
+                )
+              else
+                Container(
+                  width: 4.w,
+                  height: 15.h,
+                  decoration: BoxDecoration(color: primaryOrange, borderRadius: BorderRadius.circular(2.r)),
+                ),
+              UIHelper.horizontalSpace(icon != null ? 10.w : 8.w),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w900,
+                    color: AppColorsTheme.textMainColor(context),
+                  ),
+                ),
               ),
-              UIHelper.verticalSpace(14.h),
-              child,
+              ?trailing,
             ],
           ),
-        ),
+          UIHelper.verticalSpace(14.h),
+          child,
+        ],
       ),
     );
   }
@@ -207,6 +204,7 @@ class CheckoutCountBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorsTheme.innerCardBg(context),
         borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: AppColorsTheme.borderColor(context)),
       ),
       child: Text(
         label,
@@ -237,9 +235,12 @@ class CheckoutSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return CheckoutSectionCard(
       title: 'Order summary'.tr,
       icon: Icons.receipt_long_outlined,
+      accentColor: AccentStripCard.accentAt(2),
       child: Column(
         children: [
           _SummaryLine(icon: Icons.shopping_bag_outlined, label: 'Items Subtotal'.tr, value: subtotalText),
@@ -254,31 +255,38 @@ class CheckoutSummaryCard extends StatelessWidget {
               valueColor: successGreen,
             ),
           ],
-          UIHelper.verticalSpace(12.h),
-          Divider(height: 1, color: AppColorsTheme.borderColor(context)),
-          UIHelper.verticalSpace(12.h),
-          Row(
-            children: [
-              Text(
-                'Total'.tr,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w800,
-                  color: AppColorsTheme.textMainColor(context),
-                ),
-              ),
-              UIHelper.horizontalSpace(12.w),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    totalText,
-                    style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w900, color: primaryOrange),
+          UIHelper.verticalSpace(14.h),
+          // Total in a soft orange strip, like the cart's Grand Total.
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+            decoration: BoxDecoration(
+              color: primaryOrange.withValues(alpha: isDark ? 0.12 : 0.06),
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: primaryOrange.withValues(alpha: isDark ? 0.28 : 0.18)),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  'Total'.tr,
+                  style: TextStyle(
+                    fontSize: 14.5.sp,
+                    fontWeight: FontWeight.w800,
+                    color: AppColorsTheme.textMainColor(context),
                   ),
                 ),
-              ),
-            ],
+                UIHelper.horizontalSpace(12.w),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      totalText,
+                      style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w900, color: primaryOrange),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -304,15 +312,18 @@ class _SummaryLine extends StatelessWidget {
         Expanded(child: Text(label, style: TextStyle(fontSize: 12.sp, color: muted))),
         UIHelper.horizontalSpace(8.w),
         Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.5.sp,
-              fontWeight: FontWeight.w800,
-              color: valueColor ?? AppColorsTheme.textMainColor(context),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5.sp,
+                fontWeight: FontWeight.w800,
+                color: valueColor ?? AppColorsTheme.textMainColor(context),
+              ),
             ),
           ),
         ),

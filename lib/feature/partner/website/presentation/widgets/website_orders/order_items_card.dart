@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/partner_website_models.dart' show Money;
 import '../../../model/website_order_models.dart';
 import '../partner_ui.dart';
@@ -22,6 +23,7 @@ class OrderItemsCard extends StatelessWidget {
     final t = order.totals;
 
     return PartnerSectionCard(
+      accentColor: AccentStripCard.accentAt(2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

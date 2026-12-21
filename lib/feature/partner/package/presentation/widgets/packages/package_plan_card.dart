@@ -5,19 +5,25 @@ import 'package:get/get.dart';
 import '../../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/package_model.dart';
 import '../subscription/subscription_format.dart';
 
 /// One plan in the Packages list (also Account › Package), in brand orange:
-/// a left-side bar, tinted header, gradient plan icon, large price with
-/// validity, "What's included" checklist, payable-now / deposit figures, any
-/// over-limit warning and the "Upgrade Plan" / "Activate Package" button.
+/// a card with a coloured strip down its left side (see [AccentStripCard];
+/// green on the current plan), tinted header, gradient plan icon, large price
+/// with validity, "What's included" checklist, payable-now / deposit figures,
+/// any over-limit warning and the "Upgrade Plan" / "Activate Package" button.
 class PackagePlanCard extends StatefulWidget {
   final PackageItemModel package;
   final bool isCurrent;
   final bool isSelecting;
   final bool isDisabled;
   final VoidCallback onChoose;
+
+  /// Colour of the strip down the card's left side (green instead on the
+  /// current plan).
+  final Color accentColor;
 
   const PackagePlanCard({
     super.key,
@@ -26,6 +32,7 @@ class PackagePlanCard extends StatefulWidget {
     required this.isSelecting,
     required this.isDisabled,
     required this.onChoose,
+    this.accentColor = primaryOrange,
   });
 
   @override
@@ -35,7 +42,6 @@ class PackagePlanCard extends StatefulWidget {
 class _PackagePlanCardState extends State<PackagePlanCard> {
   /// Features shown before "Show all".
   static const int _collapsedFeatures = 4;
-  static const double _barWidth = 5;
 
   bool _showAllFeatures = false;
 
@@ -70,8 +76,6 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
     final features = _pkg.features ?? const <String>[];
     final violations = _pkg.limitViolations;
     final canChoose = _pkg.canSelect != false;
-    final cardBg = AppColorsTheme.cardBg(context);
-    final radius = BorderRadius.circular(20.r);
 
     // Only show "Payable now" when it adds something beyond the price.
     final showPayable = payable != null && payable != price;
@@ -95,7 +99,7 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
             ),
           ),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(_barWidth.w + 14.w, 16.h, 16.w, 16.h),
+            padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 16.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -160,11 +164,11 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
         // What's included.
         if (features.isNotEmpty) ...[
           Padding(
-            padding: EdgeInsets.only(left: _barWidth.w + 14.w, right: 16.w),
+            padding: EdgeInsets.only(left: 14.w, right: 16.w),
             child: _DashedDivider(color: AppColorsTheme.borderColor(context)),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(_barWidth.w + 14.w, 14.h, 16.w, 6.h),
+            padding: EdgeInsets.fromLTRB(14.w, 14.h, 16.w, 6.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -212,7 +216,7 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
 
         // Payable now / deposit, over-limit warning, blocked reason, action.
         Padding(
-          padding: EdgeInsets.fromLTRB(_barWidth.w + 14.w, features.isEmpty ? 0 : 8.h, 16.w, 16.h),
+          padding: EdgeInsets.fromLTRB(14.w, features.isEmpty ? 0 : 8.h, 16.w, 16.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -242,47 +246,15 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
       ],
     );
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isCurrent ? Color.alphaBlend(accent.withValues(alpha: isDark ? 0.06 : 0.025), cardBg) : cardBg,
-        borderRadius: radius,
-        border: Border.all(
-          color: isCurrent ? accent : AppColorsTheme.borderColor(context),
-          width: isCurrent ? 1.6 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isCurrent
-                ? accent.withValues(alpha: isDark ? 0.28 : 0.18)
-                : (isDark ? Colors.black.withValues(alpha: 0.25) : accent.withValues(alpha: 0.08)),
-            blurRadius: isCurrent ? 20.r : 14.r,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      // Clipped to the card so the left bar follows the rounded corners.
+    return AccentStripCard(
+      accentColor: isCurrent ? successGreen : widget.accentColor,
+      radius: 20,
+      padding: EdgeInsets.zero,
+      // Clipped just inside the border so the header wash follows the
+      // rounded corners.
       child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          children: [
-            content,
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: _barWidth.w,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [accent, accent.withValues(alpha: 0.55)],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        borderRadius: BorderRadius.circular(19.r),
+        child: content,
       ),
     );
   }

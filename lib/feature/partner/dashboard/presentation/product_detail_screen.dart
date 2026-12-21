@@ -17,6 +17,7 @@ import '../../../../providers/cart_provider.dart';
 import '../../../../providers/dashboard_provider.dart';
 import '../../../../providers/notification_provider.dart';
 import '../../../shared/dashboard/model/current_user_model.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../model/my_product_model.dart';
 import 'widgets/commerce/add_to_website_sheet.dart';
 import 'widgets/commerce/my_product_ownership_card.dart';
@@ -250,6 +251,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         SizedBox(height: 16.h),
         // Name, description and the product's tags in one card.
         ProductSectionCard(
+          accentColor: AccentStripCard.accentAt(1),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -397,6 +399,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           _orderCard(context, product, title: 'Order again'.tr)
         else
           ProductSectionCard(
+            accentColor: AccentStripCard.neutralOf(context),
             child: Text(
               'This product can not be ordered right now.'.tr,
               style: TextStyle(

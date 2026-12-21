@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../website/presentation/widgets/partner_ui.dart';
 import '../../../../website/presentation/widgets/website_orders/order_ui.dart';
 import '../../../model/customer_models.dart';
@@ -76,26 +76,31 @@ class CustomerOrdersSection extends StatelessWidget {
       children: [
         for (var i = 0; i < orders.length; i++) ...[
           if (i > 0) UIHelper.verticalSpace(10.h),
-          _OrderTile(order: orders[i]),
+          _OrderTile(order: orders[i], accentColor: AccentStripCard.accentAt(i)),
         ],
       ],
     );
   }
 }
 
-/// One order: reference, date and item count, total and status.
+/// One order (see [AccentStripCard]): reference, date and item count, total
+/// and status.
 class _OrderTile extends StatelessWidget {
   final CustomerOrder order;
 
-  const _OrderTile({required this.order});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const _OrderTile({required this.order, required this.accentColor});
 
   @override
   Widget build(BuildContext context) {
     final main = AppColorsTheme.textMainColor(context);
     final items = order.itemsCount;
-    return Container(
+    return AccentStripCard(
+      accentColor: accentColor,
       padding: EdgeInsets.all(12.w),
-      decoration: DashboardCardDecoration.of(context, radius: 14),
+      radius: 14,
       child: Row(
         children: [
           Container(

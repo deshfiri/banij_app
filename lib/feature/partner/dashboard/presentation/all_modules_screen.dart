@@ -12,9 +12,10 @@ import '../../../../helpers/home_navigation.dart';
 import '../../../../helpers/ui_helpers.dart';
 import 'widgets/all_modules/module_config.dart';
 import 'widgets/all_modules/module_filter_chips.dart';
-import '../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
+import 'widgets/all_modules/module_section.dart';
 
-/// "See All": every module, searchable and filterable by category.
+/// "See All": every module, searchable and filterable by category, each
+/// category in its own strip card under a section header.
 /// Compact hero header matching the Products Screen size.
 class AllModulesScreen extends StatefulWidget {
   const AllModulesScreen({super.key});
@@ -50,8 +51,12 @@ class _AllModulesScreenState extends State<AllModulesScreen> {
   @override
   Widget build(BuildContext context) {
     final modules = _visibleModules;
-    // Group by category only for the unfiltered "All" view.
-    final grouped = _category == null && _query.trim().isEmpty;
+    // Every match sits in its category's card, so a filter or search keeps
+    // the same look as "All"; groups with no match are left out.
+    final sections = [
+      for (final category in ModuleCategory.values)
+        (category: category, modules: modules.where((m) => m.category == category).toList()),
+    ].where((s) => s.modules.isNotEmpty).toList();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -62,7 +67,7 @@ class _AllModulesScreenState extends State<AllModulesScreen> {
             TabHeroHeader(
               title: 'All Modules & Features'.tr,
               subtitle: 'Everything you need to run your business in one place.'.tr,
-              icon: Icons.apps_rounded,
+              icon: Icons.layers_outlined,
               trailing: HeroCountPill(
                 label: '@count modules'.trParams({'count': '${ModuleConfig.modules.length}'}),
               ),
@@ -85,62 +90,17 @@ class _AllModulesScreenState extends State<AllModulesScreen> {
             ),
             UIHelper.verticalSpace(6.h),
             Expanded(
-              child: modules.isEmpty
+              child: sections.isEmpty
                   ? EmptyStateWidget(icon: Icons.search_off_rounded, message: 'No modules found'.tr)
-                  : CustomScrollView(
-                      slivers: [
-                        if (grouped)
-                          for (final category in ModuleCategory.values) ...[
-                            SliverPadding(
-                              padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 10.h),
-                              sliver: SliverToBoxAdapter(
-                                child: DashboardSectionHeader(title: category.labelKey.tr),
-                              ),
-                            ),
-                            _ModuleGrid(modules: modules.where((m) => m.category == category).toList()),
-                          ]
-                        else ...[
-                          SliverToBoxAdapter(child: UIHelper.verticalSpace(10.h)),
-                          _ModuleGrid(modules: modules),
-                        ],
-                        SliverToBoxAdapter(child: UIHelper.verticalSpace(24.h)),
-                      ],
+                  : ListView.separated(
+                      padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, MediaQuery.paddingOf(context).bottom + 24.h),
+                      itemCount: sections.length,
+                      separatorBuilder: (_, _) => UIHelper.verticalSpace(22.h),
+                      itemBuilder: (_, index) =>
+                          ModuleSection(category: sections[index].category, modules: sections[index].modules),
                     ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ModuleGrid extends StatelessWidget {
-  final List<AppModule> modules;
-
-  const _ModuleGrid({required this.modules});
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverPadding(
-      // Same tile, size and spacing as the dashboard's Quick Access row.
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      sliver: SliverGrid(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          crossAxisSpacing: 8.w,
-          mainAxisSpacing: 10.h,
-          mainAxisExtent: 114.h,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final module = modules[index];
-            return QuickAccessTile(
-              title: module.titleKey.tr,
-              iconAsset: module.iconAsset,
-              onTap: module.open == null ? null : () => module.open!(context),
-            );
-          },
-          childCount: modules.length,
         ),
       ),
     );

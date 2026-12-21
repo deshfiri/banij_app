@@ -5,16 +5,17 @@ import 'package:provider/provider.dart';
 
 import '../../../../constants/color.dart';
 import '../../../../helpers/all_routes.dart';
-import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/dashboard_provider.dart';
 import '../../../../providers/supplier_dashboard_provider.dart';
 import '../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
+import '../../../shared/dashboard/presentation/widgets/tile_section.dart';
 import 'widgets/business_tab/business_hero_header.dart';
 import 'widgets/business_tab/business_tab_items.dart';
 import '../../../shared/dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
 
-/// Business tab: hero header and a grid of business tools
-/// (verification, subscription, partner network, addresses).
+/// Business tab: hero header and the business tools (verification,
+/// subscription, partner network, addresses) as a [TileSection], like the
+/// All Modules screen.
 class BusinessScreenBody extends StatelessWidget {
   final VoidCallback? onOpenDrawer;
 
@@ -66,9 +67,8 @@ class BusinessScreenBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DashboardSectionHeader(title: 'Business tools'.tr),
-                  UIHelper.verticalSpace(12.h),
-                  QuickAccessGrid(
+                  TileSection(
+                    title: 'Business tools'.tr,
                     tiles: [
                       for (final item in items)
                         QuickAccessTile(

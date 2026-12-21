@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/dashboard_model.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 
 /// "Sales & profit": the period's sales placed, orders placed and profit
@@ -27,9 +27,10 @@ class OverviewSalesSection extends StatelessWidget {
         children: [
           DashboardSectionHeader(title: 'dash_sales_title'.tr),
           UIHelper.verticalSpace(10.h),
-          Container(
+          AccentStripCard(
+            accentColor: AccentStripCard.accentAt(2),
+            radius: 22,
             padding: EdgeInsets.all(10.w),
-            decoration: DashboardCardDecoration.home(context, radius: 22),
             child: IntrinsicHeight(
               child: Row(
                 children: [

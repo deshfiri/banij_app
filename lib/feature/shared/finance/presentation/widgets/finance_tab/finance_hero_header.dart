@@ -17,7 +17,7 @@ class FinanceHeroHeader extends StatelessWidget {
     return TabHeroHeader(
       title: 'finance'.tr,
       subtitle: 'financial_subtitle'.tr,
-      icon: Icons.account_balance_wallet_rounded,
+      icon: Icons.account_balance_wallet_outlined,
       trailing: HeroCountPill(label: 'B2B Billing'.tr),
       onOpenDrawer: onOpenDrawer,
       onProfile: onProfileTap,

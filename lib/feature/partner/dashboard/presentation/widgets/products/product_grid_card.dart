@@ -8,16 +8,32 @@ import '../../../../../../helpers/all_routes.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../product_detail_screen.dart';
 import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'product_card_data.dart';
 
-/// Product grid card: framed product photo with featured and variant chips,
-/// category, name, price, quantity and stock, and a "View details" action.
-/// The whole card opens the product detail screen.
+/// Product grid card, in the cart's style: a raised card with a coloured strip
+/// down its left side, the product photo framed in the strip's colour with
+/// featured and variant chips, then category, name, price, quantity and stock,
+/// and a "View details" action. The whole card opens the product detail screen.
 class ProductGridCard extends StatelessWidget {
   final ProductCardData product;
   final bool isOwned;
 
-  const ProductGridCard({super.key, required this.product, this.isOwned = false});
+  /// Colour of the strip down the card's left side and of the photo frame.
+  final Color accentColor;
+
+  const ProductGridCard({
+    super.key,
+    required this.product,
+    this.isOwned = false,
+    this.accentColor = primaryOrange,
+  });
+
+  /// Strip colour for the card at [index]: orange, teal, light orange, repeating.
+  static Color accentAt(int index) {
+    const order = [0, 2, 1];
+    return AccentStripCard.accents[order[index % order.length]];
+  }
 
   /// Height the grid should give each card.
   static double get extent => 284.h;
@@ -38,85 +54,80 @@ class ProductGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(DashboardCardDecoration.homeRadius.r);
-
-    return DecoratedBox(
-      decoration: DashboardCardDecoration.of(context, radius: DashboardCardDecoration.homeRadius),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: () => _openDetail(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _ProductImage(product: product),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (product.category.isNotEmpty) ...[
-                        Text(
-                          product.category,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            height: 1.3,
-                            fontWeight: FontWeight.w500,
-                            color: AppColorsTheme.textMutedColor(context),
-                          ),
-                        ),
-                        UIHelper.verticalSpace(2.h),
-                      ],
-                      Text(
-                        product.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5.sp,
-                          height: 1.3,
-                          fontWeight: FontWeight.w600,
-                          color: AppColorsTheme.textMainColor(context),
-                        ),
+    return AccentStripCard(
+      accentColor: accentColor,
+      radius: DashboardCardDecoration.homeRadius,
+      padding: EdgeInsets.zero,
+      onTap: () => _openDetail(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _ProductImage(product: product, accentColor: accentColor),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (product.category.isNotEmpty) ...[
+                    Text(
+                      product.category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        height: 1.3,
+                        fontWeight: FontWeight.w500,
+                        color: AppColorsTheme.textMutedColor(context),
                       ),
-                      const Spacer(),
-                      Text(
-                        product.priceText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          height: 1.2,
-                          fontWeight: FontWeight.w700,
-                          color: primaryOrange,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      UIHelper.verticalSpace(3.h),
-                      _MetaRow(product: product, isOwned: isOwned),
-                      UIHelper.verticalSpace(8.h),
-                      const _ViewDetailsButton(),
-                    ],
+                    ),
+                    UIHelper.verticalSpace(2.h),
+                  ],
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5.sp,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorsTheme.textMainColor(context),
+                    ),
                   ),
-                ),
+                  const Spacer(),
+                  Text(
+                    product.priceText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: primaryOrange,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  UIHelper.verticalSpace(3.h),
+                  _MetaRow(product: product, isOwned: isOwned),
+                  UIHelper.verticalSpace(8.h),
+                  const _ViewDetailsButton(),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-/// Product photo in a rounded frame with a soft border, or a placeholder,
-/// with the featured and variant chips on top.
+/// Product photo in a rounded frame with a soft border in the card's accent
+/// colour, or a placeholder, with the featured and variant chips on top.
 class _ProductImage extends StatelessWidget {
   final ProductCardData product;
+  final Color accentColor;
 
-  const _ProductImage({required this.product});
+  const _ProductImage({required this.product, required this.accentColor});
 
   @override
   Widget build(BuildContext context) {
@@ -129,11 +140,11 @@ class _ProductImage extends StatelessWidget {
         width: 44.r,
         height: 44.r,
         decoration: BoxDecoration(
-          color: isDark ? primaryOrange.withValues(alpha: 0.14) : Colors.white,
+          color: isDark ? accentColor.withValues(alpha: 0.14) : Colors.white,
           shape: BoxShape.circle,
-          border: Border.all(color: primaryOrange.withValues(alpha: isDark ? 0.25 : 0.14)),
+          border: Border.all(color: accentColor.withValues(alpha: isDark ? 0.25 : 0.18)),
         ),
-        child: Icon(Icons.shopping_bag_outlined, color: primaryOrange, size: 20.sp),
+        child: Icon(Icons.shopping_bag_outlined, color: accentColor, size: 20.sp),
       ),
     );
 
@@ -143,12 +154,11 @@ class _ProductImage extends StatelessWidget {
         height: ProductGridCard.imageHeight,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.04) : const Color(0xFFFFF4E8),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.04)
+              : Color.alphaBlend(accentColor.withValues(alpha: 0.07), Colors.white),
           borderRadius: BorderRadius.circular(frameRadius),
-          border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.10) : primaryOrange.withValues(alpha: 0.16),
-            width: 1.w,
-          ),
+          border: Border.all(color: accentColor.withValues(alpha: isDark ? 0.32 : 0.30), width: 1.w),
         ),
         child: ClipRRect(
           // Just inside the border, so the photo meets it cleanly.

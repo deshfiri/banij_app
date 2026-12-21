@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/dashboard_spend_summary.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// The overview screen's four headline figures: total paid, this month,
 /// the monthly average and the highest month.
@@ -89,20 +89,12 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final muted = AppColorsTheme.textMutedColor(context);
-    final card = AppColorsTheme.cardBg(context);
 
     return Expanded(
-      child: Container(
+      child: AccentStripCard(
+        accentColor: AccentStripCard.neutralOf(context),
+        radius: 18,
         padding: EdgeInsets.all(14.w),
-        decoration: DashboardCardDecoration.home(context, radius: 18).copyWith(
-          // A soft wash of the tile's colour from the top-right corner.
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            stops: const [0, 0.65],
-            colors: [Color.alphaBlend(color.withValues(alpha: isDark ? 0.12 : 0.07), card), card],
-          ),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

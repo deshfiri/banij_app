@@ -37,19 +37,23 @@ class _CheckoutBottomBarState extends State<CheckoutBottomBar> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final muted = AppColorsTheme.textMutedColor(context);
+    final border = AppColorsTheme.borderColor(context);
 
+    // Same panel as the cart's order summary.
     return Container(
       decoration: BoxDecoration(
         color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
         border: Border(
-          top: BorderSide(color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.15), width: 1.w),
+          top: BorderSide(color: border),
+          left: BorderSide(color: border),
+          right: BorderSide(color: border),
         ),
         boxShadow: [
           BoxShadow(
-            color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.10),
+            color: (isDark ? Colors.black : textMain).withValues(alpha: isDark ? 0.45 : 0.10),
             blurRadius: 24.r,
-            offset: const Offset(0, -6),
+            offset: Offset(0, -6.r),
           ),
         ],
       ),
@@ -64,40 +68,51 @@ class _CheckoutBottomBarState extends State<CheckoutBottomBar> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  InkWell(
-                    onTap: () => setState(() => _isSummaryExpanded = !_isSummaryExpanded),
-                    borderRadius: BorderRadius.circular(10.r),
-                    child: Row(
-                      children: [
-                        Text(
-                          'Total'.tr,
-                          style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: muted),
-                        ),
-                        UIHelper.horizontalSpace(8.w),
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              widget.totalText,
-                              maxLines: 1,
-                              style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w900, color: primaryOrange),
+                  // Total in a soft orange strip; tap for the breakdown.
+                  Material(
+                    color: primaryOrange.withValues(alpha: isDark ? 0.12 : 0.06),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                      side: BorderSide(color: primaryOrange.withValues(alpha: isDark ? 0.28 : 0.18)),
+                    ),
+                    child: InkWell(
+                      onTap: () => setState(() => _isSummaryExpanded = !_isSummaryExpanded),
+                      borderRadius: BorderRadius.circular(14.r),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+                        child: Row(
+                          children: [
+                            Text(
+                              'Total'.tr,
+                              style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: muted),
                             ),
-                          ),
-                        ),
-                        AnimatedRotation(
-                          turns: _isSummaryExpanded ? 0.5 : 0,
-                          duration: const Duration(milliseconds: 200),
-                          child: Container(
-                            padding: EdgeInsets.all(3.w),
-                            decoration: BoxDecoration(
-                              color: primaryOrange.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
+                            UIHelper.horizontalSpace(8.w),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  widget.totalText,
+                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w900, color: primaryOrange),
+                                ),
+                              ),
                             ),
-                            child: Icon(Icons.keyboard_arrow_up_rounded, color: primaryOrange, size: 20.sp),
-                          ),
+                            AnimatedRotation(
+                              turns: _isSummaryExpanded ? 0.5 : 0,
+                              duration: const Duration(milliseconds: 200),
+                              child: Container(
+                                padding: EdgeInsets.all(3.w),
+                                decoration: BoxDecoration(
+                                  color: primaryOrange.withValues(alpha: 0.12),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(Icons.keyboard_arrow_up_rounded, color: primaryOrange, size: 20.sp),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   AnimatedSize(
@@ -110,6 +125,7 @@ class _CheckoutBottomBarState extends State<CheckoutBottomBar> {
                             decoration: BoxDecoration(
                               color: isDark ? AppColorsTheme.innerCardBg(context) : lightBackground,
                               borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(color: border),
                             ),
                             child: Column(
                               children: [

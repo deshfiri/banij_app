@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../data/partner_website_api.dart';
 import '../model/website_settings_models.dart';
 import 'controllers/website_settings_controller.dart';
@@ -152,6 +153,7 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
             children: [
               SettingsSection(
                 key: _brand.key,
+                accentColor: AccentStripCard.accentAt(0),
                 icon: Icons.palette_outlined,
                 color: primaryOrange,
                 title: 'Brand'.tr,
@@ -172,6 +174,7 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
               _gap,
               SettingsSection(
                 key: _information.key,
+                accentColor: AccentStripCard.accentAt(1),
                 icon: Icons.storefront_outlined,
                 color: infoBlue,
                 title: 'Information'.tr,
@@ -181,6 +184,7 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
               _gap,
               SettingsSection(
                 key: _look.key,
+                accentColor: AccentStripCard.accentAt(2),
                 icon: Icons.style_outlined,
                 color: const Color(0xFF8B5CF6),
                 title: 'Look'.tr,
@@ -190,6 +194,7 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
               _gap,
               SettingsSection(
                 key: _contact.key,
+                accentColor: AccentStripCard.accentAt(0),
                 icon: Icons.support_agent_rounded,
                 color: successGreen,
                 title: 'Contact'.tr,
@@ -199,6 +204,7 @@ class _WebsiteSettingsViewState extends State<_WebsiteSettingsView> {
               _gap,
               SettingsSection(
                 key: _controls.key,
+                accentColor: AccentStripCard.accentAt(1),
                 icon: Icons.tune_rounded,
                 color: const Color(0xFF0EA5E9),
                 title: 'Store controls'.tr,

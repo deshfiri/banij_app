@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../../../constants/image_const.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../customers/presentation/customers_screen.dart';
 import '../../orders_screen.dart';
 import '../../products_screen.dart';
@@ -19,6 +20,12 @@ enum ModuleCategory {
   final IconData icon;
 
   const ModuleCategory({required this.labelKey, required this.icon});
+
+  /// Colour of the strip down the left of this group's card.
+  Color get accentColor => switch (this) {
+        ModuleCategory.products => AccentStripCard.accentAt(0),
+        ModuleCategory.sales => AccentStripCard.accentAt(2),
+      };
 }
 
 /// One feature entry on the All Modules screen.

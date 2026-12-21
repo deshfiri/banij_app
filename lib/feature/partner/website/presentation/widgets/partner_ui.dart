@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 
 /// Shared building blocks for the partner website screens.
@@ -112,46 +112,59 @@ class PartnerSectionHeader extends StatelessWidget {
   }
 }
 
-/// Card with a title row (and optional trailing widget) above its content.
-/// Without a [title] (under a section header that already names it) the
-/// card shows only its content.
+/// Card with a title row (and optional trailing widget) above its content,
+/// in the cart's look (see [AccentStripCard]). Without a [title] (under a
+/// section header that already names it) the card shows only its content.
 class PartnerSectionCard extends StatelessWidget {
   final String? title;
   final IconData? icon;
   final Widget? trailing;
   final Widget child;
 
-  const PartnerSectionCard({super.key, this.title, this.icon, this.trailing, required this.child});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const PartnerSectionCard({
+    super.key,
+    this.title,
+    this.icon,
+    this.trailing,
+    required this.child,
+    this.accentColor = primaryOrange,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
-      decoration: DashboardCardDecoration.of(context, radius: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null) ...[
-            Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 18.sp, color: primaryOrange),
-                  UIHelper.horizontalSpace(8.w),
-                ],
-                Expanded(
-                  child: Text(
-                    title!,
-                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
+      child: AccentStripCard(
+        accentColor: accentColor,
+        radius: 18,
+        padding: EdgeInsets.all(16.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18.sp, color: primaryOrange),
+                    UIHelper.horizontalSpace(8.w),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title!,
+                      style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
+                    ),
                   ),
-                ),
-                ?trailing,
-              ],
-            ),
-            UIHelper.verticalSpace(12.h),
+                  ?trailing,
+                ],
+              ),
+              UIHelper.verticalSpace(12.h),
+            ],
+            child,
           ],
-          child,
-        ],
+        ),
       ),
     );
   }

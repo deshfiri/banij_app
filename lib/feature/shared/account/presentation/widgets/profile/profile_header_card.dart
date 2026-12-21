@@ -6,13 +6,14 @@ import '../../../../../../common_widget/hero_style.dart';
 import '../../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../dashboard/presentation/widgets/accent_strip_card.dart';
 import 'profile_avatar.dart';
 import 'profile_format.dart';
 import 'profile_photo_sheet.dart';
 
-/// Top of the profile: orange cover band, the photo (camera badge to change
-/// it) overlapping it, name, email, status / role chips and "Edit profile".
+/// Top of the profile, in a strip card ([AccentStripCard]): orange cover
+/// band, the photo (camera badge to change it) overlapping it, name, email,
+/// status / role chips and "Edit profile".
 class ProfileHeaderCard extends StatelessWidget {
   final String? name;
   final String? email;
@@ -29,66 +30,72 @@ class ProfileHeaderCard extends StatelessWidget {
     this.roles = const [],
   });
 
+  static const double _radius = 22;
+
   @override
   Widget build(BuildContext context) {
     final coverHeight = 76.h;
     const avatarSize = 96.0;
     final hasStatus = status != null && status!.isNotEmpty;
 
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: DashboardCardDecoration.of(context, radius: 22),
-      child: Stack(
-        // Centres the column (a loose Stack would pin it to the left).
-        alignment: Alignment.topCenter,
-        children: [
-          _CoverBand(height: coverHeight),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, coverHeight - avatarSize.w / 2, 16.w, 18.h),
-            child: Column(
-              children: [
-                ProfileAvatar(name: name ?? '', size: avatarSize, onEditPhoto: () => ProfilePhotoSheet.show(context)),
-                UIHelper.verticalSpace(12.h),
-                Text(
-                  name ?? 'acc_not_set'.tr,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 19.sp,
-                    fontWeight: FontWeight.w900,
-                    color: AppColorsTheme.textMainColor(context),
-                  ),
-                ),
-                if (email != null) ...[
-                  UIHelper.verticalSpace(3.h),
+    return AccentStripCard(
+      radius: _radius,
+      padding: EdgeInsets.zero,
+      // The cover band is cut just inside the card's border.
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular((_radius - 1).r),
+        child: Stack(
+          // Centres the column (a loose Stack would pin it to the left).
+          alignment: Alignment.topCenter,
+          children: [
+            _CoverBand(height: coverHeight),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, coverHeight - avatarSize.w / 2, 16.w, 18.h),
+              child: Column(
+                children: [
+                  ProfileAvatar(name: name ?? '', size: avatarSize, onEditPhoto: () => ProfilePhotoSheet.show(context)),
+                  UIHelper.verticalSpace(12.h),
                   Text(
-                    email!,
+                    name ?? 'acc_not_set'.tr,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.5.sp, color: AppColorsTheme.textMutedColor(context)),
+                    style: TextStyle(
+                      fontSize: 19.sp,
+                      fontWeight: FontWeight.w900,
+                      color: AppColorsTheme.textMainColor(context),
+                    ),
                   ),
+                  if (email != null) ...[
+                    UIHelper.verticalSpace(3.h),
+                    Text(
+                      email!,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5.sp, color: AppColorsTheme.textMutedColor(context)),
+                    ),
+                  ],
+                  if (hasStatus || roles.isNotEmpty) ...[
+                    UIHelper.verticalSpace(12.h),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6.w,
+                      runSpacing: 6.h,
+                      children: [
+                        if (hasStatus)
+                          ToneBadge(label: profileHumanize(status!.toLowerCase().tr), tone: profileTone(status)),
+                        for (final role in roles) _RoleChip(label: role),
+                      ],
+                    ),
+                  ],
+                  UIHelper.verticalSpace(16.h),
+                  _EditProfileButton(onTap: onEdit),
                 ],
-                if (hasStatus || roles.isNotEmpty) ...[
-                  UIHelper.verticalSpace(12.h),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 6.w,
-                    runSpacing: 6.h,
-                    children: [
-                      if (hasStatus)
-                        ToneBadge(label: profileHumanize(status!.toLowerCase().tr), tone: profileTone(status)),
-                      for (final role in roles) _RoleChip(label: role),
-                    ],
-                  ),
-                ],
-                UIHelper.verticalSpace(16.h),
-                _EditProfileButton(onTap: onEdit),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

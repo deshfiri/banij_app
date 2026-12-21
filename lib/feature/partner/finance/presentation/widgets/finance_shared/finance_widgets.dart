@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// Building blocks shared by the finance sub-screens (wallet, withdrawals,
 /// payout methods) and their bottom sheets.
@@ -137,7 +138,8 @@ class FinancePrimaryButton extends StatelessWidget {
   }
 }
 
-/// Bordered card with a large muted icon, title and subtitle.
+/// Card with a large muted icon, title and subtitle, and a quiet slate
+/// strip down its left side (see [AccentStripCard]).
 class FinanceEmptyCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -154,13 +156,9 @@ class FinanceEmptyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.neutralOf(context),
       padding: EdgeInsets.all(padding.w),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColorsTheme.borderColor(context)),
-      ),
       child: Center(
         child: Column(
           children: [
@@ -183,7 +181,8 @@ class FinanceEmptyCard extends StatelessWidget {
   }
 }
 
-/// List row card: tinted circle icon, title + subtitle, and a trailing widget.
+/// List row card (see [AccentStripCard]): tinted circle icon, title +
+/// subtitle, and a trailing widget.
 class FinanceListCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -191,7 +190,9 @@ class FinanceListCard extends StatelessWidget {
   final String subtitle;
   final double subtitleSize;
   final Widget trailing;
-  final Color? borderColor;
+
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
 
   const FinanceListCard({
     super.key,
@@ -201,7 +202,7 @@ class FinanceListCard extends StatelessWidget {
     required this.subtitle,
     required this.subtitleSize,
     required this.trailing,
-    this.borderColor,
+    this.accentColor = primaryOrange,
   });
 
   /// Standard bold 13.5sp title text.
@@ -212,14 +213,11 @@ class FinanceListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AccentStripCard(
+      accentColor: accentColor,
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: borderColor ?? AppColorsTheme.borderColor(context)),
-      ),
+      radius: 14,
       child: Row(
         children: [
           Container(

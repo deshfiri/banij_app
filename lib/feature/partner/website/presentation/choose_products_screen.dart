@@ -8,6 +8,7 @@ import '../../../../common_widget/empty_state_widget.dart';
 import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/toast.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../data/partner_website_api.dart';
 import '../model/partner_website_models.dart';
 import 'controllers/choose_products_controller.dart';
@@ -198,6 +199,7 @@ class _ChooseListState extends State<_ChooseList> {
           product: product,
           state: c.stateOf(product.slug),
           onAdd: () => widget.onAdd(product),
+          accentColor: AccentStripCard.accentAt(index),
         );
       },
     );

@@ -7,7 +7,7 @@ import '../../../../../../helpers/all_routes.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/order_model.dart';
 import '../../../../../../common_widget/payment_status_badge.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'order_status_style.dart';
 
 /// Order card in the orders list: number, date, status pill, total, and the
@@ -65,107 +65,90 @@ class OrderItemCard extends StatelessWidget {
         order.placedBy ??
         'Customer'.tr;
     final muted = AppColorsTheme.textMutedColor(context);
-    final radius = BorderRadius.circular(18.r);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: 14.h),
-      child: DecoratedBox(
-        decoration: DashboardCardDecoration.home(context, radius: 18),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => _openDetail(context),
-              child: Container(
-                // Status accent down the left edge.
-                decoration: BoxDecoration(
-                  border: Border(
-                    left: BorderSide(color: statusStyle.foreground, width: 4.w),
+    return AccentStripCard(
+      // The strip shows the order's status colour.
+      accentColor: statusStyle.foreground,
+      margin: EdgeInsets.only(bottom: 14.h),
+      padding: EdgeInsets.fromLTRB(12.w, 14.h, 14.w, 14.h),
+      radius: 18,
+      onTap: () => _openDetail(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const _OrderBadge(),
+              UIHelper.horizontalSpace(10.w),
+              Expanded(
+                child: Text(
+                  orderId,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.1,
+                    color: AppColorsTheme.textMainColor(context),
                   ),
                 ),
-                padding: EdgeInsets.fromLTRB(12.w, 14.h, 14.w, 14.h),
+              ),
+              UIHelper.horizontalSpace(8.w),
+              // Capped so a long status never pushes out the number.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 140.w),
+                child: OrderStatusPill(status: status),
+              ),
+            ],
+          ),
+          UIHelper.verticalSpace(12.h),
+          _CustomerRow(
+            name: clientName,
+            date: date,
+            paymentState: order.paymentState,
+          ),
+          UIHelper.verticalSpace(12.h),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        const _OrderBadge(),
-                        UIHelper.horizontalSpace(10.w),
-                        Expanded(
-                          child: Text(
-                            orderId,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.5.sp,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.1,
-                              color: AppColorsTheme.textMainColor(context),
-                            ),
-                          ),
-                        ),
-                        UIHelper.horizontalSpace(8.w),
-                        // Capped so a long status never pushes out the number.
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: 140.w),
-                          child: OrderStatusPill(status: status),
-                        ),
-                      ],
+                    Text(
+                      'Total Amount'.tr,
+                      style: TextStyle(
+                        fontSize: 10.5.sp,
+                        color: muted,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    UIHelper.verticalSpace(12.h),
-                    _CustomerRow(
-                      name: clientName,
-                      date: date,
-                      paymentState: order.paymentState,
-                    ),
-                    UIHelper.verticalSpace(12.h),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Total Amount'.tr,
-                                style: TextStyle(
-                                  fontSize: 10.5.sp,
-                                  color: muted,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              UIHelper.verticalSpace(2.h),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  _displayTotal(currency),
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: 17.sp,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.3,
-                                    color: primaryOrange,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                    UIHelper.verticalSpace(2.h),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _displayTotal(currency),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.3,
+                          color: primaryOrange,
                         ),
-                        if (canCancel) ...[
-                          _CancelButton(onTap: _cancel),
-                          UIHelper.horizontalSpace(8.w),
-                        ],
-                        _ViewOrderButton(onTap: () => _openDetail(context)),
-                      ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
+              if (canCancel) ...[
+                _CancelButton(onTap: _cancel),
+                UIHelper.horizontalSpace(8.w),
+              ],
+              _ViewOrderButton(onTap: () => _openDetail(context)),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }

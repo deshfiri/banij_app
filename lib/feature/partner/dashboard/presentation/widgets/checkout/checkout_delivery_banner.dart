@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../../../../providers/dashboard_provider.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'checkout_ui.dart';
 
 /// Delivery section: guaranteed dispatch, refund guarantee, shipping fee, incoterm.
@@ -28,6 +29,7 @@ class CheckoutDeliveryBanner extends StatelessWidget {
     return CheckoutSectionCard(
       title: 'Delivery'.tr,
       icon: Icons.local_shipping_outlined,
+      accentColor: AccentStripCard.accentAt(1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -72,6 +74,7 @@ class CheckoutDeliveryBanner extends StatelessWidget {
             decoration: BoxDecoration(
               color: isDark ? AppColorsTheme.innerCardBg(context) : lightBackground,
               borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: AppColorsTheme.borderColor(context)),
             ),
             child: Row(
               children: [

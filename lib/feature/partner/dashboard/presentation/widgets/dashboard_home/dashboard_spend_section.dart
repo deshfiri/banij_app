@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/dashboard_spend_summary.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import 'dashboard_empty_notice.dart';
 import 'dashboard_spend_breakdown.dart';
@@ -30,9 +30,9 @@ class DashboardSpendSection extends StatelessWidget {
         children: [
           DashboardSectionHeader(title: 'dash_spending_title'.tr, actionLabel: 'Receipts'.tr, onAction: onReceipts),
           UIHelper.verticalSpace(10.h),
-          Container(
+          AccentStripCard(
+            radius: 22,
             padding: EdgeInsets.all(16.w),
-            decoration: DashboardCardDecoration.home(context, radius: 22),
             child: summary.hasSpend || summary.points.isNotEmpty ? _SpendContent(summary: summary) : const _NoSpend(),
           ),
         ],

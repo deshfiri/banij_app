@@ -17,7 +17,7 @@ class BusinessHeroHeader extends StatelessWidget {
     return TabHeroHeader(
       title: 'business'.tr,
       subtitle: 'business_subtitle'.tr,
-      icon: Icons.business_center_rounded,
+      icon: Icons.business_center_outlined,
       trailing: HeroCountPill(label: 'Workspace'.tr),
       onOpenDrawer: onOpenDrawer,
       onProfile: onProfileTap,

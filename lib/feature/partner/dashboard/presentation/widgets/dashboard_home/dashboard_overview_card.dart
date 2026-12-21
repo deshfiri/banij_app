@@ -9,6 +9,7 @@ import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/dashboard_order_stages.dart';
 import '../../../model/dashboard_spend_summary.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
 import '../../../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import 'dashboard_motion.dart';
@@ -83,47 +84,32 @@ class _AnimatedCard extends StatelessWidget {
       opacity: rise,
       child: Transform.translate(
         offset: Offset(0, 18.h * (1 - rise)),
-        // The shadow sits outside the Material: ink decorations are clipped
-        // to the card's own bounds, which would cut it off.
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DashboardCardDecoration.homeRadius.r),
-            boxShadow: DashboardCardDecoration.homeShadow(context),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Ink(
-              decoration: DashboardCardDecoration.home(context).copyWith(boxShadow: const []),
-              child: InkWell(
-                onTap: onDetails,
-                borderRadius: BorderRadius.circular(DashboardCardDecoration.homeRadius.r),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 14.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _SpendRow(spend: spend, t: t),
-                      if (orders != null) ...[
-                        UIHelper.verticalSpace(14.h),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6),
-                        ),
-                        UIHelper.verticalSpace(12.h),
-                        Opacity(
-                          opacity: ordersIn,
-                          child: Transform.translate(
-                            offset: Offset(0, 10.h * (1 - ordersIn)),
-                            child: _OrdersRow(orders: orders, count: motionStep(t, 0.55, 1)),
-                          ),
-                        ),
-                      ],
-                    ],
+        child: AccentStripCard(
+          accentColor: AccentStripCard.neutralOf(context),
+          radius: DashboardCardDecoration.homeRadius,
+          padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 14.w),
+          onTap: onDetails,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SpendRow(spend: spend, t: t),
+              if (orders != null) ...[
+                UIHelper.verticalSpace(14.h),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6),
+                ),
+                UIHelper.verticalSpace(12.h),
+                Opacity(
+                  opacity: ordersIn,
+                  child: Transform.translate(
+                    offset: Offset(0, 10.h * (1 - ordersIn)),
+                    child: _OrdersRow(orders: orders, count: motionStep(t, 0.55, 1)),
                   ),
                 ),
-              ),
-            ),
+              ],
+            ],
           ),
         ),
       ),

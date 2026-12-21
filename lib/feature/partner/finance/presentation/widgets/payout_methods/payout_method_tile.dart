@@ -7,7 +7,7 @@ import '../finance_shared/finance_widgets.dart';
 
 /// A saved payout method row with an Edit / Archive menu.
 ///
-/// [isDefault] adds the orange border + "Default" badge (local list only);
+/// [isDefault] gives an orange strip + "Default" badge (local list only);
 /// [titleInRow] keeps the local list's title-row layout; [redArchiveLabel]
 /// colours the "Archive" text red (API list only) — all as before.
 class PayoutMethodTile extends StatelessWidget {
@@ -20,6 +20,10 @@ class PayoutMethodTile extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onArchive;
 
+  /// Colour of the strip down the card's left side (orange when
+  /// [isDefault]).
+  final Color accentColor;
+
   const PayoutMethodTile({
     super.key,
     required this.icon,
@@ -30,6 +34,7 @@ class PayoutMethodTile extends StatelessWidget {
     this.isDefault = false,
     this.titleInRow = false,
     this.redArchiveLabel = false,
+    this.accentColor = primaryOrange,
   });
 
   @override
@@ -39,7 +44,7 @@ class PayoutMethodTile extends StatelessWidget {
     return FinanceListCard(
       icon: icon,
       iconColor: primaryOrange,
-      borderColor: isDefault ? primaryOrange : null,
+      accentColor: isDefault ? primaryOrange : accentColor,
       title: titleInRow
           ? Row(
               children: [

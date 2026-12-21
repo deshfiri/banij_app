@@ -10,6 +10,7 @@ import '../../../../partner/dashboard/presentation/all_modules_screen.dart';
 import '../../../../partner/dashboard/presentation/orders_screen.dart';
 import '../../../../partner/dashboard/presentation/products_screen.dart';
 import '../../../../partner/dashboard/presentation/website_screen.dart';
+import 'accent_strip_card.dart';
 import 'dashboard_card_decoration.dart';
 
 /// "Quick Access" header plus the Products / Orders / Finance / My Website
@@ -55,9 +56,9 @@ class QuickAccessSectionWidget extends StatelessWidget {
             onAction: () => AllModulesScreen.open(context),
           ),
           UIHelper.verticalSpace(5.h),
-          Container(
+          AccentStripCard(
+            radius: DashboardCardDecoration.homeRadius,
             padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
-            decoration: DashboardCardDecoration.home(context),
             child: Row(
               children: [
                 for (final tile in tiles)

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/website_order_models.dart';
 import '../partner_ui.dart';
 
@@ -19,6 +20,7 @@ class OrderActivityCard extends StatelessWidget {
     final muted = AppColorsTheme.textMutedColor(context);
 
     return PartnerSectionCard(
+      accentColor: AccentStripCard.neutralOf(context),
       child: Column(
         children: [
           for (var i = 0; i < events.length; i++)

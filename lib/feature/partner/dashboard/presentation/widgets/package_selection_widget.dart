@@ -12,7 +12,7 @@ import '../../../../../helpers/ui_helpers.dart';
 import '../../../../../providers/dashboard_provider.dart';
 import '../../../package/model/package_model.dart';
 import '../../model/onboarding_model.dart';
-import '../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// Account setup step 4: pick a package, then pay its activation. Continue
 /// chooses it on the server (`POST /packages/{slug}/select`) and opens the
@@ -137,7 +137,8 @@ class PackageSelectionWidget extends StatelessWidget {
   }
 }
 
-/// Selectable package card; selected = orange border + tinted surface.
+/// Selectable package card; selected = orange strip down its left side,
+/// otherwise a quiet slate one.
 class _PackageCard extends StatelessWidget {
   final String name;
   final String priceText;
@@ -168,130 +169,106 @@ class _PackageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final base = DashboardCardDecoration.of(context);
-    final decoration = isSelected
-        ? base.copyWith(
-            color: isDark ? AppColorsTheme.cardBg(context) : lightBackground,
-            border: Border.all(color: primaryOrange, width: 2.w),
-            boxShadow: [
-              BoxShadow(color: primaryOrange.withValues(alpha: 0.18), blurRadius: 14.r, offset: const Offset(0, 5)),
-            ],
-          )
-        : base;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: 14.h),
-      // The decoration sits below the transparent Material so the ink splash
-      // is painted on top of the card surface instead of hidden behind it.
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: decoration,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(20.r),
-            child: Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+    return AccentStripCard(
+      accentColor: isSelected ? primaryOrange : AccentStripCard.neutralOf(context),
+      margin: EdgeInsets.only(bottom: 14.h),
+      radius: 20,
+      padding: EdgeInsets.all(16.w),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                color: isSelected ? primaryOrange : AppColorsTheme.textMutedColor(context),
+                size: 20.sp,
+              ),
+              UIHelper.horizontalSpace(10.w),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w900,
+                    color: AppColorsTheme.textMainColor(context),
+                  ),
+                ),
+              ),
+              if (isPopular)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [primaryOrange, secondaryOrange]),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
-                        color: isSelected ? primaryOrange : AppColorsTheme.textMutedColor(context),
-                        size: 20.sp,
+                      Icon(Icons.star_rounded, size: 11.sp, color: Colors.white),
+                      UIHelper.horizontalSpace(3.w),
+                      Text(
+                        'MOST POPULAR'.tr,
+                        style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
-                      UIHelper.horizontalSpace(10.w),
-                      Expanded(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15.5.sp,
-                            fontWeight: FontWeight.w900,
-                            color: AppColorsTheme.textMainColor(context),
-                          ),
-                        ),
-                      ),
-                      if (isPopular)
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [primaryOrange, secondaryOrange]),
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.star_rounded, size: 11.sp, color: Colors.white),
-                              UIHelper.horizontalSpace(3.w),
-                              Text(
-                                'MOST POPULAR'.tr,
-                                style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.w900, color: Colors.white),
-                              ),
-                            ],
-                          ),
-                        ),
                     ],
                   ),
-                  UIHelper.verticalSpace(10.h),
-                  Text(priceText, style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w900, color: primaryOrange)),
-                  if (payableText != null) ...[
-                    UIHelper.verticalSpace(2.h),
-                    Text(
-                      'Activation today: @amount'.trParams({'amount': payableText!}),
-                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700, color: AppColorsTheme.textMainColor(context)),
-                    ),
-                  ],
-                  if (note != null) ...[
-                    UIHelper.verticalSpace(4.h),
-                    Text(
-                      note!,
-                      style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: warningYellow),
-                    ),
-                  ],
-                  if (description != null && description!.isNotEmpty) ...[
-                    UIHelper.verticalSpace(4.h),
-                    Text(
-                      description!,
-                      style: TextStyle(fontSize: 12.5.sp, color: AppColorsTheme.textMutedColor(context)),
-                    ),
-                  ],
-                  if (features.isNotEmpty) ...[
-                    UIHelper.verticalSpace(10.h),
-                    Divider(color: AppColorsTheme.borderColor(context), height: 1),
-                    UIHelper.verticalSpace(10.h),
-                    for (final feature in features)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: 6.h),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.check_circle_rounded, size: 16.sp, color: successGreen),
-                            UIHelper.horizontalSpace(8.w),
-                            Expanded(
-                              child: Text(
-                                feature,
-                                style: TextStyle(
-                                  fontSize: 12.5.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColorsTheme.textMainColor(context),
-                                ),
-                              ),
-                            ),
-                          ],
+                ),
+            ],
+          ),
+          UIHelper.verticalSpace(10.h),
+          Text(priceText, style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w900, color: primaryOrange)),
+          if (payableText != null) ...[
+            UIHelper.verticalSpace(2.h),
+            Text(
+              'Activation today: @amount'.trParams({'amount': payableText!}),
+              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700, color: AppColorsTheme.textMainColor(context)),
+            ),
+          ],
+          if (note != null) ...[
+            UIHelper.verticalSpace(4.h),
+            Text(
+              note!,
+              style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: warningYellow),
+            ),
+          ],
+          if (description != null && description!.isNotEmpty) ...[
+            UIHelper.verticalSpace(4.h),
+            Text(
+              description!,
+              style: TextStyle(fontSize: 12.5.sp, color: AppColorsTheme.textMutedColor(context)),
+            ),
+          ],
+          if (features.isNotEmpty) ...[
+            UIHelper.verticalSpace(10.h),
+            Divider(color: AppColorsTheme.borderColor(context), height: 1),
+            UIHelper.verticalSpace(10.h),
+            for (final feature in features)
+              Padding(
+                padding: EdgeInsets.only(bottom: 6.h),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.check_circle_rounded, size: 16.sp, color: successGreen),
+                    UIHelper.horizontalSpace(8.w),
+                    Expanded(
+                      child: Text(
+                        feature,
+                        style: TextStyle(
+                          fontSize: 12.5.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColorsTheme.textMainColor(context),
                         ),
                       ),
+                    ),
                   ],
-                ],
+                ),
               ),
-            ),
-          ),
-        ),
+          ],
+        ],
       ),
     );
   }

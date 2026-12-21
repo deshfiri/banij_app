@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../partner_ui.dart';
 import '../website_orders/order_ui.dart';
 
@@ -41,9 +41,10 @@ class IntegrationOverviewCard extends StatelessWidget {
     final muted = AppColorsTheme.textMutedColor(context);
     final border = AppColorsTheme.borderColor(context);
 
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(0),
+      radius: 20,
       padding: EdgeInsets.all(16.w),
-      decoration: DashboardCardDecoration.of(context, radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

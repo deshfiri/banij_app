@@ -9,6 +9,7 @@ import '../../../../../../helpers/all_routes.dart';
 import '../../../../../../providers/dashboard_provider.dart';
 import '../../../../../../providers/packages_provider.dart';
 import '../../../../../../providers/subscription_provider.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/package_model.dart';
 import '../subscription/subscription_states.dart';
 import 'package_plan_card.dart';
@@ -172,12 +173,13 @@ class _PackagePlansListState extends State<PackagePlansList> {
           _PlansHeading(count: plans.length),
           UIHelper.verticalSpace(12.h),
         ],
-        for (final pkg in plans) ...[
+        for (final (i, pkg) in plans.indexed) ...[
           PackagePlanCard(
             package: pkg,
             isCurrent: _isCurrent(pkg, data, currentName),
             isSelecting: provider.selectingSlug == pkg.slug,
             isDisabled: provider.isSelecting,
+            accentColor: AccentStripCard.accentAt(i),
             onChoose: () => _choose(pkg, _isCurrent(pkg, data, currentName)),
           ),
           UIHelper.verticalSpace(14.h),

@@ -3,13 +3,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
-/// Invoice / receipt card: coloured left edge, number + status badge, a
-/// detail box (title + meta row), amount and a preview/details button.
+/// Invoice / receipt card (see [AccentStripCard]): a strip down its left
+/// side in the status colour, number + status badge, a detail box (title +
+/// meta row), amount and a preview/details button.
 ///
 /// The small differences between the original invoice and receipt cards
-/// (badge padding/radius, shadow offset, label size, spacing, colours) are
-/// parameters so both render exactly as before.
+/// (badge padding/radius, label size, spacing, colours) are parameters so
+/// both render exactly as before.
 class FinanceDocumentCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -18,7 +20,6 @@ class FinanceDocumentCard extends StatelessWidget {
   final Color statusColor;
   final double badgeHorizontalPadding;
   final double badgeRadius;
-  final double shadowOffsetY;
   final String detailTitle;
   final double detailGap;
   final Widget detailMeta;
@@ -39,7 +40,6 @@ class FinanceDocumentCard extends StatelessWidget {
     required this.statusColor,
     required this.badgeHorizontalPadding,
     required this.badgeRadius,
-    required this.shadowOffsetY,
     required this.detailTitle,
     required this.detailGap,
     required this.detailMeta,
@@ -54,51 +54,21 @@ class FinanceDocumentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
+    return AccentStripCard(
+      accentColor: statusColor,
       margin: EdgeInsets.only(bottom: 10.h),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: AppColorsTheme.borderColor(context),
-          width: 0.8.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.03),
-            blurRadius: 8.r,
-            offset: Offset(0, shadowOffsetY),
-          ),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+      radius: 14,
+      onTap: onCardTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(context),
+          UIHelper.verticalSpace(8.h),
+          _buildDetailBox(context),
+          UIHelper.verticalSpace(8.h),
+          _buildFooter(context),
         ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14.r),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onCardTap,
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(color: statusColor, width: 4.w),
-                ),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(context),
-                  UIHelper.verticalSpace(8.h),
-                  _buildDetailBox(context),
-                  UIHelper.verticalSpace(8.h),
-                  _buildFooter(context),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../data/partner_website_api.dart';
 import '../model/partner_website_models.dart';
 import '../model/website_integration_models.dart';
@@ -132,6 +133,7 @@ class _IntegrationView extends StatelessWidget {
           SettingsSection(
             icon: Icons.key_rounded,
             color: primaryOrange,
+            accentColor: AccentStripCard.accentAt(1),
             title: 'Credentials'.tr,
             subtitle:
                 'Banij administration issues, rotates and revokes these credentials and configures your storefront with them. Contact support if one needs to change.'
@@ -142,6 +144,7 @@ class _IntegrationView extends StatelessWidget {
           SettingsSection(
             icon: Icons.webhook_rounded,
             color: infoBlue,
+            accentColor: AccentStripCard.accentAt(1),
             title: 'Webhook'.tr,
             subtitle:
                 'Where the ERP tells your storefront that products, prices or stock changed. One HTTPS address per website; every delivery is signed.'
@@ -163,6 +166,7 @@ class _IntegrationView extends StatelessWidget {
           SettingsSection(
             icon: Icons.sync_problem_rounded,
             color: integration.failures.isEmpty ? successGreen : errorRed,
+            accentColor: integration.failures.isEmpty ? AccentStripCard.neutralOf(context) : errorRed,
             title: integration.failures.isEmpty
                 ? 'Failed synchronisation'.tr
                 : '${'Failed synchronisation'.tr} (${integration.failures.length})',
@@ -177,6 +181,7 @@ class _IntegrationView extends StatelessWidget {
           SettingsSection(
             icon: Icons.outbox_rounded,
             color: const Color(0xFF8B5CF6),
+            accentColor: AccentStripCard.neutralOf(context),
             title: 'Recent deliveries'.tr,
             subtitle: 'What was sent to your storefront, newest first.'.tr,
             child: IntegrationDeliveriesView(deliveries: integration.deliveries),
@@ -185,6 +190,7 @@ class _IntegrationView extends StatelessWidget {
           SettingsSection(
             icon: Icons.swap_vert_rounded,
             color: const Color(0xFF0EA5E9),
+            accentColor: AccentStripCard.neutralOf(context),
             title: 'Recent calls'.tr,
             subtitle: 'The last calls your storefront made, as they were answered. Quote the request identifier when you contact support.'.tr,
             child: IntegrationCallsView(calls: integration.recentCalls, onCopy: actions.copy),

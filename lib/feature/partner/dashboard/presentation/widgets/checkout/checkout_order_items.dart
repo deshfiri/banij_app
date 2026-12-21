@@ -9,7 +9,6 @@ import '../../../../../../helpers/toast.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../../../../providers/dashboard_provider.dart';
 import '../../../model/wholesale_cart_model.dart';
-import 'checkout_ui.dart';
 
 /// Rounded product image with an orange placeholder when the URL fails.
 class _ProductImage extends StatelessWidget {
@@ -22,12 +21,16 @@ class _ProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12.r),
-      child: Container(
-        width: size,
-        height: size,
-        color: primaryOrange.withValues(alpha: isDark ? 0.14 : 0.08),
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: isDark ? AppColorsTheme.cardBg(context) : lightSurface,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: AppColorsTheme.borderColor(context)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11.r),
         child: url.isEmpty
             ? Center(
                 child: Icon(
@@ -68,10 +71,11 @@ class CheckoutCartLineTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColorsTheme.innerCardBg(context) : lightBackground,
         borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColorsTheme.borderColor(context)),
       ),
       child: Row(
         children: [
-          _ProductImage(url: line.product?.image?.url ?? '', size: 54.w),
+          _ProductImage(url: line.product?.image?.url ?? '', size: 56.w),
           UIHelper.horizontalSpace(12.w),
           Expanded(
             child: Column(
@@ -87,12 +91,21 @@ class CheckoutCartLineTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                UIHelper.verticalSpace(3.h),
-                Text(
-                  '${line.quantity ?? 1} × ${line.unitPrice?.formatted ?? ''}',
-                  style: TextStyle(
-                    fontSize: 11.5.sp,
-                    color: AppColorsTheme.textMutedColor(context),
+                UIHelper.verticalSpace(5.h),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                  decoration: BoxDecoration(
+                    color: AppColorsTheme.cardBg(context),
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(color: AppColorsTheme.borderColor(context)),
+                  ),
+                  child: Text(
+                    '${line.quantity ?? 1} × ${line.unitPrice?.formatted ?? ''}',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorsTheme.textMutedColor(context),
+                    ),
                   ),
                 ),
               ],
@@ -272,37 +285,57 @@ class _QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget stepButton(IconData icon, VoidCallback onTap) => CheckoutPillButton(
-      onTap: onTap,
-      shape: BoxShape.circle,
-      padding: EdgeInsets.all(6.w),
-      child: Icon(icon, size: 16.sp, color: Colors.white),
-    );
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        stepButton(
-          Icons.remove_rounded,
-          () => context.read<DashboardProvider>().decrementOrderQuantity(),
-        ),
-        SizedBox(
-          width: 40.w,
-          child: Text(
-            '$quantity',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w900,
-              color: AppColorsTheme.textMainColor(context),
-            ),
+    Widget stepButton(IconData icon, VoidCallback onTap, {bool filled = false}) {
+      final radius = BorderRadius.circular(9.r);
+      return Material(
+        color: filled ? primaryOrange : AppColorsTheme.cardBg(context),
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: SizedBox(
+            width: 30.w,
+            height: double.infinity,
+            child: Icon(icon, size: 16.sp, color: filled ? Colors.white : AppColorsTheme.textMainColor(context)),
           ),
         ),
-        stepButton(
-          Icons.add_rounded,
-          () => context.read<DashboardProvider>().incrementOrderQuantity(),
-        ),
-      ],
+      );
+    }
+
+    return Container(
+      height: 36.h,
+      padding: EdgeInsets.all(3.w),
+      decoration: BoxDecoration(
+        color: AppColorsTheme.innerCardBg(context),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: AppColorsTheme.borderColor(context)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          stepButton(
+            Icons.remove_rounded,
+            () => context.read<DashboardProvider>().decrementOrderQuantity(),
+          ),
+          SizedBox(
+            width: 40.w,
+            child: Text(
+              '$quantity',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w900,
+                color: AppColorsTheme.textMainColor(context),
+              ),
+            ),
+          ),
+          stepButton(
+            Icons.add_rounded,
+            () => context.read<DashboardProvider>().incrementOrderQuantity(),
+            filled: true,
+          ),
+        ],
+      ),
     );
   }
 }

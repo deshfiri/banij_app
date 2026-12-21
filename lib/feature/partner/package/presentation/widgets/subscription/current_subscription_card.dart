@@ -6,6 +6,7 @@ import '../../../../../../common_widget/accent_bar_card.dart';
 import '../../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/subscription_model.dart';
 import 'subscription_feature_list.dart';
 import 'subscription_format.dart';
@@ -54,8 +55,10 @@ class CurrentSubscriptionCard extends StatelessWidget {
         ),
         if (term.features.isNotEmpty) ...[
           UIHelper.verticalSpace(16.h),
-          AccentBarCard(
+          AccentStripCard(
+            accentColor: AccentStripCard.accentAt(1),
             padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 8.h),
+            radius: 18,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -289,8 +292,10 @@ class _PlanDetailsCard extends StatelessWidget {
     ].whereType<String>().join(' · ');
     final graceUntil = SubscriptionFormat.date(term.graceEndsAt);
 
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(0),
       padding: EdgeInsets.all(16.w),
+      radius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

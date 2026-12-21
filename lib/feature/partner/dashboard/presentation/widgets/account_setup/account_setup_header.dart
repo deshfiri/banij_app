@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../dynamic_step_indicator.dart';
 import '../../../../../../common_widget/hero_style.dart';
 
@@ -80,9 +80,10 @@ class AccountSetupHeader extends StatelessWidget {
                 ),
               ),
               UIHelper.verticalSpace(20.h),
-              Container(
+              AccentStripCard(
+                accentColor: AccentStripCard.neutralOf(context),
+                radius: 22,
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 16.h),
-                decoration: DashboardCardDecoration.of(context, radius: 22),
                 child: DynamicStepIndicator(currentStep: currentStep, isApproved: isApproved),
               ),
             ],

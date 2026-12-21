@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../model/partner_website_models.dart';
 import 'partner_ui.dart';
 
@@ -21,6 +21,9 @@ class WebsiteProductCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onRemove;
 
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
   const WebsiteProductCard({
     super.key,
     required this.product,
@@ -29,6 +32,7 @@ class WebsiteProductCard extends StatelessWidget {
     required this.onTogglePublished,
     required this.onEdit,
     required this.onRemove,
+    this.accentColor = primaryOrange,
   });
 
   @override
@@ -40,194 +44,177 @@ class WebsiteProductCard extends StatelessWidget {
       '${'Order'.tr} ${product.displayOrder}',
     ].join(' · ');
 
-    return Stack(
-      children: [
-        Container(
-          margin: EdgeInsets.only(bottom: 12.h),
-          padding: EdgeInsets.fromLTRB(18.w, 14.h, 14.w, 14.h),
-          decoration: DashboardCardDecoration.of(context, radius: 18),
-          child: Column(
+    return AccentStripCard(
+      accentColor: accentColor,
+      radius: 18,
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 14.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 76.w,
-                    height: 76.w,
-                    decoration: BoxDecoration(
-                      color: primaryOrange.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(13.r),
-                      border: Border.all(
-                        color: primaryOrange.withValues(alpha: 0.18),
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: _Thumb(url: product.imageUrl),
-                  ),
-                  UIHelper.horizontalSpace(10.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          product.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w800,
-                            height: 1.25,
-                            color: main,
-                          ),
-                        ),
-                        if (product.sku.isNotEmpty) ...[
-                          UIHelper.verticalSpace(2.h),
-                          Text(
-                            product.sku,
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: muted,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ],
-                        UIHelper.verticalSpace(6.h),
-                        Wrap(
-                          spacing: 6.w,
-                          runSpacing: 4.h,
-                          children: [
-                            PartnerStatusChip(
-                              label: product.statusLabel,
-                              status: product.status,
-                              icon: product.isPublished
-                                  ? Icons.check_circle_outline_rounded
-                                  : null,
-                            ),
-                            if (product.syncLabel != null)
-                              PartnerStatusChip(
-                                label: product.syncLabel!,
-                                status: product.syncStatus,
-                                icon: Icons.sync_rounded,
-                              ),
-                            if (product.isFeatured)
-                              PartnerStatusChip(
-                                label: 'Featured'.tr,
-                                status: 'published',
-                                icon: Icons.star_rounded,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  UIHelper.horizontalSpace(8.w),
-                  _Price(product: product),
-                ],
-              ),
-              if (product.syncError != null) ...[
-                UIHelper.verticalSpace(8.h),
-                Text(
-                  product.syncError!,
-                  style: TextStyle(fontSize: 11.sp, color: errorRed),
-                ),
-              ],
-              UIHelper.verticalSpace(10.h),
               Container(
-                padding: EdgeInsets.only(top: 10.h),
+                width: 76.w,
+                height: 76.w,
                 decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: AppColorsTheme.borderColor(context)),
+                  color: primaryOrange.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(13.r),
+                  border: Border.all(
+                    color: primaryOrange.withValues(alpha: 0.18),
                   ),
                 ),
+                alignment: Alignment.center,
+                child: _Thumb(url: product.imageUrl),
+              ),
+              UIHelper.horizontalSpace(10.w),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.category_outlined,
-                          size: 14.sp,
-                          color: muted,
-                        ),
-                        UIHelper.horizontalSpace(4.w),
-                        Expanded(
-                          child: Text(
-                            placement,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11.5.sp, color: muted),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w800,
+                        height: 1.25,
+                        color: main,
+                      ),
                     ),
-                    UIHelper.verticalSpace(8.h),
-                    Row(
+                    if (product.sku.isNotEmpty) ...[
+                      UIHelper.verticalSpace(2.h),
+                      Text(
+                        product.sku,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          color: muted,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ],
+                    UIHelper.verticalSpace(6.h),
+                    Wrap(
+                      spacing: 6.w,
+                      runSpacing: 4.h,
                       children: [
-                        Expanded(
-                          child: PartnerActionButton(
-                            label:
-                                (product.isPublished ? 'Unpublish' : 'Publish')
-                                    .tr,
-                            filled: !product.isPublished,
-                            busy: busy,
-                            onPressed: !product.isPublished && publishBlocked
-                                ? null
-                                : onTogglePublished,
+                        PartnerStatusChip(
+                          label: product.statusLabel,
+                          status: product.status,
+                          icon: product.isPublished
+                              ? Icons.check_circle_outline_rounded
+                              : null,
+                        ),
+                        if (product.syncLabel != null)
+                          PartnerStatusChip(
+                            label: product.syncLabel!,
+                            status: product.syncStatus,
+                            icon: Icons.sync_rounded,
                           ),
-                        ),
-                        UIHelper.horizontalSpace(6.w),
-                        PartnerActionButton(
-                          label: 'Edit'.tr,
-                          icon: Icons.edit_outlined,
-                          onPressed: busy ? null : onEdit,
-                        ),
-                        PopupMenuButton<String>(
-                          enabled: !busy,
-                          icon: Icon(Icons.more_vert_rounded, color: muted),
-                          onSelected: (_) => onRemove(),
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                              value: 'remove',
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: errorRed,
-                                  ),
-                                  UIHelper.horizontalSpace(8.w),
-                                  Text(
-                                    'Stop selling'.tr,
-                                    style: const TextStyle(color: errorRed),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                        if (product.isFeatured)
+                          PartnerStatusChip(
+                            label: 'Featured'.tr,
+                            status: 'published',
+                            icon: Icons.star_rounded,
+                          ),
                       ],
                     ),
                   ],
                 ),
               ),
+              UIHelper.horizontalSpace(8.w),
+              _Price(product: product),
             ],
           ),
-        ),
-        Positioned(
-          left: 0,
-          top: 18.h,
-          bottom: 30.h,
-          child: Container(
-            width: 5.w,
+          if (product.syncError != null) ...[
+            UIHelper.verticalSpace(8.h),
+            Text(
+              product.syncError!,
+              style: TextStyle(fontSize: 11.sp, color: errorRed),
+            ),
+          ],
+          UIHelper.verticalSpace(10.h),
+          Container(
+            padding: EdgeInsets.only(top: 10.h),
             decoration: BoxDecoration(
-              color: primaryOrange,
-              borderRadius: BorderRadius.horizontal(
-                right: Radius.circular(5.r),
+              border: Border(
+                top: BorderSide(color: AppColorsTheme.borderColor(context)),
               ),
             ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.category_outlined,
+                      size: 14.sp,
+                      color: muted,
+                    ),
+                    UIHelper.horizontalSpace(4.w),
+                    Expanded(
+                      child: Text(
+                        placement,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11.5.sp, color: muted),
+                      ),
+                    ),
+                  ],
+                ),
+                UIHelper.verticalSpace(8.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: PartnerActionButton(
+                        label:
+                            (product.isPublished ? 'Unpublish' : 'Publish')
+                                .tr,
+                        filled: !product.isPublished,
+                        busy: busy,
+                        onPressed: !product.isPublished && publishBlocked
+                            ? null
+                            : onTogglePublished,
+                      ),
+                    ),
+                    UIHelper.horizontalSpace(6.w),
+                    PartnerActionButton(
+                      label: 'Edit'.tr,
+                      icon: Icons.edit_outlined,
+                      onPressed: busy ? null : onEdit,
+                    ),
+                    PopupMenuButton<String>(
+                      enabled: !busy,
+                      icon: Icon(Icons.more_vert_rounded, color: muted),
+                      onSelected: (_) => onRemove(),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'remove',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.delete_outline_rounded,
+                                color: errorRed,
+                              ),
+                              UIHelper.horizontalSpace(8.w),
+                              Text(
+                                'Stop selling'.tr,
+                                style: const TextStyle(color: errorRed),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

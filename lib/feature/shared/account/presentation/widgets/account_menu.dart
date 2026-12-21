@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../common_widget/hero_page_header.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
+import '../../../dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
+import '../../../dashboard/presentation/widgets/quick_access_section_widget.dart';
 
 /// One row of an [AccountMenuGroup].
 class AccountMenuItem {
@@ -13,7 +15,6 @@ class AccountMenuItem {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final Color? color;
   final bool isDanger;
 
   const AccountMenuItem({
@@ -21,61 +22,48 @@ class AccountMenuItem {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.color,
     this.isDanger = false,
   });
 }
 
-/// Settings-style group: small caps heading, then a rounded card with
-/// divided rows (icon box, title, subtitle, chevron).
+/// Settings-style group: the dashboard's section header (orange bar +
+/// title), then the rows in a strip card ([AccentStripCard]) with dividers
+/// between them (icon circle, title, subtitle, chevron).
 class AccountMenuGroup extends StatelessWidget {
   final String? title;
   final List<AccountMenuItem> items;
 
-  const AccountMenuGroup({super.key, this.title, required this.items});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const AccountMenuGroup({super.key, this.title, required this.items, this.accentColor = primaryOrange});
+
+  static const double _radius = 18;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final border = AppColorsTheme.borderColor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (title != null)
-          Padding(
-            padding: EdgeInsets.only(left: 6.w, bottom: 8.h),
-            child: Text(
-              title!.toUpperCase(),
-              style: TextStyle(
-                fontSize: 10.5.sp,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.9,
-                color: AppColorsTheme.textMutedColor(context),
-              ),
-            ),
-          ),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColorsTheme.cardBg(context),
-            borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(color: border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.04),
-                blurRadius: 10.r,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+        if (title != null) ...[
+          DashboardSectionHeader(title: title!),
+          UIHelper.verticalSpace(10.h),
+        ],
+        AccentStripCard(
+          accentColor: accentColor,
+          radius: _radius,
+          padding: EdgeInsets.zero,
+          // Row ripples stay inside the card's rounded corners.
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(18.r),
+            borderRadius: BorderRadius.circular((_radius - 1).r),
             child: Material(
-              color: Colors.transparent,
+              type: MaterialType.transparency,
               child: Column(
                 children: [
                   for (var i = 0; i < items.length; i++) ...[
-                    if (i > 0) Divider(height: 1, thickness: 1, indent: 62.w, color: border),
+                    if (i > 0) Divider(height: 1, thickness: 1, indent: 64.w, color: border),
                     _AccountMenuTile(item: items[i]),
                   ],
                 ],
@@ -95,7 +83,7 @@ class _AccountMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = item.isDanger ? errorRed : (item.color ?? primaryOrange);
+    final accent = item.isDanger ? errorRed : primaryOrange;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return InkWell(
@@ -108,13 +96,13 @@ class _AccountMenuTile extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 36.w,
-              height: 36.w,
+              width: 38.w,
+              height: 38.w,
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: isDark ? 0.18 : 0.12),
-                borderRadius: BorderRadius.circular(11.r),
+                shape: BoxShape.circle,
               ),
-              child: Icon(item.icon, size: 18.sp, color: accent),
+              child: Icon(item.icon, size: 19.sp, color: accent),
             ),
             UIHelper.horizontalSpace(12.w),
             Expanded(

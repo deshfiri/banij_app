@@ -47,7 +47,6 @@ class InvoiceListCard extends StatelessWidget {
       statusColor: statusColor,
       badgeHorizontalPadding: 7,
       badgeRadius: 10,
-      shadowOffsetY: 2,
       detailTitle: invoice.displayPurpose,
       detailGap: 2,
       // Wraps: a long payment reference moves to its own line.
@@ -105,7 +104,6 @@ class ReceiptListCard extends StatelessWidget {
       statusColor: statusColor,
       badgeHorizontalPadding: 8,
       badgeRadius: 12,
-      shadowOffsetY: 3,
       detailTitle: receipt.displayGateway,
       detailGap: 3,
       detailMeta: Wrap(

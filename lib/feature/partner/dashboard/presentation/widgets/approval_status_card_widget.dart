@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
-import '../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// Account setup step 5: the review status badge and message. Coloured by
 /// the server's [tone]: amber while waiting, green when approved, red when
@@ -41,9 +41,10 @@ class ApprovalStatusCardWidget extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (color, icon) = _style(tone);
 
-    return Container(
+    return AccentStripCard(
+      accentColor: color,
+      radius: 22,
       padding: EdgeInsets.all(18.w),
-      decoration: DashboardCardDecoration.of(context, radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

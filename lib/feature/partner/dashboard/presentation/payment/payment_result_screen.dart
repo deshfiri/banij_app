@@ -9,6 +9,7 @@ import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../model/checkout_model.dart';
 import '../../model/payment_status.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// Outcome of a payment attempt, as decided by the backend.
 class PaymentResultData {
@@ -273,13 +274,10 @@ class _DetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(2),
+      radius: 18,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppColorsTheme.borderColor(context)),
-      ),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[

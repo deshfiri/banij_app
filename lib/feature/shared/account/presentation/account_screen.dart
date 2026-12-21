@@ -9,6 +9,7 @@ import '../../../../helpers/ui_helpers.dart';
 import '../../../../networks/api_access.dart';
 import '../../../../providers/account_provider.dart';
 import '../../../../providers/theme_provider.dart';
+import '../../dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../drawer/presentation/widgets/drawer/logout_confirmation_dialog.dart';
 import '../model/language_locale_model.dart';
 import '../model/security_model.dart';
@@ -34,65 +35,22 @@ class AccountScreenBody extends StatefulWidget {
   State<AccountScreenBody> createState() => _AccountScreenBodyState();
 }
 
-/// Section id (kept as the original strings), label key, description key,
-/// icon and accent colour.
+/// Section id (kept as the original strings), label key, description key
+/// and icon.
 class _AccountTab {
   final String id;
   final String labelKey;
   final String descKey;
   final IconData icon;
-  final Color color;
 
-  const _AccountTab(
-    this.id,
-    this.labelKey,
-    this.descKey,
-    this.icon,
-    this.color,
-  );
+  const _AccountTab(this.id, this.labelKey, this.descKey, this.icon);
 
-  static const profile = _AccountTab(
-    'Profile',
-    'profile',
-    'profile_desc',
-    Icons.person_outline_rounded,
-    primaryOrange,
-  );
-  static const security = _AccountTab(
-    'Security',
-    'security',
-    'security_desc',
-    Icons.shield_outlined,
-    Color(0xFF3B82F6),
-  );
-  static const package = _AccountTab(
-    'Package',
-    'package_tab',
-    'package_desc',
-    Icons.workspace_premium_outlined,
-    Color(0xFF8B5CF6),
-  );
-  static const invoices = _AccountTab(
-    'Invoices',
-    'invoices_tab',
-    'invoices_desc',
-    Icons.receipt_long_outlined,
-    Color(0xFF10B981),
-  );
-  static const receipts = _AccountTab(
-    'Receipts',
-    'receipts_tab',
-    'receipts_desc',
-    Icons.payments_outlined,
-    Color(0xFF14B8A6),
-  );
-  static const appearance = _AccountTab(
-    'Appearance',
-    'appearance_tab',
-    'appearance_desc',
-    Icons.palette_outlined,
-    Color(0xFFF59E0B),
-  );
+  static const profile = _AccountTab('Profile', 'profile', 'profile_desc', Icons.person_outline_rounded);
+  static const security = _AccountTab('Security', 'security', 'security_desc', Icons.shield_outlined);
+  static const package = _AccountTab('Package', 'package_tab', 'package_desc', Icons.workspace_premium_outlined);
+  static const invoices = _AccountTab('Invoices', 'invoices_tab', 'invoices_desc', Icons.receipt_long_outlined);
+  static const receipts = _AccountTab('Receipts', 'receipts_tab', 'receipts_desc', Icons.payments_outlined);
+  static const appearance = _AccountTab('Appearance', 'appearance_tab', 'appearance_desc', Icons.palette_outlined);
 
   static const List<_AccountTab> all = [
     profile,
@@ -283,7 +241,6 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
   Widget _buildMenu() {
     AccountMenuItem item(_AccountTab tab) => AccountMenuItem(
       icon: tab.icon,
-      color: tab.color,
       title: tab.labelKey.tr,
       subtitle: tab.descKey.tr,
       onTap: () => _openSection(tab),
@@ -298,6 +255,8 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
         UIHelper.verticalSpace(18.h),
         AccountMenuGroup(
           title: 'package_tab'.tr,
+          // Plan and billing: the teal used for money elsewhere.
+          accentColor: AccentStripCard.accentAt(2),
           items: [
             item(_AccountTab.package),
             item(_AccountTab.invoices),
@@ -307,10 +266,12 @@ class _AccountScreenBodyState extends State<AccountScreenBody> {
         UIHelper.verticalSpace(18.h),
         AccountMenuGroup(
           title: 'appearance_tab'.tr,
+          accentColor: AccentStripCard.accentAt(1),
           items: [item(_AccountTab.appearance)],
         ),
         UIHelper.verticalSpace(18.h),
         AccountMenuGroup(
+          accentColor: errorRed,
           items: [
             AccountMenuItem(
               icon: Icons.logout_rounded,

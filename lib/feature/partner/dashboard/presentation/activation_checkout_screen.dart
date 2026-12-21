@@ -16,6 +16,7 @@ import '../../../../providers/dashboard_provider.dart';
 import '../../../../providers/packages_provider.dart';
 import '../../../../providers/subscription_provider.dart';
 import '../../package/presentation/widgets/subscription/subscription_states.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../model/checkout_response_model.dart';
 import 'widgets/checkout/checkout_address_card.dart';
 import 'widgets/checkout/checkout_attention_card.dart';
@@ -227,6 +228,7 @@ class _QuoteCard extends StatelessWidget {
     return CheckoutSectionCard(
       title: 'Payment summary'.tr,
       icon: Icons.receipt_long_outlined,
+      accentColor: AccentStripCard.accentAt(2),
       child: Column(
         children: [
           for (final line in quote?.lineItems ?? const <CheckoutQuoteLine>[]) row(line.label, line.amount),

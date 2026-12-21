@@ -7,6 +7,7 @@ import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/toast.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/my_product_model.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../controllers/my_product_websites_controller.dart';
 import '../../website_screen.dart';
 import '../website/website_card.dart';
@@ -22,6 +23,7 @@ class SellOnWebsiteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProductSectionCard(
+      accentColor: AccentStripCard.accentAt(1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

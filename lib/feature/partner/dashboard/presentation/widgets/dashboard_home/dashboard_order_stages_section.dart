@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/dashboard_order_stages.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import 'dashboard_order_donut.dart';
 import 'dashboard_motion.dart';
@@ -35,9 +35,10 @@ class DashboardOrderStagesSection extends StatelessWidget {
         children: [
           DashboardSectionHeader(title: 'dash_orders_title'.tr, actionLabel: 'hub_all_orders'.tr, onAction: onOrders),
           UIHelper.verticalSpace(10.h),
-          Container(
+          AccentStripCard(
+            accentColor: AccentStripCard.neutralOf(context),
+            radius: 22,
             padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 6.h),
-            decoration: DashboardCardDecoration.home(context, radius: 22),
             child: orders.placed > 0 ? _animated(context) : const _NoOrders(),
           ),
         ],

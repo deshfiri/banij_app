@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/partner_website_models.dart';
 import '../../controllers/choose_products_controller.dart';
 import '../partner_ui.dart';
@@ -17,7 +17,16 @@ class CatalogueProductCard extends StatelessWidget {
   final ChooseState state;
   final VoidCallback onAdd;
 
-  const CatalogueProductCard({super.key, required this.product, required this.state, required this.onAdd});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const CatalogueProductCard({
+    super.key,
+    required this.product,
+    required this.state,
+    required this.onAdd,
+    this.accentColor = primaryOrange,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +40,11 @@ class CatalogueProductCard extends StatelessWidget {
       child: Icon(Icons.image_outlined, color: muted),
     );
 
-    return Container(
+    return AccentStripCard(
+      accentColor: accentColor,
+      radius: 16,
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.all(12.w),
-      decoration: DashboardCardDecoration.of(context, radius: 16),
       child: Row(
         children: [
           ClipRRect(

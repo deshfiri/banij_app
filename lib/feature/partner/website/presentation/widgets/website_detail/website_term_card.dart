@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/partner_website_models.dart';
 import '../partner_ui.dart';
 import 'website_overview_card.dart';
@@ -84,6 +85,7 @@ class WebsiteTermCard extends StatelessWidget {
     return PartnerSectionCard(
       title: title,
       icon: icon,
+      accentColor: AccentStripCard.accentAt(1),
       child: terms.isEmpty
           ? PartnerEmptyLine(emptyText)
           : Column(

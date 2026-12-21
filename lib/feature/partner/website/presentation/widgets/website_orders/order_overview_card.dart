@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/website_order_models.dart';
 import '../partner_ui.dart';
 import 'order_ui.dart';
@@ -31,8 +31,9 @@ class OrderOverviewCard extends StatelessWidget {
       (Icons.two_wheeler_rounded, 'Courier'.tr, order.courier),
     ].where((t) => t.$3 != null).toList();
 
-    return Container(
-      decoration: DashboardCardDecoration.of(context, radius: 20),
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(0),
+      radius: 20,
       padding: EdgeInsets.all(16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

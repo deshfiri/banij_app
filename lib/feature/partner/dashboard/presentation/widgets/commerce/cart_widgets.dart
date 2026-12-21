@@ -7,7 +7,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../../../shared/dashboard/presentation/widgets/checkout_shimmer.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 /// Cart row: image, title + delete, price and − qty + stepper, with a
 /// coloured rounded strip down its left side. Used for both server cart
@@ -21,7 +21,8 @@ class CartItemCard extends StatelessWidget {
   final VoidCallback onDecrement;
   final VoidCallback onIncrement;
 
-  /// Colour of the strip down the card's left side.
+  /// Colour of the strip down the card's left side
+  /// (see [AccentStripCard.accentAt]).
   final Color accentColor;
 
   const CartItemCard({
@@ -36,13 +37,6 @@ class CartItemCard extends StatelessWidget {
     this.accentColor = primaryOrange,
   });
 
-  /// Strip colours, taken in turn down the list: orange, light orange, teal.
-  static const List<Color> accents = [primaryOrange, Color(0xFFFFA262), Color(0xFF328C94)];
-
-  /// The strip colour of the row at [index].
-  static Color accentFor(int index) => accents[index % accents.length];
-
-  static const double _radius = 16;
 
   @override
   Widget build(BuildContext context) {
@@ -52,143 +46,129 @@ class CartItemCard extends StatelessWidget {
       child: Icon(Icons.inventory_2_outlined, color: primaryOrange, size: 28.sp),
     );
 
-    // The accent layer sits behind the card and shows down its left side,
-    // curving round both rounded corners.
-    return Container(
+    return AccentStripCard(
+      accentColor: accentColor,
       margin: EdgeInsets.only(bottom: 14.h),
-      decoration: BoxDecoration(
-        color: accentColor,
-        borderRadius: BorderRadius.circular(_radius.r),
-        boxShadow: DashboardCardDecoration.homeShadow(context),
-      ),
-      child: Container(
-        margin: EdgeInsets.only(left: 5.w),
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: AppColorsTheme.cardBg(context),
-          borderRadius: BorderRadius.circular(_radius.r),
-          border: Border.all(color: border, width: 1.w),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 78.w,
-              height: 78.w,
-              decoration: BoxDecoration(
-                color: AppColorsTheme.innerCardBg(context),
-                borderRadius: BorderRadius.circular(14.r),
-                border: Border.all(color: border),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(13.r),
-                child: imageUrl.isEmpty
-                    ? placeholder
-                    : CachedNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: BoxFit.cover,
-                        errorWidget: (context, url, error) => placeholder,
-                      ),
-              ),
+      padding: EdgeInsets.all(12.w),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 78.w,
+            height: 78.w,
+            decoration: BoxDecoration(
+              color: AppColorsTheme.innerCardBg(context),
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: border),
             ),
-            UIHelper.horizontalSpace(12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(top: 2.h),
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 13.5.sp,
-                              height: 1.3,
-                              fontWeight: FontWeight.w700,
-                              color: mainColor,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(13.r),
+              child: imageUrl.isEmpty
+                  ? placeholder
+                  : CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) => placeholder,
+                    ),
+            ),
+          ),
+          UIHelper.horizontalSpace(12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 2.h),
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 13.5.sp,
+                            height: 1.3,
+                            fontWeight: FontWeight.w700,
+                            color: mainColor,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      UIHelper.horizontalSpace(8.w),
-                      _RemoveButton(onTap: onRemove),
-                    ],
-                  ),
-                  UIHelper.verticalSpace(10.h),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Total'.tr,
+                    ),
+                    UIHelper.horizontalSpace(8.w),
+                    _RemoveButton(onTap: onRemove),
+                  ],
+                ),
+                UIHelper.verticalSpace(10.h),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Total'.tr,
+                            style: TextStyle(
+                              fontSize: 10.5.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColorsTheme.textMutedColor(context),
+                            ),
+                          ),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              priceText,
+                              maxLines: 1,
                               style: TextStyle(
-                                fontSize: 10.5.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColorsTheme.textMutedColor(context),
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.2,
+                                color: primaryOrange,
                               ),
                             ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                priceText,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.2,
-                                  color: primaryOrange,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      UIHelper.horizontalSpace(8.w),
-                      // − quantity + in one pill.
-                      Container(
-                        height: 36.h,
-                        padding: EdgeInsets.all(3.w),
-                        decoration: BoxDecoration(
-                          color: AppColorsTheme.innerCardBg(context),
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: border),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _QtyButton(icon: Icons.remove_rounded, onTap: onDecrement),
-                            SizedBox(
-                              width: 34.w,
-                              child: Text(
-                                '$quantity',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w800,
-                                  color: mainColor,
-                                ),
+                    ),
+                    UIHelper.horizontalSpace(8.w),
+                    // − quantity + in one pill.
+                    Container(
+                      height: 36.h,
+                      padding: EdgeInsets.all(3.w),
+                      decoration: BoxDecoration(
+                        color: AppColorsTheme.innerCardBg(context),
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(color: border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _QtyButton(icon: Icons.remove_rounded, onTap: onDecrement),
+                          SizedBox(
+                            width: 34.w,
+                            child: Text(
+                              '$quantity',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w800,
+                                color: mainColor,
                               ),
                             ),
-                            _QtyButton(icon: Icons.add_rounded, onTap: onIncrement, filled: true),
-                          ],
-                        ),
+                          ),
+                          _QtyButton(icon: Icons.add_rounded, onTap: onIncrement, filled: true),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -7,6 +7,7 @@ import '../../../../../../constants/color.dart';
 import '../../../../../../providers/dashboard_provider.dart';
 import '../../../model/checkout_response_model.dart';
 import '../../../../../shared/dashboard/presentation/widgets/checkout_shimmer.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'checkout_ui.dart';
 
 /// One selectable payment row. [value] is what the provider stores.
@@ -59,6 +60,7 @@ class CheckoutPaymentSection extends StatelessWidget {
     return CheckoutSectionCard(
       title: 'Payment method'.tr,
       icon: Icons.account_balance_wallet_outlined,
+      accentColor: AccentStripCard.accentAt(1),
       child: _isLoading ? const _PaymentShimmer() : _buildPaymentList(context),
     );
   }

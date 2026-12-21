@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/wholesale_cart_model.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
 const Color _amber = Color(0xFFF59E0B);
 
@@ -30,15 +31,10 @@ class CheckoutAttentionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
+    return AccentStripCard(
+      accentColor: _amber,
+      radius: 18,
       padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: _amber.withValues(alpha: isDark ? 0.12 : 0.08),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: _amber.withValues(alpha: 0.45)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -144,13 +140,10 @@ class CheckoutOpenPaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const blue = Color(0xFF3B82F6);
-    return Container(
+    return AccentStripCard(
+      accentColor: blue,
+      radius: 18,
       padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: blue.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: blue.withValues(alpha: 0.4)),
-      ),
       child: Row(
         children: [
           Container(
@@ -238,7 +231,7 @@ class _ProblemLine extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 8.h),
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
+        color: AppColorsTheme.innerCardBg(context),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Row(

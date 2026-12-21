@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/website_order_models.dart';
 import '../partner_ui.dart';
 import 'order_ui.dart';
@@ -28,6 +29,7 @@ class OrderCustomerCard extends StatelessWidget {
     final showBilling = billing != null && billing.text != shipping?.text;
 
     return PartnerSectionCard(
+      accentColor: AccentStripCard.accentAt(1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

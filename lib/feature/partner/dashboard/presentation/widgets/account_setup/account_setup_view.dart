@@ -13,7 +13,7 @@ import '../../../../../../helpers/ui_helpers.dart';
 import '../../../../../../providers/dashboard_provider.dart';
 import '../../../model/onboarding_model.dart';
 import '../approval_status_card_widget.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../dashboard_shimmer.dart';
 import '../package_selection_widget.dart';
 import '../status_card_widget.dart';
@@ -290,7 +290,7 @@ class _ResendEmailButton extends StatelessWidget {
   }
 }
 
-/// Tinted message card (amber by default).
+/// Message card with a [color] strip down its left side (amber by default).
 class _NoticeCard extends StatelessWidget {
   final String? title;
   final String message;
@@ -310,13 +310,10 @@ class _NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
+    return AccentStripCard(
+      accentColor: color,
+      radius: 18,
       padding: EdgeInsets.all(14.w),
-      decoration: DashboardCardDecoration.of(context, radius: 18).copyWith(
-        color: color.withValues(alpha: isDark ? 0.16 : 0.08),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

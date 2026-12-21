@@ -12,6 +12,7 @@ import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/cart_provider.dart';
 import '../../../../providers/dashboard_provider.dart';
 import '../model/my_product_model.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'widgets/checkout/checkout_address_card.dart';
 import 'widgets/checkout/checkout_attention_card.dart';
 import 'widgets/checkout/checkout_bottom_bar.dart';
@@ -148,12 +149,14 @@ class _OrderNowScreenState extends State<OrderNowScreen> {
         ? CheckoutSectionCard(
             title: 'Order items'.tr,
             icon: Icons.inventory_2_outlined,
+            accentColor: AccentStripCard.accentAt(2),
             trailing: CheckoutCountBadge(label: '${cartProvider.cartLines.length}'),
             child: Column(children: cartProvider.cartLines.map((line) => CheckoutCartLineTile(line: line)).toList()),
           )
         : CheckoutSectionCard(
             title: 'Order items'.tr,
             icon: Icons.inventory_2_outlined,
+            accentColor: AccentStripCard.accentAt(2),
             child: CheckoutSingleProductCard(
               imageUrl: imageUrl,
               categoryVariant: categoryVariant,

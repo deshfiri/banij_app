@@ -4,11 +4,11 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
-import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 
-/// One settings group: a card whose header has a tinted icon, the title, a
-/// one-line description and, for groups that save on their own, an
-/// "Applies instantly" badge.
+/// One settings group: a strip card (see [AccentStripCard]) whose header has
+/// a tinted icon, the title, a one-line description and, for groups that
+/// save on their own, an "Applies instantly" badge.
 class SettingsSection extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -20,6 +20,9 @@ class SettingsSection extends StatelessWidget {
   /// Padding around [child]; zero lets it run to the card's edges.
   final EdgeInsetsGeometry? padding;
 
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
   const SettingsSection({
     super.key,
     required this.icon,
@@ -29,64 +32,70 @@ class SettingsSection extends StatelessWidget {
     required this.child,
     this.appliesInstantly = false,
     this.padding,
+    this.accentColor = primaryOrange,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: DashboardCardDecoration.of(context, radius: 18),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.h, 14.w, 14.h),
-            child: Row(
-              children: [
-                Container(
-                  width: 40.w,
-                  height: 40.w,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12.r),
+    return AccentStripCard(
+      accentColor: accentColor,
+      radius: 18,
+      padding: EdgeInsets.zero,
+      // Content that runs to the edges is cut just inside the card's border.
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(17.r),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 14.h, 14.w, 14.h),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40.w,
+                    height: 40.w,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Icon(icon, size: 20.sp, color: color),
                   ),
-                  child: Icon(icon, size: 20.sp, color: color),
-                ),
-                UIHelper.horizontalSpace(12.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w900,
-                          color: AppColorsTheme.textMainColor(context),
+                  UIHelper.horizontalSpace(12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w900,
+                            color: AppColorsTheme.textMainColor(context),
+                          ),
                         ),
-                      ),
-                      UIHelper.verticalSpace(2.h),
-                      Text(
-                        subtitle,
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.5.sp, height: 1.3, color: AppColorsTheme.textMutedColor(context)),
-                      ),
-                    ],
+                        UIHelper.verticalSpace(2.h),
+                        Text(
+                          subtitle,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11.5.sp, height: 1.3, color: AppColorsTheme.textMutedColor(context)),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                if (appliesInstantly) ...[
-                  UIHelper.horizontalSpace(8.w),
-                  const _InstantBadge(),
+                  if (appliesInstantly) ...[
+                    UIHelper.horizontalSpace(8.w),
+                    const _InstantBadge(),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          Divider(height: 1, thickness: 1, color: AppColorsTheme.borderColor(context)),
-          Padding(padding: padding ?? EdgeInsets.all(16.w), child: child),
-        ],
+            Divider(height: 1, thickness: 1, color: AppColorsTheme.borderColor(context)),
+            Padding(padding: padding ?? EdgeInsets.all(16.w), child: child),
+          ],
+        ),
       ),
     );
   }

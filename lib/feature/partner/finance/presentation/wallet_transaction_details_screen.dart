@@ -11,6 +11,7 @@ import '../../../../constants/color.dart';
 import '../../../../helpers/toast.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../../networks/api_access.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../model/wallet_transaction_detail_model.dart';
 import '../model/wallet_transaction_model.dart';
 
@@ -329,8 +330,10 @@ class _MovementCard extends StatelessWidget {
       if (tx.isCorrection == true && tx.reason != null) _DetailRow(label: 'Correction', value: tx.reason!),
     ];
 
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(0),
       padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 6.h),
+      radius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -474,8 +477,10 @@ class _LedgerCard extends StatelessWidget {
       );
     }
 
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(2),
       padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 8.h),
+      radius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

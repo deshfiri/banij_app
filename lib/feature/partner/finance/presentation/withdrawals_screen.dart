@@ -7,6 +7,7 @@ import '../../../../common_widget/hero_page_header.dart';
 
 import '../../../../constants/color.dart';
 import '../../../../networks/api_access.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../model/withdrawal_list_model.dart';
 import '../model/withdrawal_options_model.dart';
 import 'widgets/finance_shared/finance_widgets.dart';
@@ -90,7 +91,10 @@ class _WithdrawalsScreenState extends State<WithdrawalsScreen> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: apiItems.length,
-                          itemBuilder: (context, index) => _WithdrawalTile(item: apiItems[index]),
+                          itemBuilder: (context, index) => _WithdrawalTile(
+                            item: apiItems[index],
+                            accentColor: AccentStripCard.accentAt(index),
+                          ),
                         ),
                 ],
               ),
@@ -105,7 +109,10 @@ class _WithdrawalsScreenState extends State<WithdrawalsScreen> {
 class _WithdrawalTile extends StatelessWidget {
   final WithdrawalItemModel item;
 
-  const _WithdrawalTile({required this.item});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const _WithdrawalTile({required this.item, required this.accentColor});
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +120,7 @@ class _WithdrawalTile extends StatelessWidget {
     final statusColor = isCompleted ? Colors.green : Colors.orange;
 
     return FinanceListCard(
+      accentColor: accentColor,
       icon: Icons.account_balance_wallet_outlined,
       iconColor: statusColor,
       title: FinanceListCard.titleText(context, item.reference ?? item.id ?? 'WD-REQUEST'),

@@ -10,6 +10,7 @@ import '../../../../../common_widget/payment_status_badge.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/ui_helpers.dart';
 import '../../model/payment_status.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../sslcommerz_payment_screen.dart';
 import 'payment_checker.dart';
 import 'payment_result_screen.dart';
@@ -396,13 +397,9 @@ class _Steps extends StatelessWidget {
       );
     }
 
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.neutralOf(context),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColorsTheme.borderColor(context)),
-      ),
       child: Column(
         children: [
           step(

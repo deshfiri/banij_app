@@ -7,6 +7,7 @@ import '../../../../../../helpers/toast.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/website_model.dart';
 import '../order/sheet_parts.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../../website/presentation/website_detail_screen.dart';
 
 /// One row in the partner websites list, built from either an owned website
@@ -105,7 +106,8 @@ class WebsiteListItem {
   }
 }
 
-/// Website card matching the invoice/order card design pattern.
+/// Website card matching the invoice/order card design pattern, with a
+/// coloured strip down its left side (see [AccentStripCard]).
 class WebsiteCard extends StatelessWidget {
   final WebsiteListItem item;
 
@@ -113,7 +115,10 @@ class WebsiteCard extends StatelessWidget {
   /// or syncing may have changed the website (the list reloads).
   final VoidCallback? onReturn;
 
-  const WebsiteCard({super.key, required this.item, this.onReturn});
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
+  const WebsiteCard({super.key, required this.item, this.onReturn, this.accentColor = primaryOrange});
 
   @override
   Widget build(BuildContext context) {
@@ -121,196 +126,165 @@ class WebsiteCard extends StatelessWidget {
     final isHealthy = item.connection.toLowerCase().contains('healthy');
     final connectionColor = isHealthy ? successGreen : AppColorsTheme.textMutedColor(context);
 
-    return Container(
+    return AccentStripCard(
+      accentColor: accentColor,
       margin: EdgeInsets.only(bottom: 12.h),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: isDark
-              ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.22),
-          width: 1.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.05),
-            blurRadius: 10.r,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Stack(
+      radius: 18,
+      padding: EdgeInsets.fromLTRB(16.w, 14.w, 14.w, 14.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Left vertical accent indicator bar
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: 4.w,
-              color: primaryOrange,
-            ),
+          // Top Row: Icon + Name + Status Pill
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  color: primaryOrange.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Icon(Icons.language_rounded, color: primaryOrange, size: 18.sp),
+              ),
+              UIHelper.horizontalSpace(10.w),
+              Expanded(
+                child: Text(
+                  item.name,
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w900,
+                    color: AppColorsTheme.textMainColor(context),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              _WebsiteStatusPill(status: item.status),
+            ],
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 14.w, 14.w, 14.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          UIHelper.verticalSpace(12.h),
+
+          // Inner Tinted Container for Host
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(10.w),
+            decoration: BoxDecoration(
+              color: isDark ? AppColorsTheme.innerCardBg(context) : const Color(0xFFFFF6F0),
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(
+                color: primaryOrange.withValues(alpha: 0.15),
+                width: 1.w,
+              ),
+            ),
+            child: Row(
               children: [
-                // Top Row: Icon + Name + Status Pill
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(8.w),
-                      decoration: BoxDecoration(
-                        color: primaryOrange.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Icon(Icons.language_rounded, color: primaryOrange, size: 18.sp),
+                Icon(Icons.link_rounded, size: 14.sp, color: primaryOrange),
+                UIHelper.horizontalSpace(6.w),
+                Expanded(
+                  child: Text(
+                    item.host,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColorsTheme.textMainColor(context),
+                      fontFamily: 'monospace',
                     ),
-                    UIHelper.horizontalSpace(10.w),
-                    Expanded(
-                      child: Text(
-                        item.name,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w900,
-                          color: AppColorsTheme.textMainColor(context),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    _WebsiteStatusPill(status: item.status),
-                  ],
-                ),
-                UIHelper.verticalSpace(12.h),
-
-                // Inner Tinted Container for Host
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(10.w),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColorsTheme.innerCardBg(context) : const Color(0xFFFFF6F0),
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(
-                      color: primaryOrange.withValues(alpha: 0.15),
-                      width: 1.w,
-                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.link_rounded, size: 14.sp, color: primaryOrange),
-                      UIHelper.horizontalSpace(6.w),
-                      Expanded(
-                        child: Text(
-                          item.host,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColorsTheme.textMainColor(context),
-                            fontFamily: 'monospace',
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                UIHelper.verticalSpace(12.h),
-
-                // Bottom Row: Account / Connection + Action Button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const _CapsLabel('ACCOUNT'),
-                          UIHelper.verticalSpace(2.h),
-                          Text(
-                            item.account,
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColorsTheme.textMainColor(context),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          UIHelper.verticalSpace(4.h),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isHealthy ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                                size: 11.sp,
-                                color: connectionColor,
-                              ),
-                              UIHelper.horizontalSpace(3.w),
-                              Text(
-                                item.connection,
-                                style: TextStyle(
-                                  fontSize: 10.5.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: connectionColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    UIHelper.horizontalSpace(8.w),
-                    ElevatedButton.icon(
-                      // Opens the website (charges, domain, products…) once
-                      // the admin has approved it; until then a toast says
-                      // so. A slot without a website yet has nothing to manage.
-                      onPressed: item.id == null || item.id!.isEmpty
-                          ? null
-                          : () async {
-                              if (item.awaitingApproval) {
-                                ToastUtil.showErrorMessage(
-                                  'Admin has not approved your website yet. You can manage it once it is approved.'.tr,
-                                );
-                                return;
-                              }
-                              await WebsiteDetailScreen.open(context, websiteId: item.id!, name: item.name, host: item.host);
-                              onReturn?.call();
-                            },
-                      icon: Icon(
-                        item.awaitingApproval ? Icons.lock_clock_rounded : Icons.arrow_forward_rounded,
-                        size: 14.sp,
-                        color: Colors.white,
-                      ),
-                      label: Text(
-                        'Manage'.tr,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryOrange,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: primaryOrange.withValues(alpha: 0.4),
-                        disabledForegroundColor: Colors.white,
-                        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-                        elevation: 0,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
+          ),
+          UIHelper.verticalSpace(12.h),
+
+          // Bottom Row: Account / Connection + Action Button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _CapsLabel('ACCOUNT'),
+                    UIHelper.verticalSpace(2.h),
+                    Text(
+                      item.account,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                        color: AppColorsTheme.textMainColor(context),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    UIHelper.verticalSpace(4.h),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isHealthy ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                          size: 11.sp,
+                          color: connectionColor,
+                        ),
+                        UIHelper.horizontalSpace(3.w),
+                        Text(
+                          item.connection,
+                          style: TextStyle(
+                            fontSize: 10.5.sp,
+                            fontWeight: FontWeight.w600,
+                            color: connectionColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              UIHelper.horizontalSpace(8.w),
+              ElevatedButton.icon(
+                // Opens the website (charges, domain, products…) once
+                // the admin has approved it; until then a toast says
+                // so. A slot without a website yet has nothing to manage.
+                onPressed: item.id == null || item.id!.isEmpty
+                    ? null
+                    : () async {
+                        if (item.awaitingApproval) {
+                          ToastUtil.showErrorMessage(
+                            'Admin has not approved your website yet. You can manage it once it is approved.'.tr,
+                          );
+                          return;
+                        }
+                        await WebsiteDetailScreen.open(context, websiteId: item.id!, name: item.name, host: item.host);
+                        onReturn?.call();
+                      },
+                icon: Icon(
+                  item.awaitingApproval ? Icons.lock_clock_rounded : Icons.arrow_forward_rounded,
+                  size: 14.sp,
+                  color: Colors.white,
+                ),
+                label: Text(
+                  'Manage'.tr,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryOrange,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: primaryOrange.withValues(alpha: 0.4),
+                  disabledForegroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+                  elevation: 0,
+                ),
+              ),
+            ],
           ),
         ],
       ),

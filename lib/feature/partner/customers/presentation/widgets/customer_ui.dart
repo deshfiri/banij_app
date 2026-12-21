@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../constants/color.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../website/presentation/widgets/partner_ui.dart';
 import '../../../website/presentation/widgets/website_orders/order_ui.dart';
 import '../../model/customer_models.dart';
@@ -67,7 +68,8 @@ class CustomerSourceChip extends StatelessWidget {
 }
 
 /// Orders, total spent and last order: label over value in three columns,
-/// or as three tinted tiles when [tiles] (the detail screen).
+/// or as three small cards with a slate strip when [tiles] (the detail
+/// screen).
 class CustomerStats extends StatelessWidget {
   final CustomerSummary customer;
   final bool tiles;
@@ -135,13 +137,10 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AccentStripCard(
+      accentColor: AccentStripCard.neutralOf(context),
       padding: EdgeInsets.fromLTRB(10.w, 10.h, 10.w, 10.h),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColorsTheme.borderColor(context)),
-      ),
+      radius: 14,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

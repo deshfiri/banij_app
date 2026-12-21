@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/partner_website_models.dart';
 import '../partner_ui.dart';
 
@@ -33,6 +34,7 @@ class WebsiteStorefrontCard extends StatelessWidget {
     final divider = Divider(height: 1, color: AppColorsTheme.borderColor(context));
 
     return PartnerSectionCard(
+      accentColor: AccentStripCard.accentAt(0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -212,6 +214,7 @@ class WebsiteActivityCard extends StatelessWidget {
     final muted = AppColorsTheme.textMutedColor(context);
 
     return PartnerSectionCard(
+      accentColor: AccentStripCard.neutralOf(context),
       child: Column(
         children: [
           for (var i = 0; i < shown.length; i++)

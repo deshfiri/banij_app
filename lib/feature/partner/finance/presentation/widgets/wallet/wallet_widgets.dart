@@ -7,6 +7,7 @@ import '../../../../../../common_widget/accent_bar_card.dart';
 import '../../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/wallet_balance_model.dart';
 import '../../../model/wallet_transaction_detail_model.dart';
 import '../../../model/wallet_transaction_model.dart';
@@ -261,8 +262,9 @@ class _HeroAction extends StatelessWidget {
 // Deposit / obligation alert
 // -----------------------------------------------------------------------------
 
-/// Amber card shown only when the wallet does not meet its required deposit
-/// or an obligation: the shortfall, the due date and a Top up button.
+/// Card with an amber strip, shown only when the wallet does not meet its
+/// required deposit or an obligation: the shortfall, the due date and a Top
+/// up button.
 class WalletDepositAlert extends StatelessWidget {
   final WalletBalanceDataModel balance;
   final VoidCallback onTopUp;
@@ -283,13 +285,9 @@ class WalletDepositAlert extends StatelessWidget {
     final parts = [if (shortfall != null) 'Add $shortfall to your wallet', if (due != null) 'by $due'];
     final message = parts.isEmpty ? 'Top up your wallet to keep using every feature.' : '${parts.join(' ')}.';
 
-    return Container(
+    return AccentStripCard(
+      accentColor: amber,
       padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: amber.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: amber.withValues(alpha: 0.45)),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -369,8 +367,10 @@ class WalletBreakdownCard extends StatelessWidget {
       (Icons.local_shipping_outlined, 'COD settlement', b?.codReceivable?.formatted),
     ];
 
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(2),
       padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 6.h),
+      radius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -588,8 +588,10 @@ class WalletStatementCard extends StatelessWidget {
       children.add(WalletTransactionTile(tx: tx, onTap: onTap == null ? null : () => onTap!(tx)));
     }
 
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(0),
       padding: EdgeInsets.fromLTRB(14.w, 6.h, 16.w, 6.h),
+      radius: 18,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
@@ -755,8 +757,10 @@ class WalletNoTransactions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AccentBarCard(
+    return AccentStripCard(
+      accentColor: AccentStripCard.accentAt(0),
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
+      radius: 18,
       child: Column(
         children: [
           const GradientIconTile(icon: Icons.receipt_long_rounded, size: 56),

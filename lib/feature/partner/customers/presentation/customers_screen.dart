@@ -8,6 +8,7 @@ import '../../../../common_widget/hero_page_header.dart';
 import '../../../../common_widget/hero_search_field.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/ui_helpers.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../website/presentation/widgets/partner_ui.dart';
 import '../../website/presentation/widgets/website_orders/website_orders_footer.dart';
 import '../data/customer_api.dart';
@@ -199,6 +200,7 @@ class _CustomersListState extends State<_CustomersList> {
                 final customer = c.customers[i];
                 return CustomerCard(
                   customer: customer,
+                  accentColor: AccentStripCard.accentAt(i),
                   onTap: () => widget.onOpen(customer),
                 );
               },

@@ -12,6 +12,7 @@ import '../../../../helpers/toast.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../../networks/api_access.dart';
 import '../model/website_model.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'widgets/website/website_card.dart';
 
 class WebsiteScreen extends StatefulWidget {
@@ -143,7 +144,11 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
                             itemCount: filteredList.length,
                             // Back from Manage: reload quietly (payments,
                             // renewals and syncing change the website).
-                            itemBuilder: (_, index) => WebsiteCard(item: filteredList[index], onReturn: _fetchWebsites),
+                            itemBuilder: (_, index) => WebsiteCard(
+                              item: filteredList[index],
+                              onReturn: _fetchWebsites,
+                              accentColor: AccentStripCard.accentAt(index),
+                            ),
                           ),
                   ),
           ),

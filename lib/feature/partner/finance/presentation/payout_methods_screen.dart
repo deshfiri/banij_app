@@ -9,6 +9,7 @@ import '../../../../constants/color.dart';
 import '../../../../helpers/toast.dart';
 import '../../../../networks/api_access.dart';
 import '../../../shared/address/model/location_division_model.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../dashboard/model/payment_model.dart';
 import '../model/bank_model.dart';
 import 'widgets/payout_methods/payout_method_form_sheet.dart';
@@ -152,6 +153,7 @@ class _PayoutMethodsScreenState extends State<PayoutMethodsScreen> {
           ? (apiMethods[index].description ?? 'Configured account')
           : 'Fields: ${apiTypes[index].fields?.join(", ") ?? ""}',
       redArchiveLabel: true,
+      accentColor: AccentStripCard.accentAt(index),
       onEdit: () => _showAddMethodModal(existingMethod: item),
       onArchive: () => ToastUtil.showSuccessMessage('Payout method archived'),
     );
@@ -167,6 +169,7 @@ class _PayoutMethodsScreenState extends State<PayoutMethodsScreen> {
       subtitle: item['detail'],
       isDefault: item['isDefault'] == true,
       titleInRow: true,
+      accentColor: AccentStripCard.accentAt(index),
       onEdit: () => _showAddMethodModal(existingMethod: item),
       onArchive: () {
         setState(() => _payoutMethods.removeAt(index));

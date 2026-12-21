@@ -9,6 +9,7 @@ import '../../../../constants/color.dart';
 import '../../../../helpers/all_routes.dart';
 import '../../../../helpers/toast.dart';
 import '../../../../providers/cart_provider.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import 'widgets/commerce/cart_widgets.dart';
 
 class CartScreen extends StatefulWidget {
@@ -133,7 +134,7 @@ class _CartScreenState extends State<CartScreen> {
     }
 
     return CartItemCard(
-      accentColor: CartItemCard.accentFor(index),
+      accentColor: AccentStripCard.accentAt(index),
       imageUrl: product?.image?.url ?? '',
       title: product?.name ?? '',
       priceText: line.lineTotal?.formatted ?? line.unitPrice?.formatted ?? '',
@@ -157,7 +158,7 @@ class _CartScreenState extends State<CartScreen> {
     final quantity = item.quantity;
 
     return CartItemCard(
-      accentColor: CartItemCard.accentFor(index),
+      accentColor: AccentStripCard.accentAt(index),
       imageUrl: product.image?.url ?? '',
       title: product.name ?? 'Product Item',
       priceText: '৳ ${item.totalPrice.toStringAsFixed(2)}',

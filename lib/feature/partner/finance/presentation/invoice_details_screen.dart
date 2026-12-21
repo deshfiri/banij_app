@@ -13,6 +13,7 @@ import '../../../../constants/color.dart';
 import '../../../../constants/image_const.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/invoice_provider.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../data/invoice_pdf_service.dart';
 import '../model/invoice_detail_model.dart';
 import '../model/invoice_list_model.dart';
@@ -402,6 +403,7 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
     return _SectionCard(
       title: 'Billing details',
       icon: Icons.description_outlined,
+      accentColor: AccentStripCard.accentAt(1),
       children: [
         if (invoice.displayCustomer != '—')
           _DetailRow(
@@ -435,6 +437,7 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
       icon: items.isEmpty ? Icons.summarize_outlined : Icons.inventory_2_outlined,
       trailing: items.isEmpty ? null : _CountBadge(count: items.length),
       divideChildren: false,
+      accentColor: AccentStripCard.accentAt(2),
       children: [
         if (items.isNotEmpty) ...[
           const _ItemsTableHeader(),
@@ -582,15 +585,10 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
   }
 
   Widget _buildInlineError(String error, Future<void> Function() onRetry) {
-    return Container(
+    return AccentStripCard(
+      accentColor: const Color(0xFFEF4444),
       padding: EdgeInsets.fromLTRB(12.w, 6.h, 4.w, 6.h),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEF4444).withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: const Color(0xFFEF4444).withValues(alpha: 0.3),
-        ),
-      ),
+      radius: 12,
       child: Row(
         children: [
           Icon(Icons.info_outline_rounded,
@@ -616,47 +614,6 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
 // Widgets
 // -----------------------------------------------------------------------------
 
-/// Shared surface for every card on this screen: cream (card colour in dark
-/// mode), soft orange outline and an orange bar on the left.
-BoxDecoration _cardDecoration(BuildContext context, {double radius = 18}) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return BoxDecoration(
-    color: isDark ? AppColorsTheme.cardBg(context) : const Color(0xFFFFF7F2),
-    borderRadius: BorderRadius.circular(radius.r),
-    border: Border.all(
-      color: isDark
-              ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.22),
-      width: 1.w,
-    ),
-    boxShadow: [
-      BoxShadow(
-        color: primaryOrange.withValues(alpha: isDark ? 0.08 : 0.07),
-        blurRadius: 14.r,
-        offset: const Offset(0, 4),
-      ),
-    ],
-  );
-}
-
-/// Orange left-side bar, clipped by the card's rounded corners.
-const double _kBarWidth = 5;
-
-Widget _leftBar() => Positioned(
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: _kBarWidth.w,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [primaryOrange, primaryOrange.withValues(alpha: 0.55)],
-          ),
-        ),
-      ),
-    );
-
 /// The invoice at a glance: number (tap to copy) and status, the total and
 /// purpose, then — below a perforated "ticket" line — issued / due / paid
 /// dates. Paid and overdue invoices get a rotated stamp.
@@ -675,162 +632,165 @@ class _SummaryCard extends StatelessWidget {
       if (invoice.dueDateLabel != '—') ('Due', invoice.dueDateLabel),
       if (invoice.paidDateLabel != '—') ('Paid', invoice.paidDateLabel),
     ];
-    final radius = BorderRadius.circular(22.r);
 
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      decoration: _cardDecoration(context, radius: 22),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(_kBarWidth.w + 14.w, 16.h, 16.w, 16.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 42.w,
-                            height: 42.w,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [secondaryOrange, primaryOrange],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(13.r),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: primaryOrange.withValues(alpha: 0.3),
-                                  blurRadius: 8.r,
-                                  offset: const Offset(0, 3),
+      child: AccentStripCard(
+        accentColor: AccentStripCard.accentAt(0),
+        radius: 22,
+        padding: EdgeInsets.zero,
+        // Clipped just inside the border, so the ticket line's notches are cut.
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(21.r),
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 16.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 42.w,
+                              height: 42.w,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [secondaryOrange, primaryOrange],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
                                 ),
-                              ],
-                            ),
-                            child: Icon(Icons.receipt_long_rounded, color: Colors.white, size: 21.sp),
-                          ),
-                          UIHelper.horizontalSpace(12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'INVOICE',
-                                  style: TextStyle(
-                                    color: muted,
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.4,
+                                borderRadius: BorderRadius.circular(13.r),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: primaryOrange.withValues(alpha: 0.3),
+                                    blurRadius: 8.r,
+                                    offset: const Offset(0, 3),
                                   ),
-                                ),
-                                UIHelper.verticalSpace(1.h),
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(6.r),
-                                  onTap: () => onCopy('Invoice number', invoice.displayNumber),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          invoice.displayNumber,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: AppColorsTheme.textMainColor(context),
-                                            fontSize: 15.sp,
-                                            fontWeight: FontWeight.w900,
+                                ],
+                              ),
+                              child: Icon(Icons.receipt_long_rounded, color: Colors.white, size: 21.sp),
+                            ),
+                            UIHelper.horizontalSpace(12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'INVOICE',
+                                    style: TextStyle(
+                                      color: muted,
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.4,
+                                    ),
+                                  ),
+                                  UIHelper.verticalSpace(1.h),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(6.r),
+                                    onTap: () => onCopy('Invoice number', invoice.displayNumber),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            invoice.displayNumber,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: AppColorsTheme.textMainColor(context),
+                                              fontSize: 15.sp,
+                                              fontWeight: FontWeight.w900,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      UIHelper.horizontalSpace(6.w),
-                                      Icon(Icons.copy_rounded, size: 13.sp, color: primaryOrange),
-                                    ],
+                                        UIHelper.horizontalSpace(6.w),
+                                        Icon(Icons.copy_rounded, size: 13.sp, color: primaryOrange),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          UIHelper.horizontalSpace(8.w),
-                          _StatusPill(status: invoice.displayStatus),
-                        ],
-                      ),
-                      UIHelper.verticalSpace(18.h),
-                      Text(
-                        'Total amount',
-                        style: TextStyle(color: muted, fontSize: 11.5.sp, fontWeight: FontWeight.w600),
-                      ),
-                      UIHelper.verticalSpace(2.h),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          invoice.displayTotal,
-                          style: TextStyle(
-                            color: AppColorsTheme.textMainColor(context),
-                            fontSize: 30.sp,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                            height: 1.15,
-                          ),
+                            UIHelper.horizontalSpace(8.w),
+                            _StatusPill(status: invoice.displayStatus),
+                          ],
                         ),
-                      ),
-                      if (invoice.displayPurpose != '—') ...[
-                        UIHelper.verticalSpace(6.h),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
-                          decoration: BoxDecoration(
-                            color: primaryOrange.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8.r),
-                          ),
+                        UIHelper.verticalSpace(18.h),
+                        Text(
+                          'Total amount',
+                          style: TextStyle(color: muted, fontSize: 11.5.sp, fontWeight: FontWeight.w600),
+                        ),
+                        UIHelper.verticalSpace(2.h),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
                           child: Text(
-                            invoice.displayPurpose,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            invoice.displayTotal,
                             style: TextStyle(
-                              color: primaryOrange,
-                              fontSize: 11.5.sp,
-                              fontWeight: FontWeight.w700,
+                              color: AppColorsTheme.textMainColor(context),
+                              fontSize: 30.sp,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
+                              height: 1.15,
                             ),
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-                const _TicketDivider(),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(_kBarWidth.w + 14.w, 14.h, 16.w, 16.h),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < dates.length; i++) ...[
-                          if (i > 0)
-                            VerticalDivider(
-                              width: 20.w,
-                              thickness: 1,
-                              color: AppColorsTheme.borderColor(context),
+                        if (invoice.displayPurpose != '—') ...[
+                          UIHelper.verticalSpace(6.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              color: primaryOrange.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8.r),
                             ),
-                          Expanded(child: _DateColumn(label: dates[i].$1, value: dates[i].$2)),
+                            child: Text(
+                              invoice.displayPurpose,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: primaryOrange,
+                                fontSize: 11.5.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ],
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
-            _leftBar(),
-            if (status == 'PAID' || status == 'OVERDUE')
-              Positioned(
-                right: 18.w,
-                top: 78.h,
-                child: _Stamp(label: status, color: financeStatusColor(status)),
+                  const _TicketDivider(),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(14.w, 14.h, 16.w, 16.h),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < dates.length; i++) ...[
+                            if (i > 0)
+                              VerticalDivider(
+                                width: 20.w,
+                                thickness: 1,
+                                color: AppColorsTheme.borderColor(context),
+                              ),
+                            Expanded(child: _DateColumn(label: dates[i].$1, value: dates[i].$2)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-          ],
+              if (status == 'PAID' || status == 'OVERDUE')
+                Positioned(
+                  right: 18.w,
+                  top: 78.h,
+                  child: _Stamp(label: status, color: financeStatusColor(status)),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -843,18 +803,13 @@ class _TicketDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final notch = 18.w;
     // Page colour plus the card's outline, so the cut reads even though the
     // card and page colours are close.
     final notchDecoration = BoxDecoration(
       color: AppColorsTheme.pageBackground(context),
       shape: BoxShape.circle,
-      border: Border.all(
-        color: isDark
-              ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.3),
-        width: 1.w,
-      ),
+      border: Border.all(color: AppColorsTheme.borderColor(context), width: 1.w),
     );
     return SizedBox(
       height: notch,
@@ -1002,8 +957,9 @@ class _StatusPill extends StatelessWidget {
   }
 }
 
-/// Titled card with the screen's shared surface and orange left bar.
-/// Children are separated by hairlines unless [divideChildren] is false.
+/// Titled card (see [AccentStripCard]) with a strip in [accentColor] down
+/// its left side. Children are separated by hairlines unless
+/// [divideChildren] is false.
 class _SectionCard extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -1011,12 +967,16 @@ class _SectionCard extends StatelessWidget {
   final List<Widget> children;
   final bool divideChildren;
 
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
+
   const _SectionCard({
     required this.title,
     required this.icon,
     required this.children,
     this.trailing,
     this.divideChildren = true,
+    this.accentColor = primaryOrange,
   });
 
   @override
@@ -1026,60 +986,55 @@ class _SectionCard extends StatelessWidget {
       thickness: 1,
       color: AppColorsTheme.borderColor(context),
     );
-    final radius = BorderRadius.circular(18.r);
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      decoration: _cardDecoration(context),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
+      child: AccentStripCard(
+        accentColor: accentColor,
+        radius: 18,
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(_kBarWidth.w + 12.w, 14.h, 16.w, 12.h),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(7.w),
-                        decoration: BoxDecoration(
-                          color: primaryOrange.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        child: Icon(icon, size: 16.sp, color: primaryOrange),
-                      ),
-                      UIHelper.horizontalSpace(10.w),
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            color: AppColorsTheme.textMainColor(context),
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      ?trailing,
-                    ],
+            Padding(
+              padding: EdgeInsets.fromLTRB(12.w, 14.h, 16.w, 12.h),
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(7.w),
+                    decoration: BoxDecoration(
+                      color: primaryOrange.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Icon(icon, size: 16.sp, color: primaryOrange),
                   ),
-                ),
-                divider,
-                Padding(
-                  padding: EdgeInsets.fromLTRB(_kBarWidth.w + 12.w, 4.h, 16.w, 4.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < children.length; i++) ...[
-                        children[i],
-                        if (divideChildren && i != children.length - 1) divider,
-                      ],
-                    ],
+                  UIHelper.horizontalSpace(10.w),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        color: AppColorsTheme.textMainColor(context),
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  ?trailing,
+                ],
+              ),
             ),
-            _leftBar(),
+            divider,
+            Padding(
+              padding: EdgeInsets.fromLTRB(12.w, 4.h, 16.w, 4.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < children.length; i++) ...[
+                    children[i],
+                    if (divideChildren && i != children.length - 1) divider,
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),

@@ -6,6 +6,7 @@ import '../../../../../../common_widget/accent_bar_card.dart';
 import '../../../../../../common_widget/tone_badge_widget.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../model/subscription_model.dart';
 import 'subscription_format.dart';
 
@@ -47,8 +48,8 @@ class PreviousTermsSection extends StatelessWidget {
   }
 }
 
-/// A past term: muted bar and icon (it is no longer active), name, dates /
-/// amount paid and its status.
+/// A past term: quiet slate strip and muted icon (it is no longer active),
+/// name, dates / amount paid and its status.
 class PreviousTermTile extends StatelessWidget {
   final SubscriptionTermModel term;
 
@@ -62,9 +63,10 @@ class PreviousTermTile extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
-      child: AccentBarCard(
-        barColor: muted.withValues(alpha: 0.6),
+      child: AccentStripCard(
+        accentColor: AccentStripCard.neutralOf(context),
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        radius: 18,
         child: Row(
           children: [
             Container(
