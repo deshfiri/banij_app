@@ -89,38 +89,42 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final muted = AppColorsTheme.textMutedColor(context);
+    final card = AppColorsTheme.cardBg(context);
 
     return Expanded(
       child: Container(
         padding: EdgeInsets.all(14.w),
-        decoration: DashboardCardDecoration.of(context, radius: 18),
+        decoration: DashboardCardDecoration.home(context, radius: 18).copyWith(
+          // A soft wash of the tile's colour from the top-right corner.
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            stops: const [0, 0.65],
+            colors: [Color.alphaBlend(color.withValues(alpha: isDark ? 0.12 : 0.07), card), card],
+          ),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 28.w,
-                  height: 28.w,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: isDark ? 0.2 : 0.12),
-                    borderRadius: BorderRadius.circular(9.r),
-                  ),
-                  child: Icon(icon, size: 16.sp, color: color),
-                ),
-                UIHelper.horizontalSpace(8.w),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: muted),
-                  ),
-                ),
-              ],
+            Container(
+              width: 34.w,
+              height: 34.w,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: isDark ? 0.2 : 0.12),
+                borderRadius: BorderRadius.circular(11.r),
+                border: Border.all(color: color.withValues(alpha: isDark ? 0.28 : 0.18)),
+              ),
+              child: Icon(icon, size: 18.sp, color: color),
             ),
-            UIHelper.verticalSpace(10.h),
+            UIHelper.verticalSpace(12.h),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700, color: muted),
+            ),
+            UIHelper.verticalSpace(4.h),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,

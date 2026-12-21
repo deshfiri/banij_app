@@ -275,10 +275,10 @@ class _OrderListShimmer extends StatelessWidget {
         itemCount: 4,
         itemBuilder: (context, index) => Container(
           margin: EdgeInsets.only(bottom: 14.h),
-          height: 120.h,
+          height: 150.h,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(18.r),
           ),
         ),
       ),

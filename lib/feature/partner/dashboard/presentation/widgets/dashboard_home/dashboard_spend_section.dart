@@ -32,7 +32,7 @@ class DashboardSpendSection extends StatelessWidget {
           UIHelper.verticalSpace(10.h),
           Container(
             padding: EdgeInsets.all(16.w),
-            decoration: DashboardCardDecoration.of(context, radius: 22),
+            decoration: DashboardCardDecoration.home(context, radius: 22),
             child: summary.hasSpend || summary.points.isNotEmpty ? _SpendContent(summary: summary) : const _NoSpend(),
           ),
         ],

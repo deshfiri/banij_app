@@ -37,7 +37,7 @@ class DashboardOrderStagesSection extends StatelessWidget {
           UIHelper.verticalSpace(10.h),
           Container(
             padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 6.h),
-            decoration: DashboardCardDecoration.of(context, radius: 22),
+            decoration: DashboardCardDecoration.home(context, radius: 22),
             child: orders.placed > 0 ? _animated(context) : const _NoOrders(),
           ),
         ],
@@ -174,6 +174,7 @@ class _InProgressTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withValues(alpha: isDark ? 0.16 : 0.08),
           borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: color.withValues(alpha: isDark ? 0.28 : 0.18)),
         ),
         child: Row(
           children: [

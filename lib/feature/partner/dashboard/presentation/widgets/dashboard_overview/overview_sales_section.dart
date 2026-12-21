@@ -18,11 +18,7 @@ class OverviewSalesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final divider = VerticalDivider(
-      width: 1,
-      thickness: 1,
-      color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6),
-    );
+    final gap = UIHelper.horizontalSpace(8.w);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 0),
@@ -32,8 +28,8 @@ class OverviewSalesSection extends StatelessWidget {
           DashboardSectionHeader(title: 'dash_sales_title'.tr),
           UIHelper.verticalSpace(10.h),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 16.h),
-            decoration: DashboardCardDecoration.of(context, radius: 22),
+            padding: EdgeInsets.all(10.w),
+            decoration: DashboardCardDecoration.home(context, radius: 22),
             child: IntrinsicHeight(
               child: Row(
                 children: [
@@ -43,14 +39,14 @@ class OverviewSalesSection extends StatelessWidget {
                     label: 'dash_sales_placed'.tr,
                     metric: overview.salesPlaced,
                   ),
-                  divider,
+                  gap,
                   _SalesFigure(
                     icon: Icons.shopping_bag_outlined,
                     color: infoBlue,
                     label: 'dash_orders_placed'.tr,
                     metric: overview.ordersPlaced,
                   ),
-                  divider,
+                  gap,
                   _SalesFigure(
                     icon: Icons.savings_outlined,
                     color: successGreen,
@@ -82,17 +78,22 @@ class _SalesFigure extends StatelessWidget {
     final shown = metric != null && metric.available && metric.text.isNotEmpty;
 
     return Expanded(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 6.w),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 14.h),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isDark ? 0.10 : 0.06),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: color.withValues(alpha: isDark ? 0.22 : 0.14)),
+        ),
         child: Column(
           children: [
             Container(
-              width: 32.w,
-              height: 32.w,
+              width: 34.w,
+              height: 34.w,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.2 : 0.12),
-                borderRadius: BorderRadius.circular(10.r),
+                color: color.withValues(alpha: isDark ? 0.22 : 0.14),
+                shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 17.sp, color: color),
             ),
