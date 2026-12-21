@@ -9,8 +9,9 @@ import '../../../../../../helpers/ui_helpers.dart';
 import '../../../../../shared/dashboard/presentation/widgets/checkout_shimmer.dart';
 import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
 
-/// Cart row: image, title + delete, "WHOLESALE" tag, price and − qty + stepper.
-/// Used for both server cart lines and local cart items.
+/// Cart row: image, title + delete, price and − qty + stepper, with a
+/// coloured rounded strip down its left side. Used for both server cart
+/// lines and local cart items.
 class CartItemCard extends StatelessWidget {
   final String imageUrl;
   final String title;
@@ -19,6 +20,9 @@ class CartItemCard extends StatelessWidget {
   final VoidCallback onRemove;
   final VoidCallback onDecrement;
   final VoidCallback onIncrement;
+
+  /// Colour of the strip down the card's left side.
+  final Color accentColor;
 
   const CartItemCard({
     super.key,
@@ -29,164 +33,221 @@ class CartItemCard extends StatelessWidget {
     required this.onRemove,
     required this.onDecrement,
     required this.onIncrement,
+    this.accentColor = primaryOrange,
   });
+
+  /// Strip colours, taken in turn down the list: orange, light orange, teal.
+  static const List<Color> accents = [primaryOrange, Color(0xFFFFA262), Color(0xFF328C94)];
+
+  /// The strip colour of the row at [index].
+  static Color accentFor(int index) => accents[index % accents.length];
+
+  static const double _radius = 16;
 
   @override
   Widget build(BuildContext context) {
     final mainColor = AppColorsTheme.textMainColor(context);
+    final border = AppColorsTheme.borderColor(context);
+    final placeholder = Center(
+      child: Icon(Icons.inventory_2_outlined, color: primaryOrange, size: 28.sp),
+    );
 
+    // The accent layer sits behind the card and shows down its left side,
+    // curving round both rounded corners.
     return Container(
       margin: EdgeInsets.only(bottom: 14.h),
-      padding: EdgeInsets.all(14.w),
-      decoration: DashboardCardDecoration.of(context, radius: 18),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
-            child: Container(
-              width: 72.w,
-              height: 72.w,
-              color: primaryOrange.withValues(alpha: 0.1),
-              child: imageUrl.isEmpty
-                  ? Center(
-                      child: Icon(
-                        Icons.inventory_2_outlined,
-                        color: primaryOrange,
-                        size: 26.sp,
+      decoration: BoxDecoration(
+        color: accentColor,
+        borderRadius: BorderRadius.circular(_radius.r),
+        boxShadow: DashboardCardDecoration.homeShadow(context),
+      ),
+      child: Container(
+        margin: EdgeInsets.only(left: 5.w),
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: AppColorsTheme.cardBg(context),
+          borderRadius: BorderRadius.circular(_radius.r),
+          border: Border.all(color: border, width: 1.w),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 78.w,
+              height: 78.w,
+              decoration: BoxDecoration(
+                color: AppColorsTheme.innerCardBg(context),
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(color: border),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13.r),
+                child: imageUrl.isEmpty
+                    ? placeholder
+                    : CachedNetworkImage(
+                        imageUrl: imageUrl,
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) => placeholder,
                       ),
-                    )
-                  : CachedNetworkImage(
-                      imageUrl: imageUrl,
-                      fit: BoxFit.cover,
-                      errorWidget: (context, url, error) => Center(
-                        child: Icon(
-                          Icons.inventory_2_outlined,
-                          color: primaryOrange,
-                          size: 26.sp,
-                        ),
-                      ),
-                    ),
+              ),
             ),
-          ),
-          UIHelper.horizontalSpace(12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 13.5.sp,
-                          fontWeight: FontWeight.w700,
-                          color: mainColor,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Remove item',
-                      onPressed: onRemove,
-                      padding: EdgeInsets.zero,
-                      constraints: BoxConstraints.tightFor(
-                        width: 32.w,
-                        height: 32.w,
-                      ),
-                      icon: Icon(
-                        Icons.delete_outline_rounded,
-                        size: 19.sp,
-                        color: Colors.redAccent,
-                      ),
-                    ),
-                  ],
-                ),
-                UIHelper.verticalSpace(6.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Total'.tr,
-                            style: TextStyle(
-                              fontSize: 10.5.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColorsTheme.textMutedColor(context),
-                            ),
-                          ),
-                          Text(
-                            priceText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w900,
-                              color: primaryOrange,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    UIHelper.horizontalSpace(8.w),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _QtyButton(
-                          icon: Icons.remove_rounded,
-                          onTap: onDecrement,
-                        ),
-                        SizedBox(
-                          width: 36.w,
+            UIHelper.horizontalSpace(12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 2.h),
                           child: Text(
-                            '$quantity',
-                            textAlign: TextAlign.center,
+                            title,
                             style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5.sp,
+                              height: 1.3,
+                              fontWeight: FontWeight.w700,
                               color: mainColor,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        _QtyButton(icon: Icons.add_rounded, onTap: onIncrement),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                      ),
+                      UIHelper.horizontalSpace(8.w),
+                      _RemoveButton(onTap: onRemove),
+                    ],
+                  ),
+                  UIHelper.verticalSpace(10.h),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Total'.tr,
+                              style: TextStyle(
+                                fontSize: 10.5.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColorsTheme.textMutedColor(context),
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                priceText,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.2,
+                                  color: primaryOrange,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      UIHelper.horizontalSpace(8.w),
+                      // − quantity + in one pill.
+                      Container(
+                        height: 36.h,
+                        padding: EdgeInsets.all(3.w),
+                        decoration: BoxDecoration(
+                          color: AppColorsTheme.innerCardBg(context),
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(color: border),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _QtyButton(icon: Icons.remove_rounded, onTap: onDecrement),
+                            SizedBox(
+                              width: 34.w,
+                              child: Text(
+                                '$quantity',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w800,
+                                  color: mainColor,
+                                ),
+                              ),
+                            ),
+                            _QtyButton(icon: Icons.add_rounded, onTap: onIncrement, filled: true),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _QtyButton extends StatelessWidget {
-  final IconData icon;
+/// Red "remove item" square.
+class _RemoveButton extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _QtyButton({required this.icon, required this.onTap});
+  const _RemoveButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 32.w,
-        height: 32.w,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: primaryOrange.withValues(alpha: 0.08),
-          shape: BoxShape.circle,
-          border: Border.all(color: primaryOrange.withValues(alpha: 0.2)),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(10.r);
+    return Tooltip(
+      message: 'Remove item',
+      child: Material(
+        color: errorRed.withValues(alpha: isDark ? 0.16 : 0.08),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: errorRed.withValues(alpha: 0.2)),
         ),
-        child: Icon(icon, size: 16.sp, color: primaryOrange),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: SizedBox(
+            width: 32.w,
+            height: 32.w,
+            child: Icon(Icons.delete_outline_rounded, size: 18.sp, color: errorRed),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// − / + of a cart row's stepper; [filled] is the orange one.
+class _QtyButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool filled;
+
+  const _QtyButton({required this.icon, required this.onTap, this.filled = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(9.r);
+    return Material(
+      color: filled ? primaryOrange : AppColorsTheme.cardBg(context),
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: SizedBox(
+          width: 30.w,
+          height: double.infinity,
+          child: Icon(icon, size: 16.sp, color: filled ? Colors.white : AppColorsTheme.textMainColor(context)),
+        ),
       ),
     );
   }
@@ -213,6 +274,11 @@ class CartEmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: primaryOrange.withValues(alpha: isDark ? 0.15 : 0.1),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: primaryOrange.withValues(alpha: isDark ? 0.3 : 0.2),
+                  width: 6.w,
+                  strokeAlign: BorderSide.strokeAlignOutside,
+                ),
               ),
               child: Icon(
                 Icons.shopping_bag_outlined,
@@ -294,23 +360,24 @@ class CartSummaryPanel extends StatelessWidget {
       color: mainColor,
     );
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final border = AppColorsTheme.borderColor(context);
+
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
+      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 12.h),
       decoration: BoxDecoration(
         color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
         border: Border(
-          top: BorderSide(color: AppColorsTheme.borderColor(context)),
+          top: BorderSide(color: border),
+          left: BorderSide(color: border),
+          right: BorderSide(color: border),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: Theme.of(context).brightness == Brightness.dark
-                  ? 0.2
-                  : 0.06,
-            ),
-            blurRadius: 16.r,
-            offset: const Offset(0, -4),
+            color: (isDark ? Colors.black : textMain).withValues(alpha: isDark ? 0.45 : 0.10),
+            blurRadius: 24.r,
+            offset: Offset(0, -6.r),
           ),
         ],
       ),
@@ -320,12 +387,21 @@ class CartSummaryPanel extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.receipt_long_rounded,
-                  size: 18.sp,
-                  color: primaryOrange,
+                Container(
+                  width: 32.w,
+                  height: 32.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: primaryOrange.withValues(alpha: isDark ? 0.18 : 0.10),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(
+                    Icons.receipt_long_rounded,
+                    size: 17.sp,
+                    color: primaryOrange,
+                  ),
                 ),
-                UIHelper.horizontalSpace(7.w),
+                UIHelper.horizontalSpace(10.w),
                 Expanded(
                   child: Text(
                     'Order summary'.tr,
@@ -336,17 +412,25 @@ class CartSummaryPanel extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  '$itemCount items',
-                  style: TextStyle(
-                    fontSize: 11.5.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColorsTheme.textMutedColor(context),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: AppColorsTheme.innerCardBg(context),
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(color: border),
+                  ),
+                  child: Text(
+                    '$itemCount items',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColorsTheme.textMutedColor(context),
+                    ),
                   ),
                 ),
               ],
             ),
-            UIHelper.verticalSpace(12.h),
+            UIHelper.verticalSpace(14.h),
             _CartSummaryRow(
               label: 'Subtotal'.tr,
               value: subtotalText,
@@ -362,26 +446,44 @@ class CartSummaryPanel extends StatelessWidget {
                 valueStyle: valueStyle,
               ),
             ],
-            UIHelper.verticalSpace(10.h),
-            Divider(color: AppColorsTheme.borderColor(context)),
-            UIHelper.verticalSpace(8.h),
-            _CartSummaryRow(
-              label: 'Grand Total'.tr,
-              value: grandTotalText,
-              labelStyle: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w900,
-                color: mainColor,
+            UIHelper.verticalSpace(12.h),
+            // Grand total in a soft orange strip.
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                color: primaryOrange.withValues(alpha: isDark ? 0.12 : 0.06),
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(color: primaryOrange.withValues(alpha: isDark ? 0.28 : 0.18)),
               ),
-              valueStyle: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w900,
-                color: primaryOrange,
+              child: _CartSummaryRow(
+                label: 'Grand Total'.tr,
+                value: grandTotalText,
+                labelStyle: TextStyle(
+                  fontSize: 14.5.sp,
+                  fontWeight: FontWeight.w800,
+                  color: mainColor,
+                ),
+                valueStyle: TextStyle(
+                  fontSize: 19.sp,
+                  fontWeight: FontWeight.w900,
+                  color: primaryOrange,
+                ),
               ),
             ),
             UIHelper.verticalSpace(14.h),
-            SizedBox(
+            Container(
               width: double.infinity,
+              height: 52.h,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: primaryOrange.withValues(alpha: 0.32),
+                    blurRadius: 14.r,
+                    offset: Offset(0, 5.r),
+                  ),
+                ],
+              ),
               child: ElevatedButton.icon(
                 onPressed: onCheckout,
                 icon: Icon(Icons.arrow_forward_rounded, size: 18.sp),
@@ -395,7 +497,6 @@ class CartSummaryPanel extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryOrange,
                   foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: 14.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14.r),
                   ),
@@ -428,13 +529,17 @@ class _CartSummaryRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: Text(label, style: labelStyle)),
+        UIHelper.horizontalSpace(8.w),
         Flexible(
-          child: Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
-            style: valueStyle,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: valueStyle,
+            ),
           ),
         ),
       ],
@@ -527,8 +632,8 @@ class CartShimmer extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 64.w,
-                  height: 64.h,
+                  width: 78.w,
+                  height: 78.w,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12.r),

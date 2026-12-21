@@ -133,6 +133,7 @@ class _CartScreenState extends State<CartScreen> {
     }
 
     return CartItemCard(
+      accentColor: CartItemCard.accentFor(index),
       imageUrl: product?.image?.url ?? '',
       title: product?.name ?? '',
       priceText: line.lineTotal?.formatted ?? line.unitPrice?.formatted ?? '',
@@ -156,6 +157,7 @@ class _CartScreenState extends State<CartScreen> {
     final quantity = item.quantity;
 
     return CartItemCard(
+      accentColor: CartItemCard.accentFor(index),
       imageUrl: product.image?.url ?? '',
       title: product.name ?? 'Product Item',
       priceText: '৳ ${item.totalPrice.toStringAsFixed(2)}',

@@ -25,19 +25,8 @@ class SellOnWebsiteCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.storefront_outlined, size: 18.sp, color: primaryOrange),
-              UIHelper.horizontalSpace(8.w),
-              Expanded(
-                child: Text(
-                  'Sell on your website'.tr,
-                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
-                ),
-              ),
-            ],
-          ),
-          UIHelper.verticalSpace(6.h),
+          ProductCardTitle(icon: Icons.storefront_outlined, title: 'Sell on your website'.tr),
+          UIHelper.verticalSpace(10.h),
           Text(
             'Put this product on sale on one of your websites, at your own price.'.tr,
             style: TextStyle(fontSize: 12.5.sp, height: 1.4, color: AppColorsTheme.textMutedColor(context)),
@@ -52,8 +41,8 @@ class SellOnWebsiteCard extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: primaryOrange,
                 side: BorderSide(color: primaryOrange.withValues(alpha: 0.6)),
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                padding: EdgeInsets.symmetric(vertical: 13.h),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
               ),
             ),
           ),

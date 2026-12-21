@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
 import '../../../model/my_product_model.dart';
+import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
 
 /// Small rounded pill with an icon and label.
 class ProductInfoBadge extends StatelessWidget {
@@ -108,9 +109,9 @@ class _ProductHeroImageState extends State<ProductHeroImage> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final image = widget.imageUrl?.trim();
     final category = widget.categoryName?.trim();
+    final radius = BorderRadius.circular(22.r);
 
     return FadeTransition(
       opacity: _fadeAnimation,
@@ -120,21 +121,10 @@ class _ProductHeroImageState extends State<ProductHeroImage> with SingleTickerPr
           children: [
             Container(
               width: double.infinity,
-              height: 220.h,
-              decoration: BoxDecoration(
-                color: AppColorsTheme.cardBg(context),
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: AppColorsTheme.borderColor(context), width: 1.w),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                    blurRadius: 16.r,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
+              height: 240.h,
+              decoration: DashboardCardDecoration.home(context, radius: 22),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(20.r),
+                borderRadius: radius,
                 child: image == null || image.isEmpty
                     ? _ProductImagePlaceholder()
                     : Semantics(
@@ -150,27 +140,19 @@ class _ProductHeroImageState extends State<ProductHeroImage> with SingleTickerPr
             ),
             if (category != null && category.isNotEmpty)
               Positioned(
-                top: 12.h,
-                left: 12.w,
-                right: widget.isFeatured ? 88.w : 12.w,
+                top: 14.h,
+                left: 14.w,
+                right: widget.isFeatured ? 110.w : 14.w,
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: ProductInfoBadge.tinted(
-                    icon: Icons.category_outlined,
-                    label: category,
-                    color: primaryOrange,
-                  ),
+                  child: _ImageTag(icon: Icons.category_outlined, label: category, color: primaryOrange),
                 ),
               ),
             if (widget.isFeatured)
               Positioned(
-                top: 12.h,
-                right: 12.w,
-                child: ProductInfoBadge.tinted(
-                  icon: Icons.star_rounded,
-                  label: 'Featured'.tr,
-                  color: warningYellow,
-                ),
+                top: 14.h,
+                right: 14.w,
+                child: _ImageTag(icon: Icons.star_rounded, label: 'Featured'.tr, color: warningYellow),
               ),
           ],
         ),
@@ -179,22 +161,79 @@ class _ProductHeroImageState extends State<ProductHeroImage> with SingleTickerPr
   }
 }
 
-class _ProductImagePlaceholder extends StatelessWidget {
+/// Solid tag over the product photo (category, Featured), readable on any
+/// image.
+class _ImageTag extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _ImageTag({required this.icon, required this.label, required this.color});
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColorsTheme.innerCardBg(context),
-      alignment: Alignment.center,
-      child: Icon(
-        Icons.inventory_2_outlined,
-        size: 56.sp,
-        color: primaryOrange.withValues(alpha: 0.7),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+      decoration: BoxDecoration(
+        color: AppColorsTheme.cardBg(context),
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 10.r, offset: Offset(0, 3.r)),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14.sp, color: color),
+          UIHelper.horizontalSpace(5.w),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColorsTheme.textMainColor(context),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Rounded card used for product pricing and availability details.
+class _ProductImagePlaceholder extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final base = AppColorsTheme.innerCardBg(context);
+    return Container(
+      // A faint warm glow behind the icon, fading into the panel colour.
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          radius: 0.9,
+          colors: [Color.alphaBlend(primaryOrange.withValues(alpha: isDark ? 0.10 : 0.06), base), base],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: Container(
+        width: 88.w,
+        height: 88.w,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColorsTheme.cardBg(context),
+          shape: BoxShape.circle,
+          boxShadow: DashboardCardDecoration.homeShadow(context),
+        ),
+        child: Icon(Icons.inventory_2_outlined, size: 40.sp, color: primaryOrange),
+      ),
+    );
+  }
+}
+
+/// Raised card used for the product's details, prices and ordering.
 class ProductSectionCard extends StatelessWidget {
   final Widget child;
 
@@ -205,12 +244,46 @@ class ProductSectionCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColorsTheme.cardBg(context),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColorsTheme.borderColor(context), width: 1.w),
-      ),
+      decoration: DashboardCardDecoration.home(context, radius: 20),
       child: child,
+    );
+  }
+}
+
+/// A product card's heading: an orange icon tile and the title.
+class ProductCardTitle extends StatelessWidget {
+  final IconData icon;
+  final String title;
+
+  const ProductCardTitle({super.key, required this.icon, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      children: [
+        Container(
+          width: 32.w,
+          height: 32.w,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: primaryOrange.withValues(alpha: isDark ? 0.18 : 0.10),
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Icon(icon, size: 17.sp, color: primaryOrange),
+        ),
+        UIHelper.horizontalSpace(10.w),
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w800,
+              color: AppColorsTheme.textMainColor(context),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -247,88 +320,150 @@ class ProductPriceStockCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final muted = AppColorsTheme.textMutedColor(context);
+    // The first price shown large; the others listed in a panel below.
+    final headline = prices.isEmpty ? null : prices.first;
+    final others = prices.skip(1).toList();
+
     return ProductSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var index = 0; index < prices.length; index++) ...[
-            if (index > 0) UIHelper.verticalSpace(14.h),
+          if (headline != null) ...[
             Text(
-              prices[index].$1,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w500,
-                color: AppColorsTheme.textMutedColor(context),
-              ),
+              headline.$1,
+              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: muted),
             ),
-            SizedBox(height: 4.h),
-            Text(
-              _priceText(prices[index].$2)!,
-              style: TextStyle(
-                fontSize: index == 0 ? 26.sp : 18.sp,
-                fontWeight: FontWeight.w900,
-                color: index == 0 ? primaryOrange : AppColorsTheme.textMainColor(context),
+            SizedBox(height: 2.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _priceText(headline.$2)!,
+                style: TextStyle(
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.5,
+                  color: primaryOrange,
+                ),
               ),
             ),
           ],
           if (hasStock) ...[
-            if (prices.isNotEmpty) UIHelper.verticalSpace(16.h),
-            Text(
-              'Stock'.tr,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w500,
-                color: AppColorsTheme.textMutedColor(context),
+            if (headline != null) UIHelper.verticalSpace(10.h),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+              decoration: BoxDecoration(
+                color: stockColor.withValues(alpha: isDark ? 0.16 : 0.10),
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: stockColor.withValues(alpha: 0.25)),
               ),
-            ),
-            SizedBox(height: 6.h),
-            Row(
-              children: [
-                Icon(
-                  stockCount != null && stockCount <= 0
-                      ? Icons.remove_circle_outline
-                      : Icons.inventory_2_outlined,
-                  size: 17.sp,
-                  color: stockColor,
-                ),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: Text(
-                    stockCount == null
-                        ? stock
-                        : '$stock ${'available to order'.tr}',
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: stockColor,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    stockCount != null && stockCount <= 0
+                        ? Icons.remove_circle_outline
+                        : Icons.inventory_2_outlined,
+                    size: 14.sp,
+                    color: stockColor,
+                  ),
+                  SizedBox(width: 6.w),
+                  Flexible(
+                    child: Text(
+                      stockCount == null
+                          ? stock
+                          : '$stock ${'available to order'.tr}',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w700,
+                        color: stockColor,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            ),
+          ],
+          if (others.isNotEmpty) ...[
+            UIHelper.verticalSpace(16.h),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: AppColorsTheme.innerCardBg(context),
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6)),
+              ),
+              child: Column(
+                children: [
+                  for (var index = 0; index < others.length; index++) ...[
+                    if (index > 0)
+                      Divider(height: 1, thickness: 1, color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10.h),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              others[index].$1,
+                              style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w500, color: muted),
+                            ),
+                          ),
+                          UIHelper.horizontalSpace(8.w),
+                          Text(
+                            _priceText(others[index].$2)!,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w800,
+                              color: AppColorsTheme.textMainColor(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ],
           if (rangeText != null) ...[
-            if (prices.isNotEmpty || hasStock) ...[
-              SizedBox(height: 14.h),
-              Divider(color: AppColorsTheme.borderColor(context)),
-            ],
-            SizedBox(height: 4.h),
-            Text(
-              'Order quantity'.tr,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w500,
-                color: AppColorsTheme.textMutedColor(context),
-              ),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              rangeText,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColorsTheme.textMainColor(context),
-              ),
+            if (prices.isNotEmpty || hasStock) UIHelper.verticalSpace(14.h),
+            Row(
+              children: [
+                Container(
+                  width: 34.w,
+                  height: 34.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: infoBlue.withValues(alpha: isDark ? 0.18 : 0.10),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(Icons.straighten_rounded, size: 17.sp, color: infoBlue),
+                ),
+                UIHelper.horizontalSpace(10.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Order quantity'.tr,
+                        style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w600, color: muted),
+                      ),
+                      SizedBox(height: 1.h),
+                      Text(
+                        rangeText,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w700,
+                          color: AppColorsTheme.textMainColor(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ],
@@ -395,34 +530,32 @@ class ProductOrderCard extends StatelessWidget {
       minOrderQuantity,
       maxOrderQuantity,
     );
-    final fieldDecoration = BoxDecoration(
-      color: AppColorsTheme.background(context),
-      borderRadius: BorderRadius.circular(10.r),
-      border: Border.all(color: AppColorsTheme.borderColor(context)),
-    );
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ProductSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title ?? 'Order this product'.tr,
-            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w900, color: mainColor),
-          ),
-          UIHelper.verticalSpace(12.h),
+          ProductCardTitle(icon: Icons.shopping_cart_outlined, title: title ?? 'Order this product'.tr),
+          UIHelper.verticalSpace(16.h),
           Text(
             'Quantity to order'.tr,
-            style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: mainColor),
+            style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w700, color: mainColor),
           ),
           UIHelper.verticalSpace(8.h),
-          Row(
-            children: [
-              _StepButton(icon: Icons.remove_rounded, decoration: fieldDecoration, onTap: onDecrement),
-              UIHelper.horizontalSpace(8.w),
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14.w),
-                  decoration: fieldDecoration,
+          // One stepper: − [quantity] +
+          Container(
+            height: 52.h,
+            padding: EdgeInsets.all(5.w),
+            decoration: BoxDecoration(
+              color: AppColorsTheme.innerCardBg(context),
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: AppColorsTheme.borderColor(context)),
+            ),
+            child: Row(
+              children: [
+                _StepButton(icon: Icons.remove_rounded, onTap: onDecrement),
+                Expanded(
                   child: TextField(
                     controller: quantityController,
                     keyboardType: TextInputType.number,
@@ -433,62 +566,90 @@ class ProductOrderCard extends StatelessWidget {
                       FocusScope.of(context).unfocus();
                     },
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold, color: mainColor),
-                    decoration: const InputDecoration(border: InputBorder.none),
+                    style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800, color: mainColor),
+                    decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
                   ),
                 ),
-              ),
-              UIHelper.horizontalSpace(8.w),
-              _StepButton(icon: Icons.add_rounded, decoration: fieldDecoration, onTap: onIncrement),
-            ],
+                _StepButton(icon: Icons.add_rounded, onTap: onIncrement, filled: true),
+              ],
+            ),
           ),
           if (rangeText != null) ...[
-            UIHelper.verticalSpace(6.h),
-            Text(rangeText, style: TextStyle(fontSize: 11.sp, color: mutedColor)),
+            UIHelper.verticalSpace(8.h),
+            Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 13.sp, color: mutedColor),
+                UIHelper.horizontalSpace(5.w),
+                Expanded(
+                  child: Text(rangeText, style: TextStyle(fontSize: 11.5.sp, color: mutedColor)),
+                ),
+              ],
+            ),
           ],
-          UIHelper.verticalSpace(20.h),
-          Wrap(
-            spacing: 10.w,
-            runSpacing: 10.h,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          UIHelper.verticalSpace(18.h),
+          Row(
             children: [
-              ElevatedButton.icon(
-                onPressed: onOrderNow,
-                icon: Icon(Icons.bolt_rounded, size: 16.sp),
-                label: Text('Order now'.tr, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryOrange,
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-                  elevation: 0,
+              Expanded(
+                child: SizedBox(
+                  height: 48.h,
+                  child: OutlinedButton.icon(
+                    onPressed: onAddToCart,
+                    icon: Icon(Icons.shopping_bag_outlined, size: 17.sp),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Add to cart'.tr, style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w800)),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: primaryOrange.withValues(alpha: isDark ? 0.10 : 0.05),
+                      foregroundColor: primaryOrange,
+                      padding: EdgeInsets.symmetric(horizontal: 10.w),
+                      side: BorderSide(color: primaryOrange.withValues(alpha: 0.55)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+                    ),
+                  ),
                 ),
               ),
-              OutlinedButton.icon(
-                onPressed: onAddToCart,
-                icon: Icon(Icons.shopping_bag_outlined, size: 16.sp),
-                label: Text('Add to cart'.tr, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColorsTheme.cardBg(context),
-                  foregroundColor: mainColor,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                  side: BorderSide(color: AppColorsTheme.borderColor(context)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-                ),
-              ),
-              GestureDetector(
-                onTap: onViewCart,
-                child: Text(
-                  'View cart'.tr,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
-                    color: mainColor,
-                    decoration: TextDecoration.underline,
+              UIHelper.horizontalSpace(10.w),
+              Expanded(
+                child: Container(
+                  height: 48.h,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: primaryOrange.withValues(alpha: 0.32),
+                        blurRadius: 14.r,
+                        offset: Offset(0, 5.r),
+                      ),
+                    ],
+                  ),
+                  child: ElevatedButton.icon(
+                    onPressed: onOrderNow,
+                    icon: Icon(Icons.bolt_rounded, size: 18.sp),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Order now'.tr, style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w800)),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryOrange,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(horizontal: 10.w),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+                      elevation: 0,
+                    ),
                   ),
                 ),
               ),
             ],
+          ),
+          UIHelper.verticalSpace(6.h),
+          Center(
+            child: TextButton.icon(
+              onPressed: onViewCart,
+              icon: Icon(Icons.shopping_cart_checkout_rounded, size: 16.sp),
+              label: Text('View cart'.tr, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700)),
+              style: TextButton.styleFrom(foregroundColor: mainColor),
+            ),
           ),
         ],
       ),
@@ -496,21 +657,28 @@ class ProductOrderCard extends StatelessWidget {
   }
 }
 
+/// − / + of the quantity stepper; [filled] is the orange one.
 class _StepButton extends StatelessWidget {
   final IconData icon;
-  final BoxDecoration decoration;
   final VoidCallback onTap;
+  final bool filled;
 
-  const _StepButton({required this.icon, required this.decoration, required this.onTap});
+  const _StepButton({required this.icon, required this.onTap, this.filled = false});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(10.w),
-        decoration: decoration,
-        child: Icon(icon, size: 18.sp, color: AppColorsTheme.textMainColor(context)),
+    final radius = BorderRadius.circular(10.r);
+    return Material(
+      color: filled ? primaryOrange : AppColorsTheme.cardBg(context),
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: SizedBox(
+          width: 42.w,
+          height: double.infinity,
+          child: Icon(icon, size: 20.sp, color: filled ? Colors.white : AppColorsTheme.textMainColor(context)),
+        ),
       ),
     );
   }

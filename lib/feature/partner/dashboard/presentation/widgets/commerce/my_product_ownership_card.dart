@@ -228,16 +228,7 @@ class MyProductOwnershipCard extends StatelessWidget {
     );
   }
 
-  Widget _title(BuildContext context, IconData icon, String text) => Row(
-        children: [
-          Icon(icon, size: 18.sp, color: primaryOrange),
-          UIHelper.horizontalSpace(8.w),
-          Text(
-            text,
-            style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColorsTheme.textMainColor(context)),
-          ),
-        ],
-      );
+  Widget _title(BuildContext context, IconData icon, String text) => ProductCardTitle(icon: icon, title: text);
 
   Widget _figure(BuildContext context, String label, String value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,7 +254,8 @@ class MyProductOwnershipCard extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: color.withValues(alpha: 0.22)),
         ),
         child: Column(
           children: [

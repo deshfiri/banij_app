@@ -169,16 +169,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
+        HeroIconButton(
           tooltip: 'Favorite'.tr,
-          onPressed: _toggleFavorite,
-          icon: Icon(
-            _isFavorite
-                ? Icons.favorite_rounded
-                : Icons.favorite_border_rounded,
-            color: Colors.white,
-          ),
+          onTap: _toggleFavorite,
+          icon: _isFavorite
+              ? Icons.favorite_rounded
+              : Icons.favorite_border_rounded,
         ),
+        SizedBox(width: 8.w),
         Consumer<CartProvider>(
           builder: (context, cart, _) => HeroIconButton(
             icon: Icons.shopping_bag_outlined,
@@ -249,31 +247,46 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           categoryName: _nonEmpty(product.category),
           isFeatured: product.isFeatured == true,
         ),
-        if (badges.isNotEmpty) ...[
-          SizedBox(height: 14.h),
-          Wrap(spacing: 8.w, runSpacing: 8.h, children: badges),
-        ],
         SizedBox(height: 16.h),
-        Text(
-          productName,
-          style: TextStyle(
-            fontSize: 21.sp,
-            fontWeight: FontWeight.w800,
-            height: 1.25,
-            color: AppColorsTheme.textMainColor(context),
+        // Name, description and the product's tags in one card.
+        ProductSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                productName,
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w800,
+                  height: 1.25,
+                  letterSpacing: -0.2,
+                  color: AppColorsTheme.textMainColor(context),
+                ),
+              ),
+              if (description != null) ...[
+                SizedBox(height: 8.h),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    height: 1.55,
+                    color: AppColorsTheme.textMutedColor(context),
+                  ),
+                ),
+              ],
+              if (badges.isNotEmpty) ...[
+                SizedBox(height: 14.h),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: AppColorsTheme.borderColor(context).withValues(alpha: 0.6),
+                ),
+                SizedBox(height: 14.h),
+                Wrap(spacing: 8.w, runSpacing: 8.h, children: badges),
+              ],
+            ],
           ),
         ),
-        if (description != null) ...[
-          SizedBox(height: 8.h),
-          Text(
-            description,
-            style: TextStyle(
-              fontSize: 13.sp,
-              height: 1.5,
-              color: AppColorsTheme.textMutedColor(context),
-            ),
-          ),
-        ],
       ],
     );
   }
