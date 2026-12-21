@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../../common_widget/hero_shell.dart';
 import '../../../../../../constants/color.dart';
 import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../../shared/dashboard/presentation/widgets/dashboard_card_decoration.dart';
 
 /// Leads the dashboard when the account's standing needs attention
 /// (`standing.needs_attention`): what is wrong and, when the server names
@@ -38,6 +39,7 @@ class DashboardAttentionCard extends StatelessWidget {
         color: Color.alphaBlend(color.withValues(alpha: isDark ? 0.12 : 0.07), AppColorsTheme.cardBg(context)),
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: color.withValues(alpha: isDark ? 0.4 : 0.35), width: 1.w),
+        boxShadow: DashboardCardDecoration.homeShadow(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -57,7 +57,7 @@ class QuickAccessSectionWidget extends StatelessWidget {
           UIHelper.verticalSpace(5.h),
           Container(
             padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
-            decoration: DashboardCardDecoration.of(context, radius: DashboardCardDecoration.homeRadius),
+            decoration: DashboardCardDecoration.home(context),
             child: Row(
               children: [
                 for (final tile in tiles)
@@ -247,7 +247,7 @@ class QuickAccessGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: padding ?? EdgeInsets.all(8.w),
-      decoration: DashboardCardDecoration.of(context, radius: 22),
+      decoration: DashboardCardDecoration.home(context, radius: 22),
       child: GridView.builder(
         padding: EdgeInsets.only(top: 10.h),
         shrinkWrap: true,

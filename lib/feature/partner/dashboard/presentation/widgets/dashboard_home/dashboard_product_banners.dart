@@ -59,7 +59,6 @@ class _ProductBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(DashboardCardDecoration.homeRadius.r);
 
     return AspectRatio(
@@ -68,17 +67,8 @@ class _ProductBanner extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: radius,
-          border: Border.all(
-            color: isDark ? darkCardBorderColor : primaryOrange.withValues(alpha: 0.18),
-            width: 1.w,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark ? Colors.black.withValues(alpha: 0.25) : primaryOrange.withValues(alpha: 0.08),
-              blurRadius: 10.r,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          border: Border.all(color: DashboardCardDecoration.homeBorderColor(context), width: 1.w),
+          boxShadow: DashboardCardDecoration.homeShadow(context),
         ),
         child: Stack(
           fit: StackFit.expand,
