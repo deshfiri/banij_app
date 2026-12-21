@@ -10,12 +10,16 @@ class DrawerMenuItem {
   final String? routeName;
   final Object? arguments;
 
+  /// Hidden in the supplier's drawer (the partner's websites and network).
+  final bool partnerOnly;
+
   const DrawerMenuItem({
     required this.id,
     required this.titleKey,
     required this.icon,
     this.routeName,
     this.arguments,
+    this.partnerOnly = false,
   });
 }
 
@@ -47,12 +51,14 @@ class DrawerMenuConfig {
           titleKey: 'hub_my_websites',
           icon: Icons.language_rounded,
           routeName: Routes.websiteScreen,
+          partnerOnly: true,
         ),
         DrawerMenuItem(
           id: 'Partner Network',
           titleKey: 'Partner Network',
           icon: Icons.hub_outlined,
           routeName: Routes.partnerNetworkScreen,
+          partnerOnly: true,
         ),
         DrawerMenuItem(
           id: 'Application & KYC',

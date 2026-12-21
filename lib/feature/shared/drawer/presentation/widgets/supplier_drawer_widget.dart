@@ -18,11 +18,15 @@ class SupplierDrawerWidget extends StatelessWidget {
   final ValueChanged<String> onItemSelect;
   final VoidCallback onCloseDrawer;
 
+  /// Supplier drawer: leaves out the partner-only items.
+  final bool isSupplier;
+
   const SupplierDrawerWidget({
     super.key,
     required this.activeDrawerItem,
     required this.onItemSelect,
     required this.onCloseDrawer,
+    this.isSupplier = false,
   });
 
   void _onItemTap(BuildContext context, DrawerMenuItem item) {
@@ -80,12 +84,13 @@ class SupplierDrawerWidget extends StatelessWidget {
                       for (final section in DrawerMenuConfig.sections) ...[
                         DrawerSectionLabel(title: section.titleKey.tr),
                         for (final item in section.items)
-                          DrawerMenuTile(
-                            icon: item.icon,
-                            title: item.titleKey.tr,
-                            isSelected: item.id == activeDrawerItem,
-                            onTap: () => _onItemTap(context, item),
-                          ),
+                          if (!(isSupplier && item.partnerOnly))
+                            DrawerMenuTile(
+                              icon: item.icon,
+                              title: item.titleKey.tr,
+                              isSelected: item.id == activeDrawerItem,
+                              onTap: () => _onItemTap(context, item),
+                            ),
                         UIHelper.verticalSpace(14.h),
                       ],
                     ],

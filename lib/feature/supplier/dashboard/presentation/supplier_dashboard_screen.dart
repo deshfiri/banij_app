@@ -34,6 +34,7 @@ class _SupplierDashboardScreenState extends State<SupplierDashboardScreen> {
     return SideMenu(
       key: _sideMenuKey,
       menu: SupplierDrawerWidget(
+        isSupplier: true,
         activeDrawerItem: provider.activeDrawerItem,
         onItemSelect: (item) {
           provider.setActiveDrawerItem(item);
