@@ -519,6 +519,10 @@ class AppTranslations extends Translations {
       // Partner websites
       'Manage Websites': 'Manage Websites',
       'Partner websites': 'Manage Websites',
+      'Website Products': 'Website Products',
+      'Coupons': 'Coupons',
+      'Customer Messages': 'Customer Messages',
+      'Content Library': 'Content Library',
       'Add': 'Add',
       'Add category': 'Add category',
       'Add, price & publish': 'Add, price & publish',
@@ -2236,6 +2240,10 @@ class AppTranslations extends Translations {
       // Partner websites
       'Manage Websites': 'ওয়েবসাইট পরিচালনা',
       'Partner websites': 'ওয়েবসাইট পরিচালনা',
+      'Website Products': 'ওয়েবসাইট পণ্য',
+      'Coupons': 'কুপন সমূহ',
+      'Customer Messages': 'গ্রাহকের বার্তা',
+      'Content Library': 'কন্টেন্ট লাইব্রেরি',
       'Add': 'যোগ করুন',
       'Add category': 'ক্যাটাগরি যোগ করুন',
       'Add, price & publish': 'যোগ, মূল্য নির্ধারণ ও প্রকাশ',

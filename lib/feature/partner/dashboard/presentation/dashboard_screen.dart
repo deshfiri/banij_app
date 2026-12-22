@@ -3,13 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../../../../common_widget/side_menu.dart';
 import '../../../../constants/color.dart';
-import '../../../../helpers/all_routes.dart';
 import '../../../../providers/dashboard_provider.dart';
 import '../../../shared/account/presentation/account_screen.dart';
 import '../../business/presentation/business_screen.dart';
 import '../../../shared/drawer/presentation/widgets/supplier_drawer_widget.dart';
 import '../../../shared/finance/presentation/finance_screen.dart';
 import '../../../shared/dashboard/presentation/widgets/custom_bottom_nav_bar.dart';
+import 'manage_websites_menu_screen.dart';
 import 'widgets/account_setup/account_setup_view.dart';
 import 'widgets/dashboard_hub_widget.dart';
 
@@ -106,8 +106,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           currentIndex: dashboardProvider.currentIndex == 2 ? 0 : dashboardProvider.currentIndex,
           onTap: (index) {
             if (index == 2) {
-              // Center (settings) button: account security.
-              Navigator.pushNamed(context, Routes.securityScreen);
+              // Center (web) button: open Manage Websites Hub Screen.
+              ManageWebsitesMenuScreen.open(context);
               return;
             }
             dashboardProvider.setBottomNavIndex(index);
