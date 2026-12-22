@@ -54,6 +54,22 @@ class WebsiteProductsScreen extends StatelessWidget {
     ),
   );
 
+  static Future<void> openById(
+    BuildContext context, {
+    required String websiteId,
+    required String websiteName,
+    PartnerWebsiteApi? api,
+  }) => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => WebsiteProductsScreen(
+        websiteId: websiteId,
+        websiteName: websiteName,
+        api: api,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(

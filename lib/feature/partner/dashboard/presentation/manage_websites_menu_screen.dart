@@ -7,8 +7,10 @@ import '../../../../common_widget/hero_page_header.dart';
 import '../../../../constants/color.dart';
 import '../../../../constants/image_const.dart';
 import '../../../../helpers/ui_helpers.dart';
+import '../../../../networks/api_access.dart';
 import '../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../../../shared/dashboard/presentation/widgets/tile_section.dart';
+import '../../website/presentation/website_products_screen.dart';
 import 'website_screen.dart';
 
 /// Manage Website Hub Screen (Opens when tapping the center Web button on the bottom nav bar):
@@ -23,9 +25,23 @@ class ManageWebsitesMenuScreen extends StatelessWidget {
     );
   }
 
-  void _openWebsiteProducts(BuildContext context) {
-    // Open Manage Websites first so user selects their active website for products
-    WebsiteScreen.open(context);
+  Future<void> _openWebsiteProducts(BuildContext context) async {
+    try {
+      final response = await websiteRxObj.fetchWebsites();
+      final active = (response.data ?? []).where((w) => w.id != null && w.id!.isNotEmpty).firstOrNull;
+      if (!context.mounted) return;
+      if (active != null) {
+        WebsiteProductsScreen.openById(
+          context,
+          websiteId: active.id!,
+          websiteName: active.name ?? 'Website',
+        );
+      } else {
+        WebsiteScreen.open(context);
+      }
+    } catch (_) {
+      if (context.mounted) WebsiteScreen.open(context);
+    }
   }
 
   void _openCoupons(BuildContext context) {

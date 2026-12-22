@@ -221,11 +221,12 @@ class _QuickAccessTileState extends State<QuickAccessTile> {
               Text(
                 widget.title,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11.sp,
-                  fontWeight: FontWeight.w500,
+                  height: 1.2,
+                  fontWeight: FontWeight.w600,
                   color: AppColorsTheme.textMainColor(context),
                 ),
               ),

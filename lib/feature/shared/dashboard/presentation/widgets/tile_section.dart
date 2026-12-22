@@ -43,11 +43,11 @@ class TileSection extends StatelessWidget {
         AccentStripCard(
           accentColor: accentColor,
           radius: DashboardCardDecoration.homeRadius,
-          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
+          padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 8.w),
           child: Column(
             children: [
               for (var r = 0; r < rows.length; r++) ...[
-                if (r > 0) UIHelper.verticalSpace(10.h),
+                if (r > 0) UIHelper.verticalSpace(14.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
