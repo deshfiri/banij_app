@@ -136,7 +136,7 @@ class HeroPageHeader extends StatelessWidget {
                   if (showLeading) ...[back, SizedBox(width: 14 * scale)],
                   logo,
                   const Spacer(),
-                  ?trailing,
+                  if (trailing != null) trailing!,
                 ],
               ),
             ),

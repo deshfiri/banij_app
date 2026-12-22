@@ -10,6 +10,7 @@ import '../../../../helpers/ui_helpers.dart';
 import '../../../../networks/api_access.dart';
 import '../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../../../shared/dashboard/presentation/widgets/tile_section.dart';
+import '../../website/presentation/website_coupons_screen.dart';
 import '../../website/presentation/website_products_screen.dart';
 import 'website_screen.dart';
 
@@ -45,13 +46,7 @@ class ManageWebsitesMenuScreen extends StatelessWidget {
   }
 
   void _openCoupons(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Coupons management feature coming soon'.tr),
-        backgroundColor: primaryOrange,
-        duration: const Duration(milliseconds: 1200),
-      ),
-    );
+    WebsiteCouponsScreen.open(context);
   }
 
   void _openCustomerMessages(BuildContext context) {
