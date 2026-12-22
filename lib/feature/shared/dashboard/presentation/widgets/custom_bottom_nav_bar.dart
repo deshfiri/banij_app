@@ -97,8 +97,8 @@ class CustomBottomNavBar extends StatelessWidget {
 
     return _FloatingNavBar(
       centerButton: _QuickActionButton(
-        icon: Icons.settings_rounded,
-        semanticLabel: (isSupplier ? 'settings' : 'security').tr,
+        icon: isSupplier ? Icons.settings_rounded : Icons.language_rounded,
+        semanticLabel: (isSupplier ? 'settings' : 'websites').tr,
         onTap: () => onTap(quickActionIndex),
       ),
       child: row,

@@ -5,14 +5,11 @@ import '../constants/color.dart';
 import '../helpers/ui_helpers.dart';
 import 'hero_style.dart';
 
-/// the rounded corners). [highlighted] gives a solid orange outline and a
-/// stronger glow (e.g. the default address or the latest verification).
 class AccentBarCard extends StatelessWidget {
   static const double barWidth = 5;
 
   final Widget child;
 
-  /// Content padding; the bar's width is added to the left side.
   final EdgeInsets? padding;
   final bool highlighted;
   final double radius;
@@ -88,7 +85,6 @@ class AccentBarCard extends StatelessWidget {
   }
 }
 
-/// Orange gradient rounded square with a white icon.
 class GradientIconTile extends StatelessWidget {
   final IconData icon;
   final double size;
@@ -116,8 +112,7 @@ class GradientIconTile extends StatelessWidget {
   }
 }
 
-/// Card heading: gradient icon tile, bold title, optional subtitle and an
-/// optional trailing widget (count badge, button…).
+
 class AccentCardTitle extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -162,7 +157,6 @@ class AccentCardTitle extends StatelessWidget {
   }
 }
 
-/// Small neutral pill with a count ("3").
 class CountPill extends StatelessWidget {
   final String label;
 
