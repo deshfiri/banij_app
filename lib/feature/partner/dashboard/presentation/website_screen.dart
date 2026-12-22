@@ -20,10 +20,10 @@ class WebsiteScreen extends StatefulWidget {
 
   const WebsiteScreen({
     super.key,
-    this.title = 'Partner websites',
+    this.title = 'Manage Websites',
   });
 
-  static Future<void> open(BuildContext context, {String title = 'Partner websites'}) {
+  static Future<void> open(BuildContext context, {String title = 'Manage Websites'}) {
     return Navigator.push(context, MaterialPageRoute(builder: (_) => WebsiteScreen(title: title)));
   }
 
