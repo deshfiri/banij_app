@@ -5,23 +5,26 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../common_widget/circular_add_button.dart';
-import '../../../../common_widget/empty_state_widget.dart';
 import '../../../../common_widget/hero_page_header.dart';
-import '../../../../common_widget/segmented_pill_tabs.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/all_routes.dart';
 import '../../../../helpers/toast.dart';
 import '../../../../helpers/ui_helpers.dart';
+import '../../../../providers/coupon_provider.dart';
 import '../../../../providers/notification_provider.dart';
+import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../model/website_coupon_model.dart';
-import 'widgets/website_coupon_card.dart';
+import 'controllers/website_coupons_controller.dart';
+import 'new_coupon_screen.dart';
+import 'widgets/website_coupons/website_coupon_card.dart';
+import 'widgets/website_coupons/website_coupons_empty.dart';
+import 'widgets/website_coupons/website_coupons_tab_bar.dart';
 
-/// Coupons Screen matching the reference screenshot A-to-Z:
-/// Hero header, segmented pill tabs ([Active Coupons] vs [Expired]),
-/// section header row with coupon count, coupon cards list,
-/// and floating circular `+` button.
-class WebsiteCouponsScreen extends StatefulWidget {
+/// The partner's discount coupons, split into active and expired: what each
+/// gives, its time left and usage, and an on/off switch. The + button
+/// creates a new one. The coupons come from [CouponProvider].
+class WebsiteCouponsScreen extends StatelessWidget {
   const WebsiteCouponsScreen({super.key});
 
   static Future<void> open(BuildContext context) {
@@ -32,32 +35,28 @@ class WebsiteCouponsScreen extends StatefulWidget {
   }
 
   @override
-  State<WebsiteCouponsScreen> createState() => _WebsiteCouponsScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => WebsiteCouponsController(),
+      child: const _CouponsView(),
+    );
+  }
 }
 
-class _WebsiteCouponsScreenState extends State<WebsiteCouponsScreen> {
-  int _selectedTabIndex = 0; // 0: Active Coupons, 1: Expired
-  final List<WebsiteCouponModel> _coupons = WebsiteCouponModel.sampleCoupons();
+/// Opens the form for a new coupon, or to edit [coupon], then shows the tab
+/// the saved coupon is in.
+Future<void> _openForm(BuildContext context, {WebsiteCouponModel? coupon}) async {
+  final saved = await NewCouponScreen.open(context, coupon: coupon);
+  if (saved != null && context.mounted) context.read<WebsiteCouponsController>().showTabOf(saved);
+}
 
-  List<WebsiteCouponModel> get _activeCoupons =>
-      _coupons.where((c) => !c.isExpired).toList();
-
-  List<WebsiteCouponModel> get _expiredCoupons =>
-      _coupons.where((c) => c.isExpired).toList();
-
-  void _openCreateCouponSheet() {
-    ToastUtil.showSuccessMessage('Create Coupon form coming soon'.tr);
-  }
-
-  void _editCoupon(WebsiteCouponModel coupon) {
-    ToastUtil.showSuccessMessage('Edit coupon ${coupon.code}'.tr);
-  }
+/// The page: the header, the tabs and the selected tab's coupons.
+class _CouponsView extends StatelessWidget {
+  const _CouponsView();
 
   @override
   Widget build(BuildContext context) {
-    final activeList = _activeCoupons;
-    final expiredList = _expiredCoupons;
-    final currentList = _selectedTabIndex == 0 ? activeList : expiredList;
+    final tab = context.select<WebsiteCouponsController, CouponTab>((c) => c.tab);
     final unreadCount = context.select<NotificationProvider, int>((p) => p.unreadCount);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -65,8 +64,8 @@ class _WebsiteCouponsScreenState extends State<WebsiteCouponsScreen> {
       child: Scaffold(
         backgroundColor: AppColorsTheme.pageBackground(context),
         floatingActionButton: CircularAddButton(
-          tooltip: 'New Coupon'.tr,
-          onPressed: _openCreateCouponSheet,
+          tooltip: 'New coupon'.tr,
+          onPressed: () => _openForm(context),
         ),
         body: Column(
           children: [
@@ -82,89 +81,71 @@ class _WebsiteCouponsScreenState extends State<WebsiteCouponsScreen> {
               ),
             ),
             UIHelper.verticalSpace(14.h),
-            // Coupons Content with RefreshIndicator & ListView
-            Expanded(
-              child: RefreshIndicator(
-                color: primaryOrange,
-                onRefresh: () async => setState(() {}),
-                child: currentList.isEmpty
-                    ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 100.h),
-                        children: [
-                          SegmentedPillTabs(
-                            tabs: [
-                              SegmentedPillTab(label: 'Active Coupons'.tr, icon: Icons.confirmation_number_outlined),
-                              SegmentedPillTab(label: 'Expired'.tr, icon: Icons.timer_off_outlined),
-                            ],
-                            selectedIndex: _selectedTabIndex,
-                            onSelected: (index) => setState(() => _selectedTabIndex = index),
-                          ),
-                          UIHelper.verticalSpace(14.h),
-                          DashboardSectionHeader(
-                            title: _selectedTabIndex == 0
-                                ? '@count active coupons'.trParams({'count': '${activeList.length}'})
-                                : '@count expired coupons'.trParams({'count': '${expiredList.length}'}),
-                          ),
-                          UIHelper.verticalSpace(40.h),
-                          EmptyStateWidget(
-                            icon: Icons.confirmation_number_outlined,
-                            message: _selectedTabIndex == 0
-                                ? 'No active coupons'.tr
-                                : 'No expired coupons'.tr,
-                            subtitle: 'Tap + New Coupon to create a discount code.'.tr,
-                          ),
-                        ],
-                      )
-                    : ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 100.h),
-                        itemCount: currentList.length + 2,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: 14.h),
-                              child: SegmentedPillTabs(
-                                tabs: [
-                                  SegmentedPillTab(label: 'Active Coupons'.tr, icon: Icons.confirmation_number_outlined),
-                                  SegmentedPillTab(label: 'Expired'.tr, icon: Icons.timer_off_outlined),
-                                ],
-                                selectedIndex: _selectedTabIndex,
-                                onSelected: (i) => setState(() => _selectedTabIndex = i),
-                              ),
-                            );
-                          }
-                          if (index == 1) {
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: DashboardSectionHeader(
-                                title: _selectedTabIndex == 0
-                                    ? '@count active coupons'.trParams({'count': '${activeList.length}'})
-                                    : '@count expired coupons'.trParams({'count': '${expiredList.length}'}),
-                              ),
-                            );
-                          }
-                          final coupon = currentList[index - 2];
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: 12.h),
-                            child: WebsiteCouponCard(
-                              coupon: coupon,
-                              onEdit: () => _editCoupon(coupon),
-                              onToggleActive: (val) {
-                                ToastUtil.showSuccessMessage(
-                                  val
-                                      ? 'Coupon ${coupon.code} activated'.tr
-                                      : 'Coupon ${coupon.code} deactivated'.tr,
-                                );
-                              },
-                            ),
-                          );
-                        },
-                      ),
-              ),
+            WebsiteCouponsTabBar(
+              selected: tab,
+              onSelected: context.read<WebsiteCouponsController>().selectTab,
             ),
+            UIHelper.verticalSpace(4.h),
+            const Expanded(child: _CouponsList()),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The selected tab's coupons under their count, or its empty message, with
+/// pull to refresh.
+class _CouponsList extends StatelessWidget {
+  const _CouponsList();
+
+  String _countLabel(int count, {required bool isExpired}) {
+    if (count == 1) return (isExpired ? '1 expired coupon' : '1 active coupon').tr;
+    return (isExpired ? '@count expired coupons' : '@count active coupons').trParams({'count': '$count'});
+  }
+
+  void _setActive(CouponProvider provider, WebsiteCouponModel coupon, bool isActive) {
+    provider.setActive(coupon, isActive);
+    ToastUtil.showSuccessMessage(
+      (isActive ? 'Coupon @code activated' : 'Coupon @code deactivated').trParams({'code': coupon.code}),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<CouponProvider>();
+    final tab = context.select<WebsiteCouponsController, CouponTab>((c) => c.tab);
+    final isExpired = tab == CouponTab.expired;
+    final coupons = isExpired ? provider.expired : provider.active;
+
+    return RefreshIndicator(
+      color: primaryOrange,
+      onRefresh: provider.refresh,
+      child: ListView.separated(
+        // Each tab starts at its own top.
+        key: ValueKey(tab),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, CircularAddButton.scrollClearance),
+        itemCount: coupons.isEmpty ? 1 : coupons.length + 1,
+        separatorBuilder: (_, _) => UIHelper.verticalSpace(10.h),
+        itemBuilder: (_, i) {
+          if (coupons.isEmpty) return WebsiteCouponsEmpty(tab: tab);
+          if (i == 0) {
+            return DashboardSectionHeader(
+              title: _countLabel(coupons.length, isExpired: isExpired),
+            );
+          }
+          final coupon = coupons[i - 1];
+          return WebsiteCouponCard(
+            key: ValueKey(coupon.id),
+            coupon: coupon,
+            clock: provider.clock,
+            isExpired: isExpired,
+            accentColor: AccentStripCard.accentAt(i - 1),
+            onEdit: () => _openForm(context, coupon: coupon),
+            onActiveChanged: (value) => _setActive(provider, coupon, value),
+          );
+        },
       ),
     );
   }

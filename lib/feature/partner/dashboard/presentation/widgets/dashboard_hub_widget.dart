@@ -18,6 +18,7 @@ import '../../model/dashboard_model.dart';
 import '../../model/dashboard_spend_summary.dart';
 import '../../../../shared/dashboard/presentation/widgets/dashboard_hero_header.dart';
 import 'dashboard_home/dashboard_attention_card.dart';
+import 'dashboard_home/dashboard_coupon_poster.dart';
 import '../../../../shared/dashboard/presentation/widgets/dashboard_home/dashboard_balance_panel.dart';
 import '../../../../shared/dashboard/presentation/widgets/dashboard_home/dashboard_home_hero.dart';
 import 'dashboard_home/dashboard_overview_card.dart';
@@ -27,7 +28,7 @@ import '../../../../shared/dashboard/presentation/widgets/custom_bottom_nav_bar.
 
 /// The partner's home tab: greeting and balances, what needs attention,
 /// shortcuts, a short spending and orders overview (full view one tap
-/// away) and the product banners.
+/// away), the running coupon and the product banners.
 ///
 /// Stateful only to load the account (`/auth/me`, shared with the drawer
 /// and tab heroes) and the unread count once.
@@ -91,6 +92,7 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
                   orders: provider.orderStages,
                   onDetails: () => DashboardOverviewScreen.open(context),
                 ),
+                const DashboardCouponPoster(),
                 const DashboardProductBanners(),
                 UIHelper.verticalSpace(20.h),
               ],

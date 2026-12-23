@@ -4,6 +4,7 @@ import '../providers/account_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/connectivity_provider.dart';
+import '../providers/coupon_provider.dart';
 import '../providers/change_pass_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/delete_account_provider.dart';
@@ -32,6 +33,7 @@ final providers = [
   ChangeNotifierProvider<AccountProvider>(create: (_) => AccountProvider()),
   ChangeNotifierProvider<ProfilePhotoProvider>(create: (_) => ProfilePhotoProvider()),
   ChangeNotifierProvider<CartProvider>(create: (_) => CartProvider()),
+  ChangeNotifierProvider<CouponProvider>(create: (_) => CouponProvider()),
   ChangeNotifierProvider<KycVerificationProvider>(create: (_) => KycVerificationProvider()),
   ChangeNotifierProvider<ChangePassProvider>(create: (_) => ChangePassProvider()),
   ChangeNotifierProvider<NotificationProvider>(create: (_) => NotificationProvider()),
