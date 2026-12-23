@@ -11,6 +11,12 @@ const String myProducts3dIllustration = "assets/images/my_products_3d_illustrati
 const String productsImage = "assets/images/Products.png";
 const String myProductsImage = "assets/images/My-Products.png";
 const String couponPosterImage = "assets/images/couponPoster.jpg";
+
+// Dummy product pictures for the content library's sample products
+const String dummyTapImage = "assets/images/dummyProductTap.jpg";
+const String dummySewingMachineImage = "assets/images/dummyProductSewingMachine.jpg";
+const String dummyFlashlightImage = "assets/images/dummyProductFlashlight.jpg";
+const String dummySpeakerImage = "assets/images/dummyProductSpeaker.jpg";
 const String productIcon = "assets/icons/Product.png";
 const String cartIconAsset = "assets/icons/Cart.png";
 const String financeIconAsset = "assets/icons/Finance.png";
