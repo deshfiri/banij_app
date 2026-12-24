@@ -21,9 +21,6 @@ import 'widgets/website_coupons/website_coupon_card.dart';
 import 'widgets/website_coupons/website_coupons_empty.dart';
 import 'widgets/website_coupons/website_coupons_tab_bar.dart';
 
-/// The partner's discount coupons, split into active and expired: what each
-/// gives, its time left and usage, and an on/off switch. The + button
-/// creates a new one. The coupons come from [CouponProvider].
 class WebsiteCouponsScreen extends StatelessWidget {
   const WebsiteCouponsScreen({super.key});
 
@@ -43,14 +40,12 @@ class WebsiteCouponsScreen extends StatelessWidget {
   }
 }
 
-/// Opens the form for a new coupon, or to edit [coupon], then shows the tab
-/// the saved coupon is in.
+
 Future<void> _openForm(BuildContext context, {WebsiteCouponModel? coupon}) async {
   final saved = await NewCouponScreen.open(context, coupon: coupon);
   if (saved != null && context.mounted) context.read<WebsiteCouponsController>().showTabOf(saved);
 }
 
-/// The page: the header, the tabs and the selected tab's coupons.
 class _CouponsView extends StatelessWidget {
   const _CouponsView();
 
@@ -94,8 +89,7 @@ class _CouponsView extends StatelessWidget {
   }
 }
 
-/// The selected tab's coupons under their count, or its empty message, with
-/// pull to refresh.
+
 class _CouponsList extends StatelessWidget {
   const _CouponsList();
 

@@ -8,11 +8,11 @@ import '../../../../common_widget/hero_page_header.dart';
 import '../../../../common_widget/hero_search_field.dart';
 import '../../../../constants/color.dart';
 import '../../../../helpers/all_routes.dart';
-import '../../../../helpers/toast.dart';
 import '../../../../helpers/ui_helpers.dart';
 import '../../../../providers/notification_provider.dart';
 import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
 import '../../customers/presentation/widgets/customer_placeholder.dart';
+import 'content_detail_screen.dart';
 import 'controllers/content_library_controller.dart';
 import 'widgets/content_filter_sheet.dart';
 import 'widgets/content_list_header.dart';
@@ -131,7 +131,7 @@ class _ProductsList extends StatelessWidget {
             product: product,
             selectedType: c.type,
             accentColor: AccentStripCard.accentAt(i - 1),
-            onTap: () => ToastUtil.showInfoMessage('Content details are coming soon'.tr),
+            onTap: () => ContentDetailScreen.open(context, slug: product.id),
           );
         },
       ),

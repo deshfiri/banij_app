@@ -107,6 +107,8 @@ final class EndPoints {
   static String receiptsDetails(String id) => "/receipts/$id";
   static String invoice() => "/invoices";
   static String invoiceDetails(String id) => "/invoices/$id";
+  static String contentLibrary() => "/content-library";
+  static String contentLibraryDetail(String slug) => "/content-library/$slug";
 
 
 

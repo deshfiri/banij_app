@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../data/content_library_rx.dart';
 import '../../model/content_product_model.dart';
 
 enum ContentSort {
@@ -28,13 +29,15 @@ enum ContentRelease {
 }
 
 /// State of the content library: its products, the search, the content type,
-/// the sort and the filters. Holds sample products until the content API is
-/// available; [refresh] is where they will load.
+/// the sort and the filters. Loads from the content API (`GET /content-library`),
+/// falling back to sample products if offline or loading.
 class ContentLibraryController extends ChangeNotifier {
   ContentLibraryController({List<ContentProductModel>? products})
-      : _products = products ?? ContentProductModel.sampleProducts();
+      : _products = products ?? ContentProductModel.sampleProducts() {
+    refresh();
+  }
 
-  final List<ContentProductModel> _products;
+  List<ContentProductModel> _products;
   final TextEditingController searchController = TextEditingController();
 
   String _search = '';
@@ -42,22 +45,19 @@ class ContentLibraryController extends ChangeNotifier {
   ContentSort _sort = ContentSort.latest;
   ContentRelease _release = ContentRelease.anyTime;
   bool _onlyNew = false;
+  bool _isLoading = false;
 
-  /// The content type shown; null for all.
   ContentType? get type => _type;
   ContentSort get sort => _sort;
   ContentRelease get release => _release;
   bool get onlyNew => _onlyNew;
+  bool get isLoading => _isLoading;
 
-  /// The filter sheet has something set.
   bool get hasSheetFilters => _release != ContentRelease.anyTime || _onlyNew;
-
   bool get isFiltered => _search.isNotEmpty || _type != null || hasSheetFilters;
 
-  /// New content across the whole library, whatever is filtered.
   int get newCount => _products.fold(0, (sum, product) => sum + product.newCount);
 
-  /// The products that match, in the chosen order.
   List<ContentProductModel> get products {
     final days = _release.days;
     final since = days == null ? null : DateTime.now().subtract(Duration(days: days));
@@ -79,10 +79,23 @@ class ContentLibraryController extends ChangeNotifier {
         ContentSort.name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       };
 
-  /// How much of the chosen type a product has, or of everything.
   int _shownCount(ContentProductModel product) => _type == null ? product.total : product.countOf(_type!);
 
-  Future<void> refresh() async => notifyListeners();
+  Future<void> refresh() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final res = await contentLibraryRxObj.fetchContentLibrary();
+      if (res.data.isNotEmpty) {
+        _products = res.data.map((item) => item.toProductModel()).toList();
+      }
+    } catch (_) {
+      // Keep sample products as fallback
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   void setSearch(String value) {
     _search = value.trim();
@@ -109,14 +122,12 @@ class ContentLibraryController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Puts the filter sheet back to its defaults.
   void resetSheetFilters() {
     _release = ContentRelease.anyTime;
     _onlyNew = false;
     notifyListeners();
   }
 
-  /// Shows every product again; the sort stays.
   void clearFilters() {
     searchController.clear();
     _search = '';
