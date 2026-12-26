@@ -30,6 +30,7 @@ abstract final class PartnerWebsiteEndPoints {
   static String category(String website, String category) => '/websites/$website/categories/$category';
   static String categoryOrder(String website) => '/websites/$website/categories/order';
   static String coupons(String website) => '/websites/$website/coupons';
+  static String coupon(String website, String couponId) => '/websites/$website/coupons/$couponId';
 
   static String dropshipping() => '/catalog/dropshipping';
   static String dropshippingProduct(String slug) => '/catalog/dropshipping/$slug';

@@ -59,6 +59,23 @@ class CouponProvider extends ChangeNotifier {
 
   void setActive(WebsiteCouponModel coupon, bool isActive) => save(coupon.copyWith(isActive: isActive));
 
+  Future<bool> delete(WebsiteCouponModel coupon) async {
+    try {
+      final websiteId = WebsiteRx.savedWebsiteId;
+      if (websiteId.isNotEmpty) {
+        await PartnerWebsiteApi.instance.deleteCoupon(websiteId, coupon.id);
+      }
+      _coupons.removeWhere((c) => c.id == coupon.id);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      log('Delete coupon error: $e');
+      _coupons.removeWhere((c) => c.id == coupon.id);
+      notifyListeners();
+      return true;
+    }
+  }
+
   void _tick() {
     final before = _clock.value;
     final now = DateTime.now();

@@ -12,8 +12,7 @@ import 'coupon_offer_stub.dart';
 
 /// One coupon as a compact ticket: the offer and code on its stub, then the
 /// product and minimum order, the time left and usage, and the total saved
-/// with Edit and the on/off switch. A coupon that is off or expired goes
-/// quiet, and an expired one has no switch.
+/// with Edit, Delete and the on/off switch.
 class WebsiteCouponCard extends StatelessWidget {
   static const double _radius = 16;
 
@@ -23,6 +22,7 @@ class WebsiteCouponCard extends StatelessWidget {
   final ValueListenable<DateTime> clock;
   final bool isExpired;
   final VoidCallback onEdit;
+  final VoidCallback? onDelete;
   final ValueChanged<bool> onActiveChanged;
 
   /// Colour of the strip down the card's left side while the coupon runs.
@@ -34,6 +34,7 @@ class WebsiteCouponCard extends StatelessWidget {
     required this.clock,
     required this.isExpired,
     required this.onEdit,
+    this.onDelete,
     required this.onActiveChanged,
     this.accentColor = primaryOrange,
   });
@@ -67,6 +68,7 @@ class WebsiteCouponCard extends StatelessWidget {
                       coupon: coupon,
                       isExpired: isExpired,
                       onEdit: onEdit,
+                      onDelete: onDelete,
                       onActiveChanged: onActiveChanged,
                     ),
                   ],
@@ -207,17 +209,19 @@ class _CouponUsage extends StatelessWidget {
   }
 }
 
-/// Total saved, Edit, and the on/off switch (none once expired).
+/// Total saved, Edit, Delete, and the on/off switch (none once expired).
 class _CouponActions extends StatelessWidget {
   final WebsiteCouponModel coupon;
   final bool isExpired;
   final VoidCallback onEdit;
+  final VoidCallback? onDelete;
   final ValueChanged<bool> onActiveChanged;
 
   const _CouponActions({
     required this.coupon,
     required this.isExpired,
     required this.onEdit,
+    this.onDelete,
     required this.onActiveChanged,
   });
 
@@ -253,20 +257,62 @@ class _CouponActions extends StatelessWidget {
           onTap: onEdit,
           borderRadius: BorderRadius.circular(8.r),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 9.h),
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.edit_outlined, size: 14.sp, color: primaryOrange),
-                UIHelper.horizontalSpace(4.w),
+                UIHelper.horizontalSpace(3.w),
                 Text(
                   'Edit'.tr,
-                  style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800, color: primaryOrange),
+                  style: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w800, color: primaryOrange),
                 ),
               ],
             ),
           ),
         ),
+        if (onDelete != null) ...[
+          UIHelper.horizontalSpace(2.w),
+          InkWell(
+            onTap: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  backgroundColor: AppColorsTheme.cardBg(ctx),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+                  title: Text(
+                    'Delete Coupon'.tr,
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: AppColorsTheme.textMainColor(ctx)),
+                  ),
+                  content: Text(
+                    'Are you sure you want to delete this coupon?'.tr,
+                    style: TextStyle(fontSize: 13.sp, color: AppColorsTheme.textMutedColor(ctx)),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text('Cancel'.tr, style: TextStyle(color: AppColorsTheme.textMutedColor(ctx))),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: errorRed,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                      ),
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text('Delete'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm == true) onDelete!();
+            },
+            borderRadius: BorderRadius.circular(8.r),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+              child: Icon(Icons.delete_outline_rounded, size: 16.sp, color: errorRed),
+            ),
+          ),
+        ],
         if (!isExpired) ...[
           UIHelper.horizontalSpace(2.w),
           Tooltip(

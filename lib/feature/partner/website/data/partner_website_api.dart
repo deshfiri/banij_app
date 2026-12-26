@@ -228,6 +228,9 @@ class PartnerWebsiteApi {
   Future<WebsiteCouponsResponseModel> getCoupons(String website) async =>
       WebsiteCouponsResponseModel.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.coupons(website))));
 
+  Future<void> deleteCoupon(String website, String couponId) =>
+      _send(() => deleteHttp(PartnerWebsiteEndPoints.coupon(website, couponId)));
+
   // ── Dropshipping catalogue ────────────────────────────────────────────
 
   Future<DropshippingPage> dropshipping({String? search, int page = 1}) async {
