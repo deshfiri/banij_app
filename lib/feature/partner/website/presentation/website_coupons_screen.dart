@@ -112,6 +112,10 @@ class _CouponsList extends StatelessWidget {
     final isExpired = tab == CouponTab.expired;
     final coupons = isExpired ? provider.expired : provider.active;
 
+    if (provider.isLoading && coupons.isEmpty) {
+      return const Center(child: CircularProgressIndicator(color: primaryOrange));
+    }
+
     return RefreshIndicator(
       color: primaryOrange,
       onRefresh: provider.refresh,

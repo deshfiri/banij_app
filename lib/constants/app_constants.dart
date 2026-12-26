@@ -16,6 +16,7 @@ final class AppRegExpText {
 
 const String kKeyAccessToken = "kKeyAccessToken";
 const String kKeyIsLoggedIn = "kKeyIsLoggedIn";
+const String kKeyPartnerWebsiteId = "kKeyPartnerWebsiteId";
 
 /// The signed-in account is a supplier (opens the supplier dashboard).
 const String kKeyIsSupplier = "kKeyIsSupplier";

@@ -145,7 +145,9 @@ class _CouponImage extends StatelessWidget {
       ),
       child: asset == null
           ? placeholder
-          : Image.asset(asset!, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder),
+          : (asset!.startsWith('http')
+              ? Image.network(asset!, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder)
+              : Image.asset(asset!, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder)),
     );
   }
 }

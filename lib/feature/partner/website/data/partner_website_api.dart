@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../networks/dio/dio.dart';
 import '../model/partner_website_models.dart';
+import '../model/website_coupon_response_model.dart';
 import '../model/website_integration_models.dart';
 import '../model/website_order_models.dart';
 import '../model/website_settings_models.dart';
@@ -221,6 +222,11 @@ class PartnerWebsiteApi {
   /// `204`; its products only lose their category.
   Future<void> removeCategory(String website, String category) =>
       _send(() => deleteHttp(PartnerWebsiteEndPoints.category(website, category)));
+
+  // ── Coupons ───────────────────────────────────────────────────────────
+
+  Future<WebsiteCouponsResponseModel> getCoupons(String website) async =>
+      WebsiteCouponsResponseModel.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.coupons(website))));
 
   // ── Dropshipping catalogue ────────────────────────────────────────────
 

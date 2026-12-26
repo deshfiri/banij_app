@@ -31,7 +31,6 @@ final class EndPoints {
   static String subscriptionChange() => "/subscription/change";
   static String subscriptionRenew() => "/subscription/renew";
   static String addressList() => "/addresses";
-  
   static String referrals() => "/referrals";
   static String dashborad() => "/dashboard";
   static String currentUser() => "/auth/me";
@@ -109,8 +108,5 @@ final class EndPoints {
   static String invoiceDetails(String id) => "/invoices/$id";
   static String contentLibrary() => "/content-library";
   static String contentLibraryDetail(String slug) => "/content-library/$slug";
-
-
-
 
 }
