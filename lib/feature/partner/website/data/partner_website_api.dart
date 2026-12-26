@@ -228,6 +228,12 @@ class PartnerWebsiteApi {
   Future<WebsiteCouponsResponseModel> getCoupons(String website) async =>
       WebsiteCouponsResponseModel.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.coupons(website))));
 
+  Future<WebsiteCouponItem> createCoupon(String website, Map<String, dynamic> body) async {
+    final res = await _send(() => postHttp(PartnerWebsiteEndPoints.coupons(website), body));
+    final data = res['data'] ?? res;
+    return WebsiteCouponItem.fromJson(data);
+  }
+
   Future<void> deleteCoupon(String website, String couponId) =>
       _send(() => deleteHttp(PartnerWebsiteEndPoints.coupon(website, couponId)));
 

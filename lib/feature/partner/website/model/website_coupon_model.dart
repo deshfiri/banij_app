@@ -108,6 +108,28 @@ class WebsiteCouponModel {
   /// Customers can use it at [now].
   bool isRunningAt(DateTime now) => isActive && hasStartedAt(now) && !isExpiredAt(now);
 
+  Map<String, dynamic> toCreateBody() => {
+        'code': code,
+        'description': note.trim().isNotEmpty ? note.trim() : null,
+        'type': discountType == CouponDiscountType.percentage ? 'percentage' : 'fixed',
+        'value': amount.toString(),
+        'min_order_amount': minimumOrder > 0 ? minimumOrder.toString() : null,
+        'max_discount_amount': null,
+        'applies_to': scope == CouponScope.entireCart
+            ? 'all'
+            : (scope == CouponScope.products ? 'products' : 'categories'),
+        'include_subcategories': true,
+        'eligible_quantity': 1,
+        'usage_limit': totalLimit,
+        'usage_limit_per_customer': usesPerCustomer,
+        'is_active': isActive,
+        'starts_at': startsAt.toIso8601String(),
+        'expires_at': expiresAt.toIso8601String(),
+        'products': const [],
+        'categories': const [],
+        'brands': const [],
+      };
+
   WebsiteCouponModel copyWith({bool? isActive}) => WebsiteCouponModel(
         id: id,
         code: code,

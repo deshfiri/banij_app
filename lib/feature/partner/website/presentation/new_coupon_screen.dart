@@ -56,7 +56,7 @@ class _NewCouponViewState extends State<_NewCouponView> {
   final _formKey = GlobalKey<FormState>();
 
   /// Saves the coupon and closes, or scrolls to the first field to fix.
-  void _save() {
+  Future<void> _save() async {
     final invalid = _formKey.currentState!.validateGranularly();
     if (invalid.isNotEmpty) {
       Scrollable.ensureVisible(
@@ -69,10 +69,70 @@ class _NewCouponViewState extends State<_NewCouponView> {
     }
     final c = context.read<NewCouponController>();
     final coupon = c.build();
-    context.read<CouponProvider>().save(coupon);
-    Navigator.pop(context, coupon);
-    ToastUtil.showSuccessMessage(
-      (c.isEditing ? 'Coupon updated successfully!' : 'Coupon created successfully!').tr,
+
+    try {
+      final savedModel = await context.read<CouponProvider>().saveApiCoupon(coupon);
+      if (!mounted) return;
+      await _showCreateSuccessDialog(context, savedModel?.code ?? coupon.code);
+      if (mounted) Navigator.pop(context, savedModel ?? coupon);
+    } catch (e) {
+      ToastUtil.showErrorMessage(e.toString());
+    }
+  }
+
+  Future<void> _showCreateSuccessDialog(BuildContext context, String code) {
+    return showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => GestureDetector(
+        onTap: () => Navigator.pop(ctx),
+        child: AlertDialog(
+          backgroundColor: AppColorsTheme.cardBg(ctx),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: successGreen.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.check_circle_rounded, color: successGreen, size: 38.sp),
+              ),
+              UIHelper.verticalSpace(14.h),
+              Text(
+                'Coupon Created'.tr,
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w900,
+                  color: AppColorsTheme.textMainColor(ctx),
+                ),
+              ),
+              UIHelper.verticalSpace(6.h),
+              Text(
+                'Coupon @code created successfully.'.trParams({'code': code}),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: AppColorsTheme.textMutedColor(ctx),
+                ),
+              ),
+              UIHelper.verticalSpace(18.h),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryOrange,
+                  foregroundColor: Colors.white,
+                  minimumSize: Size(120.w, 40.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+                ),
+                child: Text('OK'.tr, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w900)),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

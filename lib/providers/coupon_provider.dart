@@ -50,6 +50,23 @@ class CouponProvider extends ChangeNotifier {
     }
   }
 
+  Future<WebsiteCouponModel?> saveApiCoupon(WebsiteCouponModel coupon) async {
+    try {
+      final websiteId = WebsiteRx.savedWebsiteId;
+      if (websiteId.isNotEmpty) {
+        final item = await PartnerWebsiteApi.instance.createCoupon(websiteId, coupon.toCreateBody());
+        final createdModel = item.toCouponModel();
+        save(createdModel);
+        return createdModel;
+      }
+    } catch (e) {
+      log('Create coupon error: $e');
+      rethrow;
+    }
+    save(coupon);
+    return coupon;
+  }
+
   void save(WebsiteCouponModel coupon) {
     final isKnown = _coupons.any((c) => c.id == coupon.id);
     _coupons = isKnown ? [for (final c in _coupons) c.id == coupon.id ? coupon : c] : [coupon, ..._coupons];
