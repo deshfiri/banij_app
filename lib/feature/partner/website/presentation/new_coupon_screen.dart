@@ -71,16 +71,19 @@ class _NewCouponViewState extends State<_NewCouponView> {
     final coupon = c.build();
 
     try {
-      final savedModel = await context.read<CouponProvider>().saveApiCoupon(coupon);
+      final savedModel = await context.read<CouponProvider>().saveApiCoupon(coupon, isEditing: c.isEditing);
       if (!mounted) return;
-      await _showCreateSuccessDialog(context, savedModel?.code ?? coupon.code);
+      await _showSuccessDialog(context, code: savedModel?.code ?? coupon.code, isEditing: c.isEditing);
       if (mounted) Navigator.pop(context, savedModel ?? coupon);
     } catch (e) {
       ToastUtil.showErrorMessage(e.toString());
     }
   }
 
-  Future<void> _showCreateSuccessDialog(BuildContext context, String code) {
+  Future<void> _showSuccessDialog(BuildContext context, {required String code, required bool isEditing}) {
+    final titleText = (isEditing ? 'Coupon Updated' : 'Coupon Created').tr;
+    final messageText = (isEditing ? 'Coupon @code updated successfully.' : 'Coupon @code created successfully.').trParams({'code': code});
+
     return showDialog(
       context: context,
       barrierDismissible: true,
@@ -102,7 +105,7 @@ class _NewCouponViewState extends State<_NewCouponView> {
               ),
               UIHelper.verticalSpace(14.h),
               Text(
-                'Coupon Created'.tr,
+                titleText,
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w900,
@@ -111,7 +114,7 @@ class _NewCouponViewState extends State<_NewCouponView> {
               ),
               UIHelper.verticalSpace(6.h),
               Text(
-                'Coupon @code created successfully.'.trParams({'code': code}),
+                messageText,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13.sp,
