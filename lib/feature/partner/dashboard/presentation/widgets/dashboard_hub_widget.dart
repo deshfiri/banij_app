@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../../common_widget/hero_page_header.dart';
 import '../../../../../common_widget/hero_shell.dart';
+import '../../../../../constants/color.dart';
 import '../../../../../constants/image_const.dart';
 import '../../../../../helpers/all_routes.dart';
 import '../../../../../helpers/ui_helpers.dart';
@@ -72,30 +73,40 @@ class _DashboardHubWidgetState extends State<DashboardHubWidget> {
       children: [
         _hero(context, data, spend),
         Expanded(
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(bottom: CustomBottomNavBar.contentClearance(context)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The hero's sheet corners curve down into this space.
-                SizedBox(height: HeroSurface.sheetRadius * heroScale(context)),
-                if (standing?.needsAttention == true)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
-                    child: _attention(context, standing!),
+          child: RefreshIndicator(
+            color: primaryOrange,
+            onRefresh: () async {
+              final notif = context.read<NotificationProvider>();
+              final dash = context.read<DashboardProvider>();
+              await _loadCurrentUser();
+              await notif.fetchNotifications();
+              await dash.refreshAccountSetup();
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(bottom: CustomBottomNavBar.contentClearance(context)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The hero's sheet corners curve down into this space.
+                  SizedBox(height: HeroSurface.sheetRadius * heroScale(context)),
+                  if (standing?.needsAttention == true)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+                      child: _attention(context, standing!),
+                    ),
+                  // UIHelper.verticalSpace(20.h),
+                  const QuickAccessSectionWidget(),
+                  DashboardOverviewCard(
+                    spend: spend,
+                    orders: provider.orderStages,
+                    onDetails: () => DashboardOverviewScreen.open(context),
                   ),
-                // UIHelper.verticalSpace(20.h),
-                const QuickAccessSectionWidget(),
-                DashboardOverviewCard(
-                  spend: spend,
-                  orders: provider.orderStages,
-                  onDetails: () => DashboardOverviewScreen.open(context),
-                ),
-                const DashboardCouponPoster(),
-                const DashboardProductBanners(),
-                UIHelper.verticalSpace(20.h),
-              ],
+                  const DashboardCouponPoster(),
+                  const DashboardProductBanners(),
+                  UIHelper.verticalSpace(20.h),
+                ],
+              ),
             ),
           ),
         ),
