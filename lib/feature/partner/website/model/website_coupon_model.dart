@@ -15,8 +15,9 @@ enum CouponDiscountType {
 /// What the discount comes off.
 enum CouponScope {
   entireCart('Entire cart'),
-  products('Specific products'),
-  categories('Specific categories');
+  products('Products'),
+  categories('Categories'),
+  brands('Brands');
 
   final String label;
 
@@ -54,6 +55,8 @@ class WebsiteCouponModel {
   /// The partner's own note; customers never see it.
   final String note;
   final bool isActive;
+  final List<String> selectedIds;
+  final List<String> selectedNames;
 
   const WebsiteCouponModel({
     required this.id,
@@ -72,6 +75,8 @@ class WebsiteCouponModel {
     this.totalSaved = 0,
     this.note = '',
     this.isActive = true,
+    this.selectedIds = const [],
+    this.selectedNames = const [],
   });
 
   static String _taka(num value) => '৳${_number(value)}';
@@ -86,7 +91,7 @@ class WebsiteCouponModel {
   String get offerText => '$offerValue ${'OFF'.tr}';
 
   /// The product's name, or what it applies to: "Entire cart".
-  String get title => productName ?? scope.label.tr;
+  String get title => productName ?? (selectedNames.isNotEmpty ? selectedNames.join(', ') : scope.label.tr);
 
   /// "Min. order ৳1,500".
   String get minOrderText => minimumOrder > 0
@@ -117,7 +122,9 @@ class WebsiteCouponModel {
         'max_discount_amount': null,
         'applies_to': scope == CouponScope.entireCart
             ? 'all'
-            : (scope == CouponScope.products ? 'products' : 'categories'),
+            : (scope == CouponScope.products
+                ? 'products'
+                : (scope == CouponScope.categories ? 'categories' : 'brands')),
         'include_subcategories': true,
         'eligible_quantity': 1,
         'usage_limit': totalLimit,
@@ -125,9 +132,9 @@ class WebsiteCouponModel {
         'is_active': isActive,
         'starts_at': startsAt.toIso8601String(),
         'expires_at': expiresAt.toIso8601String(),
-        'products': const [],
-        'categories': const [],
-        'brands': const [],
+        'products': scope == CouponScope.products ? selectedIds : const [],
+        'categories': scope == CouponScope.categories ? selectedIds : const [],
+        'brands': scope == CouponScope.brands ? selectedIds : const [],
       };
 
   WebsiteCouponModel copyWith({bool? isActive}) => WebsiteCouponModel(
@@ -147,6 +154,8 @@ class WebsiteCouponModel {
         totalSaved: totalSaved,
         note: note,
         isActive: isActive ?? this.isActive,
+        selectedIds: selectedIds,
+        selectedNames: selectedNames,
       );
 
   static List<WebsiteCouponModel> sampleCoupons() {

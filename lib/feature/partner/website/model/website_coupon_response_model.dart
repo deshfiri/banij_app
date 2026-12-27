@@ -107,7 +107,8 @@ class WebsiteCouponItem {
     final typeEnum = type == 'percentage' ? CouponDiscountType.percentage : CouponDiscountType.fixed;
     final parsedAmount = num.tryParse(amountOff?.amount ?? percentOff?.toString() ?? description ?? '20') ?? 20;
     final minAmt = num.tryParse(minOrderAmount?.amount ?? '0') ?? 0;
-    final productTitle = products.isNotEmpty ? products.first.name : (appliesToLabel.isNotEmpty ? appliesToLabel : 'Special Storefront Offer');
+    final productNames = products.isNotEmpty ? products.map((p) => p.name).toList() : <String>[];
+    final productTitle = productNames.isNotEmpty ? productNames.join(', ') : (appliesToLabel.isNotEmpty ? appliesToLabel : 'Entire cart');
     final imageAsset = products.isNotEmpty ? products.first.image : null;
     final savedAmt = num.tryParse(discountGiven?.amount ?? '0') ?? 0;
 
@@ -126,6 +127,7 @@ class WebsiteCouponItem {
       productName: productTitle,
       imageAsset: imageAsset,
       isActive: isActive,
+      selectedNames: productNames,
     );
   }
 }

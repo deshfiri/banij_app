@@ -49,6 +49,8 @@ class NewCouponController extends ChangeNotifier {
   DateTime _startsAt;
   DateTime _endsAt;
   bool _isActive;
+  List<String> _selectedIds;
+  List<String> _selectedNames;
 
   NewCouponController({WebsiteCouponModel? coupon, DateTime? now})
       : this._(coupon, coupon?.startsAt ?? _toMinute(now ?? DateTime.now()));
@@ -63,7 +65,9 @@ class NewCouponController extends ChangeNotifier {
         _discountType = _original?.discountType ?? CouponDiscountType.fixed,
         _scope = _original?.scope ?? CouponScope.entireCart,
         _endsAt = _original?.expiresAt ?? _startsAt.add(_defaultRun),
-        _isActive = _original?.isActive ?? true {
+        _isActive = _original?.isActive ?? true,
+        _selectedIds = List<String>.from(_original?.selectedIds ?? []),
+        _selectedNames = List<String>.from(_original?.selectedNames ?? []) {
     for (final field in _summaryFields) {
       field.addListener(notifyListeners);
     }
@@ -77,6 +81,8 @@ class NewCouponController extends ChangeNotifier {
   DateTime get startsAt => _startsAt;
   DateTime get endsAt => _endsAt;
   bool get isActive => _isActive;
+  List<String> get selectedIds => _selectedIds;
+  List<String> get selectedNames => _selectedNames;
 
   void setDiscountType(CouponDiscountType value) {
     _discountType = value;
@@ -85,6 +91,14 @@ class NewCouponController extends ChangeNotifier {
 
   void setScope(CouponScope value) {
     _scope = value;
+    _selectedIds = [];
+    _selectedNames = [];
+    notifyListeners();
+  }
+
+  void setSelectedItems(List<String> ids, List<String> names) {
+    _selectedIds = ids;
+    _selectedNames = names;
     notifyListeners();
   }
 
@@ -127,15 +141,18 @@ class NewCouponController extends ChangeNotifier {
   String get _codeText => code.text.trim();
 
   WebsiteCouponModel _coupon({required String id, required String code}) {
-    // The product goes once the coupon no longer applies to it.
     final product = _scope == _original?.scope ? _original : null;
+    final titleName = _selectedNames.isNotEmpty
+        ? _selectedNames.join(', ')
+        : (product?.productName ?? (_scope == CouponScope.entireCart ? null : _scope.label.tr));
+
     return WebsiteCouponModel(
       id: id,
       code: code,
       discountType: _discountType,
       amount: _number(amount),
       scope: _scope,
-      productName: product?.productName,
+      productName: titleName,
       imageAsset: product?.imageAsset,
       minimumOrder: _number(minimumOrder),
       startsAt: _startsAt,
@@ -146,6 +163,8 @@ class NewCouponController extends ChangeNotifier {
       totalSaved: _original?.totalSaved ?? 0,
       note: note.text.trim(),
       isActive: _isActive,
+      selectedIds: _selectedIds.isEmpty ? (_original?.selectedIds ?? []) : _selectedIds,
+      selectedNames: _selectedNames.isEmpty ? (_original?.selectedNames ?? []) : _selectedNames,
     );
   }
 
