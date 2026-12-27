@@ -277,31 +277,75 @@ class _CouponActions extends StatelessWidget {
             onTap: () async {
               final confirm = await showDialog<bool>(
                 context: context,
-                builder: (ctx) => AlertDialog(
+                builder: (ctx) => Dialog(
                   backgroundColor: AppColorsTheme.cardBg(ctx),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-                  title: Text(
-                    'Delete Coupon'.tr,
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: AppColorsTheme.textMainColor(ctx)),
-                  ),
-                  content: Text(
-                    'Are you sure you want to delete this coupon?'.tr,
-                    style: TextStyle(fontSize: 13.sp, color: AppColorsTheme.textMutedColor(ctx)),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: Text('Cancel'.tr, style: TextStyle(color: AppColorsTheme.textMutedColor(ctx))),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+                  child: Padding(
+                    padding: EdgeInsets.all(20.w),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Delete Coupon'.tr,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w900,
+                            color: AppColorsTheme.textMainColor(ctx),
+                          ),
+                        ),
+                        UIHelper.verticalSpace(12.h),
+                        Text(
+                          'Are you sure you want to delete this coupon?'.tr,
+                          style: TextStyle(
+                            fontSize: 13.5.sp,
+                            height: 1.4,
+                            color: AppColorsTheme.textMutedColor(ctx),
+                          ),
+                        ),
+                        UIHelper.verticalSpace(20.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                              ),
+                              child: Text(
+                                'Cancel'.tr,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColorsTheme.textMutedColor(ctx),
+                                ),
+                              ),
+                            ),
+                            UIHelper.horizontalSpace(12.w),
+                            ElevatedButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: errorRed,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              child: Text(
+                                'Delete'.tr,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: errorRed,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-                      ),
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: Text('Delete'.tr, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    ),
-                  ],
+                  ),
                 ),
               );
               if (confirm == true) onDelete!();
