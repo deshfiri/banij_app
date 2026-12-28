@@ -9,8 +9,7 @@ import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart
 import '../../model/partner_website_models.dart';
 import 'partner_ui.dart';
 
-/// One product on a website: image, name, SKU, status and sync, price (with
-/// the promotion when it applies), placement, and Publish / Edit / Remove.
+/// One product on a website: compact & professional card design.
 class WebsiteProductCard extends StatelessWidget {
   final WebsiteProduct product;
   final bool busy;
@@ -46,9 +45,9 @@ class WebsiteProductCard extends StatelessWidget {
 
     return AccentStripCard(
       accentColor: accentColor,
-      radius: 18,
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 14.h),
+      radius: 14,
+      margin: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -56,13 +55,13 @@ class WebsiteProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 76.w,
-                height: 76.w,
+                width: 54.w,
+                height: 54.w,
                 decoration: BoxDecoration(
-                  color: primaryOrange.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(13.r),
+                  color: primaryOrange.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(
-                    color: primaryOrange.withValues(alpha: 0.18),
+                    color: primaryOrange.withValues(alpha: 0.15),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -78,9 +77,9 @@ class WebsiteProductCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w800,
-                        height: 1.25,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w900,
+                        height: 1.2,
                         color: main,
                       ),
                     ),
@@ -89,16 +88,17 @@ class WebsiteProductCard extends StatelessWidget {
                       Text(
                         product.sku,
                         style: TextStyle(
-                          fontSize: 11.sp,
+                          fontSize: 10.5.sp,
                           color: muted,
                           fontFamily: 'monospace',
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
-                    UIHelper.verticalSpace(6.h),
+                    UIHelper.verticalSpace(4.h),
                     Wrap(
-                      spacing: 6.w,
-                      runSpacing: 4.h,
+                      spacing: 4.w,
+                      runSpacing: 3.h,
                       children: [
                         PartnerStatusChip(
                           label: product.statusLabel,
@@ -129,15 +129,15 @@ class WebsiteProductCard extends StatelessWidget {
             ],
           ),
           if (product.syncError != null) ...[
-            UIHelper.verticalSpace(8.h),
+            UIHelper.verticalSpace(6.h),
             Text(
               product.syncError!,
-              style: TextStyle(fontSize: 11.sp, color: errorRed),
+              style: TextStyle(fontSize: 10.5.sp, color: errorRed, fontWeight: FontWeight.w700),
             ),
           ],
-          UIHelper.verticalSpace(10.h),
+          UIHelper.verticalSpace(8.h),
           Container(
-            padding: EdgeInsets.only(top: 10.h),
+            padding: EdgeInsets.only(top: 8.h),
             decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(color: AppColorsTheme.borderColor(context)),
@@ -150,7 +150,7 @@ class WebsiteProductCard extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.category_outlined,
-                      size: 14.sp,
+                      size: 13.sp,
                       color: muted,
                     ),
                     UIHelper.horizontalSpace(4.w),
@@ -159,35 +159,42 @@ class WebsiteProductCard extends StatelessWidget {
                         placement,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.5.sp, color: muted),
+                        style: TextStyle(fontSize: 11.sp, color: muted, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
                 ),
-                UIHelper.verticalSpace(8.h),
+                UIHelper.verticalSpace(6.h),
                 Row(
                   children: [
                     Expanded(
-                      child: PartnerActionButton(
-                        label:
-                            (product.isPublished ? 'Unpublish' : 'Publish')
-                                .tr,
-                        filled: !product.isPublished,
-                        busy: busy,
-                        onPressed: !product.isPublished && publishBlocked
-                            ? null
-                            : onTogglePublished,
+                      child: SizedBox(
+                        height: 32.h,
+                        child: PartnerActionButton(
+                          label:
+                              (product.isPublished ? 'Unpublish' : 'Publish')
+                                  .tr,
+                          filled: !product.isPublished,
+                          busy: busy,
+                          onPressed: !product.isPublished && publishBlocked
+                              ? null
+                              : onTogglePublished,
+                        ),
                       ),
                     ),
                     UIHelper.horizontalSpace(6.w),
-                    PartnerActionButton(
-                      label: 'Edit'.tr,
-                      icon: Icons.edit_outlined,
-                      onPressed: busy ? null : onEdit,
+                    SizedBox(
+                      height: 32.h,
+                      child: PartnerActionButton(
+                        label: 'Edit'.tr,
+                        icon: Icons.edit_outlined,
+                        onPressed: busy ? null : onEdit,
+                      ),
                     ),
                     PopupMenuButton<String>(
                       enabled: !busy,
-                      icon: Icon(Icons.more_vert_rounded, color: muted),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(Icons.more_vert_rounded, color: muted, size: 20.sp),
                       onSelected: (_) => onRemove(),
                       itemBuilder: (_) => [
                         PopupMenuItem(
@@ -201,7 +208,7 @@ class WebsiteProductCard extends StatelessWidget {
                               UIHelper.horizontalSpace(8.w),
                               Text(
                                 'Stop selling'.tr,
-                                style: const TextStyle(color: errorRed),
+                                style: const TextStyle(color: errorRed, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -234,7 +241,7 @@ class _Price extends StatelessWidget {
         Text(
           (promo ?? price)?.display ?? 'No price'.tr,
           style: TextStyle(
-            fontSize: 14.sp,
+            fontSize: 13.5.sp,
             fontWeight: FontWeight.w900,
             color: promo != null
                 ? primaryOrange
@@ -245,7 +252,7 @@ class _Price extends StatelessWidget {
           Text(
             price.display,
             style: TextStyle(
-              fontSize: 11.sp,
+              fontSize: 10.5.sp,
               color: AppColorsTheme.textMutedColor(context),
               decoration: TextDecoration.lineThrough,
             ),
@@ -262,7 +269,7 @@ class _Thumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = 64.w;
+    final size = 48.w;
     final placeholder = Container(
       width: size,
       height: size,
@@ -270,11 +277,11 @@ class _Thumb extends StatelessWidget {
       child: Icon(
         Icons.image_outlined,
         color: AppColorsTheme.textMutedColor(context),
-        size: 22.sp,
+        size: 18.sp,
       ),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(8.r),
       child: url == null
           ? placeholder
           : CachedNetworkImage(
