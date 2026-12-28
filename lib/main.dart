@@ -175,10 +175,6 @@ class UtillScreenMobile extends StatelessWidget {
       datePickerTheme: controls.datePickerTheme,
     );
   }
-
-  /// Brand colours for Material controls and buttons that rely on theme
-  /// defaults, so they match after switching light ↔ dark: solid orange
-  /// "on" states with white marks, and clearly visible "off" states.
   static ({
     SwitchThemeData switchTheme,
     CheckboxThemeData checkboxTheme,

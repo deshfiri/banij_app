@@ -11,6 +11,7 @@ import '../../../../networks/api_access.dart';
 import '../../../shared/dashboard/presentation/widgets/quick_access_section_widget.dart';
 import '../../../shared/dashboard/presentation/widgets/tile_section.dart';
 import '../../content_library/presentation/content_library_screen.dart';
+import '../../customer_messages/presentation/customer_messages_screen.dart';
 import '../../website/presentation/website_coupons_screen.dart';
 import '../../website/presentation/website_products_screen.dart';
 import 'website_screen.dart';
@@ -51,13 +52,7 @@ class ManageWebsitesMenuScreen extends StatelessWidget {
   }
 
   void _openCustomerMessages(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Customer Messages feature coming soon'.tr),
-        backgroundColor: primaryOrange,
-        duration: const Duration(milliseconds: 1200),
-      ),
-    );
+    CustomerMessagesScreen.open(context);
   }
 
   void _openContentLibrary(BuildContext context) {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../../../../networks/dio/dio.dart';
+import '../../customer_messages/model/customer_message_response_model.dart';
 import '../model/partner_website_models.dart';
 import '../model/website_coupon_response_model.dart';
 import '../model/website_integration_models.dart';
@@ -242,6 +243,11 @@ class PartnerWebsiteApi {
 
   Future<void> deleteCoupon(String website, String couponId) =>
       _send(() => deleteHttp(PartnerWebsiteEndPoints.coupon(website, couponId)));
+
+  // ── Customer Messages ─────────────────────────────────────────────────
+
+  Future<CustomerMessagesResponseModel> getMessages(String website) async =>
+      CustomerMessagesResponseModel.fromJson(await _send(() => getHttp(PartnerWebsiteEndPoints.messages(website))));
 
   // ── Dropshipping catalogue ────────────────────────────────────────────
 

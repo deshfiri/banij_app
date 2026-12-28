@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 
-import '../../../../constants/color.dart';
-import '../../../../helpers/ui_helpers.dart';
-import '../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
-import '../model/customer_message_model.dart';
+import '../../../../../../constants/color.dart';
+import '../../../../../../helpers/ui_helpers.dart';
+import '../../../../shared/dashboard/presentation/widgets/accent_strip_card.dart';
+import '../../model/customer_message_model.dart';
 
 class CustomerMessageCard extends StatelessWidget {
   final CustomerMessageModel message;
