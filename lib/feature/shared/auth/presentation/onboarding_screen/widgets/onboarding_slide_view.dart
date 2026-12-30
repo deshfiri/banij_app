@@ -15,26 +15,46 @@ class OnboardingSlideView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (slide.isHeroBanner) {
-      // The illustration has a transparent background and is drawn as-is (no
-      // tint overlay), so it sits directly on the white page with no box.
-      // Width is capped at [maxWidth] so tablets don't upscale it into blur.
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
-            child: SizedBox.expand(
-              child: Image.asset(
-                slide.imageAsset,
-                fit: BoxFit.contain,
-                alignment: Alignment.center,
-                filterQuality: FilterQuality.high,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => Center(
-                  child: Icon(Icons.image_not_supported_rounded, size: 56.sp, color: primaryOrange),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Organic backdrop blob shape with ambient glow
+                Container(
+                  width: 260.w,
+                  height: 260.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFF5ECE1).withValues(alpha: isDark ? 0.12 : 0.08),
+                    boxShadow: [
+                      BoxShadow(
+                        color: primaryOrange.withValues(alpha: isDark ? 0.35 : 0.15),
+                        blurRadius: 70,
+                        spreadRadius: 15,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                SizedBox.expand(
+                  child: Image.asset(
+                    slide.imageAsset,
+                    fit: BoxFit.contain,
+                    alignment: Alignment.center,
+                    filterQuality: FilterQuality.high,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => Center(
+                      child: Icon(Icons.image_not_supported_rounded, size: 56.sp, color: primaryOrange),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

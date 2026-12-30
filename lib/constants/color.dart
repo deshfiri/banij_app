@@ -7,25 +7,25 @@ const Color lightBackground = Color(0xFFFFFFFF);
 // lighter with a soft hairline border, raised elements one more step up and
 // text fields recessed below the card. Neutral greys with a cool hint;
 // orange stays the only accent.
-const Color darkBackground = Color(0xFF0A0C10);
-const Color darkSurface = Color(0xFF13151B);
-const Color darkSurfaceRaised = Color(0xFF1B1E26);
-const Color darkInputFill = Color(0xFF0D0F13);
-const Color darkShimmerBase = Color(0xFF181B22);
-const Color darkShimmerHighlight = Color(0xFF23262F);
+const Color darkBackground = Color(0xFF07090D);
+const Color darkSurface = Color(0xFF0E1117);
+const Color darkSurfaceRaised = Color(0xFF141922);
+const Color darkInputFill = Color(0xFF0A0C11);
+const Color darkShimmerBase = Color(0xFF12151D);
+const Color darkShimmerHighlight = Color(0xFF1C222E);
 
 // Form controls (switches, checkboxes, radios) in their "off" state, so
 // they stay visible on dark cards.
-const Color darkControlOutline = Color(0xFF454954);
-const Color darkSwitchTrackOff = Color(0xFF262932);
-const Color darkSwitchThumbOff = Color(0xFF9398A3);
+const Color darkControlOutline = Color(0xFF3F4654);
+const Color darkSwitchTrackOff = Color(0xFF1F242F);
+const Color darkSwitchThumbOff = Color(0xFF94A3B8);
 const Color lightControlOutline = Color(0xFFCBD5E1);
 
 const Color cardBorderColor = Color(0xFFE2E8F0);
-const Color darkCardBorderColor = Color(0xFF24272F);
+const Color darkCardBorderColor = Color(0x14FFFFFF);
 
 /// The floating bottom bar's panel in dark mode.
-const Color darkNavBarColor = Color(0xFF18181E);
+const Color darkNavBarColor = Color(0xFF11141C);
 
 const Color inputFillColor = Color(0xFFFFFFFF);
 const Color lightSurface = Color(0xFFFFFFFF);
@@ -38,10 +38,10 @@ const Color primaryOrange = Color(0xFFFD6B04);
 const Color secondaryOrange = Color(0xFFFF8A3D);
 
 const Color textMain = Color(0xFF0F172A);
-const Color darkTextMain = Color(0xFFF5F6F8);
+const Color darkTextMain = Color(0xFFF8FAFC);
 
 const Color textMuted = Color(0xFF64748B);
-const Color darkTextMuted = Color(0xFF8D929C);
+const Color darkTextMuted = Color(0xFF94A3B8);
 
 // System Status & Module Accent Colors
 const Color successGreen = Color(0xFF10B981);
@@ -63,8 +63,8 @@ const Color purpleAccentLight = Color(0xFFF7F0FF);
 // Brand panels in dark mode (balance and summary cards, profile cover…):
 // a warm ember fading into charcoal, so they stand out from the near-black
 // page like the sign-in screen's glow.
-const Color heroDarkStart = Color(0xFF34200F);
-const Color heroDarkEnd = Color(0xFF16181E);
+const Color heroDarkStart = Color(0xFF2C1A0C);
+const Color heroDarkEnd = Color(0xFF12141C);
 
 // Page headers in dark mode are the page itself (so the header and the page
 // below read as one surface) with this warm orange glow in the top corner.

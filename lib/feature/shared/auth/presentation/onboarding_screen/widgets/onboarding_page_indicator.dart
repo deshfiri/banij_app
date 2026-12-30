@@ -30,7 +30,7 @@ class OnboardingPageIndicator extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(4),
             gradient: isActive ? const LinearGradient(colors: [heroHomeStart, heroHomeEnd]) : null,
-            color: isActive ? null : (isDark ? darkControlOutline : primaryOrange.withValues(alpha: 0.2)),
+            color: isActive ? null : (isDark ? const Color(0xFF334155) : primaryOrange.withValues(alpha: 0.2)),
           ),
         );
         if (onTap == null) return dot;

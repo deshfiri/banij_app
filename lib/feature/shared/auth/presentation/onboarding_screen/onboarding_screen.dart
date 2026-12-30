@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-import '../../../../../common_widget/hero_page_header.dart';
 import '../../../../../constants/color.dart';
 import '../../../../../helpers/di.dart';
 import '../../../../../helpers/ui_helpers.dart';
@@ -17,10 +17,9 @@ import 'widgets/onboarding_slide_view.dart';
 import 'widgets/wave_reveal_route.dart';
 
 /// Onboarding, in the sign-in screens' frame ([AuthScaffold]): the orange
-/// header with the logo, theme and language switches and a "1/3" step pill;
-/// then a swipeable illustration (no auto-slide), the slide's headline and
-/// description, page dots, and Skip / Continue (Get Started on the last
-/// slide).
+/// header with the logo, theme and language switches;
+/// then a swipeable illustration (no auto-slide), two-tone headline and
+/// description, page dots, and Continue + Skip link at the bottom.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -90,7 +89,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return AuthScaffold(
       title: 'onboarding_welcome'.tr,
       subtitle: 'onboarding_title'.tr,
-      badge: HeroCountPill(label: '${_currentPage + 1}/${_slides.length}'),
+      badge: null,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxContentWidth),
@@ -117,23 +116,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               UIHelper.verticalSpace(14.h),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!isLast) ...[
-                      Expanded(
-                        flex: 2,
-                        child: AuthOutlinedButton(label: 'skip'.tr, onPressed: _navigateToLogin, radius: 14),
-                      ),
-                      UIHelper.horizontalSpace(12.w),
-                    ],
-                    Expanded(
-                      flex: 3,
-                      child: AuthPrimaryButton(
-                        label: (isLast ? 'get_started' : 'continue').tr,
-                        trailingIcon: Icons.arrow_forward_rounded,
-                        onPressed: _handleContinue,
-                      ),
+                    AuthPrimaryButton(
+                      label: (isLast ? 'get_started' : 'continue').tr,
+                      trailingIcon: Icons.arrow_forward_rounded,
+                      onPressed: _handleContinue,
                     ),
+                    if (!isLast) ...[
+                      UIHelper.verticalSpace(10.h),
+                      Center(
+                        child: TextButton(
+                          onPressed: _navigateToLogin,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColorsTheme.textMutedColor(context),
+                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                          ),
+                          child: Text(
+                            'skip'.tr,
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColorsTheme.textMutedColor(context),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -159,16 +169,16 @@ class _SlideText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Capped so tablets (where .sp keeps growing with the width) still fit
-    // the text in the content column.
-    final titleSize = math.min(20.sp, 26.0);
-    final bodySize = math.min(13.sp, 17.0);
+    final titleSize = math.min(22.sp, 28.0);
+    final bodySize = math.min(13.sp, 16.0);
     final gap = 8.h;
+
+    final fullTitle = slide.titleKey.tr;
+    final parts = fullTitle.contains(',') ? fullTitle.split(',') : [fullTitle, ''];
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
       child: SizedBox(
-        // A few pixels spare for line-height rounding.
         height: titleSize * _titleHeight * 2 + gap + bodySize * _bodyHeight * 3 + 4.h,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 280),
@@ -179,16 +189,27 @@ class _SlideText extends StatelessWidget {
           child: Column(
             key: ValueKey(slide.titleKey),
             children: [
-              Text(
-                slide.titleKey.tr,
+              RichText(
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: titleSize,
-                  height: _titleHeight,
-                  fontWeight: FontWeight.w600,
-                  color: AppColorsTheme.textMainColor(context),
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: titleSize,
+                    height: _titleHeight,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: GoogleFonts.poppins().fontFamily,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: '${parts[0]}${parts.length > 1 ? ',' : ''}\n',
+                      style: TextStyle(color: AppColorsTheme.textMainColor(context)),
+                    ),
+                    if (parts.length > 1)
+                      TextSpan(
+                        text: parts.skip(1).join(',').trim(),
+                        style: const TextStyle(color: primaryOrange),
+                      ),
+                  ],
                 ),
               ),
               SizedBox(height: gap),

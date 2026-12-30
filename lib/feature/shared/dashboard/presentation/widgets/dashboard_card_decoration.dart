@@ -22,9 +22,9 @@ class DashboardCardDecoration {
       ),
       boxShadow: [
         BoxShadow(
-          color: isDark ? Colors.black.withValues(alpha: 0.25) : primaryOrange.withValues(alpha: 0.06),
-          blurRadius: 10.r,
-          offset: const Offset(0, 3),
+          color: isDark ? Colors.black.withValues(alpha: 0.35) : primaryOrange.withValues(alpha: 0.06),
+          blurRadius: 12.r,
+          offset: const Offset(0, 4),
         ),
       ],
     );
@@ -54,10 +54,10 @@ class DashboardCardDecoration {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (isDark) {
       return [
-        BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 3.r, offset: Offset(0, 1.r)),
+        BoxShadow(color: Colors.black.withValues(alpha: 0.40), blurRadius: 4.r, offset: Offset(0, 2.r)),
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.55),
-          blurRadius: 26.r,
+          color: Colors.black.withValues(alpha: 0.65),
+          blurRadius: 28.r,
           spreadRadius: -6.r,
           offset: Offset(0, 12.r),
         ),
