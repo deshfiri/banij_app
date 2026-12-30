@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -18,7 +19,7 @@ import 'widgets/wave_reveal_route.dart';
 
 /// Onboarding, in the sign-in screens' frame ([AuthScaffold]): the orange
 /// header with the logo, theme and language switches;
-/// then a swipeable illustration (no auto-slide), two-tone headline and
+/// then an auto-sliding illustration (every 4 seconds), two-tone headline and
 /// description, page dots, and Continue + Skip link at the bottom.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -37,11 +38,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final PageController _pageController;
   int _currentPage = 0;
   bool _postersPrecached = false;
+  Timer? _autoSlideTimer;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
+    _startAutoSlide();
+  }
+
+  void _startAutoSlide() {
+    _autoSlideTimer?.cancel();
+    _autoSlideTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !_pageController.hasClients) return;
+      final next = (_currentPage + 1) % _slides.length;
+      _goToPage(next);
+    });
   }
 
   @override
@@ -55,6 +67,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _goToPage(int index) {
+    _startAutoSlide(); // Reset timer on manual navigation
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 600),
@@ -64,6 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
+    _autoSlideTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
@@ -96,7 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             children: [
               UIHelper.verticalSpace(8.h),
-              // Swipeable illustrations (manual only).
+              // Swipeable / Auto-sliding illustrations.
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
