@@ -76,7 +76,7 @@ class AuthPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14.r);
+    final radius = BorderRadius.circular(16.r);
 
     return DecoratedBox(
       decoration: BoxDecoration(

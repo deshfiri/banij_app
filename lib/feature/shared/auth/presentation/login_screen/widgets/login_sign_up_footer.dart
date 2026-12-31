@@ -7,9 +7,7 @@ import '../../../../../../helpers/ui_helpers.dart';
 import '../../widgets/auth_components.dart';
 
 /// The sign-in screen's footer: "New to the platform?" between two rules,
-/// a full-width outlined button to sign up (as a partner or a supplier,
-/// following the account type picked), and a short note that sign-in is
-/// secure.
+/// a full-width outlined button to sign up, and a short note that sign-in is secure.
 class LoginSignUpFooter extends StatelessWidget {
   final bool isSupplier;
   final VoidCallback onSignUp;
@@ -39,14 +37,14 @@ class LoginSignUpFooter extends StatelessWidget {
             rule,
           ],
         ),
-        UIHelper.verticalSpace(14.h),
+        UIHelper.verticalSpace(20.h),
         AuthOutlinedButton(
           label: (isSupplier ? 'become_supplier' : 'create_account').tr,
           icon: isSupplier ? Icons.storefront_outlined : Icons.person_add_alt_1_outlined,
           radius: 14,
           onPressed: onSignUp,
         ),
-        UIHelper.verticalSpace(16.h),
+        UIHelper.verticalSpace(20.h),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -61,6 +59,7 @@ class LoginSignUpFooter extends StatelessWidget {
             ),
           ],
         ),
+        UIHelper.verticalSpace(10.h),
       ],
     );
   }

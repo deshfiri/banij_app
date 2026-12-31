@@ -128,7 +128,7 @@ class HeroPageHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top bar: back · logo · action.
+
             SizedBox(
               height: _kHeroTopBarHeight * scale,
               child: Row(
@@ -140,6 +140,9 @@ class HeroPageHeader extends StatelessWidget {
                 ],
               ),
             ),
+
+
+
             SizedBox(height: _kHeroGap * scale),
             _titleBlock(context, scale),
             if (bottom != null) ...[SizedBox(height: 14 * scale), bottom!],

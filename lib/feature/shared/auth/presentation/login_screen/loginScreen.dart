@@ -67,6 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
           onSignUp: () => _openSignUp(authProvider),
         ),
         children: [
+
           AuthSectionCard(
             child: LoginForm(
               provider: authProvider,

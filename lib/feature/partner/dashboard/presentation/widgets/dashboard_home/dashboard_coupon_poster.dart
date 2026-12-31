@@ -90,7 +90,7 @@ class _DashboardCouponPosterState extends State<DashboardCouponPoster> {
               coupon: coupons.first,
               clock: clock,
               onEdit: () => NewCouponScreen.open(context, coupon: coupons.first),
-            ),
+            )
           ],
         ),
       );

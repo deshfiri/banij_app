@@ -42,7 +42,9 @@ class AuthScaffold extends StatelessWidget {
         backgroundColor: AppColorsTheme.pageBackground(context),
         bottomNavigationBar: bottomNavigationBar,
         body: Column(
+
           children: [
+
             HeroPageHeader(
               title: title,
               subtitle: subtitle,
@@ -74,7 +76,7 @@ class AuthScrollBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final padding = EdgeInsets.fromLTRB(16.w, 18.h, 16.w, footer == null ? 24.h : 16.h);
+    final padding = EdgeInsets.fromLTRB(16.w, 60.h, 16.w, footer == null ? 24.h : 16.h);
     final content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
 
     return LayoutBuilder(
@@ -86,7 +88,7 @@ class AuthScrollBody extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: 720,
+              maxWidth: 720.w,
               minHeight: footer == null ? 0 : (constraints.maxHeight - padding.vertical).clamp(0.0, double.infinity),
             ),
             child: footer == null

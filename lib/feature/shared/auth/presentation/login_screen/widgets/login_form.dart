@@ -11,11 +11,9 @@ import '../../../../../../helpers/ui_helpers.dart';
 import '../../../../../../providers/auth_provider.dart';
 import '../../widgets/auth_components.dart';
 import '../../widgets/auth_validators.dart';
-import 'login_account_type_switch.dart';
 
-/// The sign-in form: account type (Partner | Supplier), email and password
-/// with leading icons, remember me beside "Forgot password?", and the Sign
-/// in button. State lives in [AuthProvider].
+/// The sign-in form: email and password with leading icons, remember me beside
+/// "Forgot password?", and the Sign in button. State lives in [AuthProvider].
 class LoginForm extends StatelessWidget {
   final AuthProvider provider;
   final GlobalKey<FormState> formKey;
@@ -34,13 +32,7 @@ class LoginForm extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CustomFieldLabel(label: 'login_account_type'.tr, fontSize: labelSize),
-            LoginAccountTypeSwitch(
-              isSupplier: provider.isSupplierRegister,
-              onChanged: provider.toggleSupplierRegister,
-            ),
-            UIHelper.verticalSpace(20.h),
-
+            UIHelper.verticalSpace(10.h),
             CustomFieldLabel(label: 'email_address'.tr, fontSize: labelSize),
             CustomFormField(
               controller: provider.emailController,
@@ -94,11 +86,10 @@ class LoginForm extends StatelessWidget {
                 ),
               ],
             ),
-            UIHelper.verticalSpace(22.h),
+            UIHelper.verticalSpace(60.h),
 
             AuthPrimaryButton(
               label: 'sign_in'.tr,
-              trailingIcon: Icons.arrow_forward_rounded,
               isLoading: provider.isLoading,
               onPressed: () => provider.handleSignIn(context, formKey),
             ),

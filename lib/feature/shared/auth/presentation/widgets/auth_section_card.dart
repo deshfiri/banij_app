@@ -18,15 +18,15 @@ class AuthSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: EdgeInsets.zero,
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
-      decoration: DashboardCardDecoration.of(context, radius: 18),
+      padding: EdgeInsets.all(22.w),
+      decoration: DashboardCardDecoration.of(context, radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (title != null) ...[
             AuthSectionHeader(icon: icon ?? Icons.info_outline_rounded, title: title!, subtitle: subtitle),
-            SizedBox(height: 16.h),
           ],
           child,
         ],
