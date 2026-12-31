@@ -7,6 +7,7 @@ import '../helpers/di.dart';
 import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 import '../networks/dio/dio.dart';
+import '../common_widget/auth_loading_dialog.dart';
 
 class SignUpProvider extends ChangeNotifier {
   final TextEditingController nameController = TextEditingController();
@@ -132,80 +133,74 @@ class SignUpProvider extends ChangeNotifier {
       return false;
     }
 
-    _isLoading = true;
-    notifyListeners();
+    return await AuthLoadingDialog.showTask(context, () async {
+      try {
+        final dobIso = _selectedDob != null
+            ? _selectedDob!.toIso8601String()
+            : DateTime(2000, 1, 1).toIso8601String();
 
-    try {
-      final dobIso = _selectedDob != null
-          ? _selectedDob!.toIso8601String()
-          : DateTime(2000, 1, 1).toIso8601String();
+        final Map<String, dynamic> registrationData = {
+          "name": nameController.text.trim(),
+          "email": emailController.text.trim(),
+          "mobile": phoneController.text.trim(),
+          "password": passwordController.text,
+          "password_confirmation": confirmPasswordController.text,
+          "date_of_birth": dobIso,
+          "gender": _getFormattedGender(_selectedGender),
+          "country": _getCountryCode(_selectedCountry),
+          "nationality": nationalityController.text.trim().isEmpty
+              ? "bangladesi"
+              : nationalityController.text.trim(),
+          "referral_code": partnerCodeController.text.trim().isEmpty
+              ? "string"
+              : partnerCodeController.text.trim(),
+          "invitation": "string",
+          "terms_accepted": _acceptTerms ? "yes" : "no",
+          "privacy_accepted": _acceptPrivacy ? "yes" : "no",
+          "device_name": "mobile",
+        };
 
-      final Map<String, dynamic> registrationData = {
-        "name": nameController.text.trim(),
-        "email": emailController.text.trim(),
-        "mobile": phoneController.text.trim(),
-        "password": passwordController.text,
-        "password_confirmation": confirmPasswordController.text,
-        "date_of_birth": dobIso,
-        "gender": _getFormattedGender(_selectedGender),
-        "country": _getCountryCode(_selectedCountry),
-        "nationality": nationalityController.text.trim().isEmpty
-            ? "bangladesi"
-            : nationalityController.text.trim(),
-        "referral_code": partnerCodeController.text.trim().isEmpty
-            ? "string"
-            : partnerCodeController.text.trim(),
-        "invitation": "string",
-        "terms_accepted": _acceptTerms ? "yes" : "no",
-        "privacy_accepted": _acceptPrivacy ? "yes" : "no",
-        "device_name": "mobile",
-      };
+        RegisterResponse response = await registerRxObj.userRegister(
+          registrationData: registrationData,
+        );
 
-      RegisterResponse response = await registerRxObj.userRegister(
-        registrationData: registrationData,
-      );
+        if (response.token != null || response.user != null) {
+          if (response.token != null) {
+            await appData.write(kKeyAccessToken, response.token);
+            DioSingleton.instance.update(response.token!);
+          }
+          await appData.write(kKeyIsLoggedIn, true);
 
-      _isLoading = false;
-      notifyListeners();
+          if (response.user != null) {
+            if (response.user!.name != null) {
+              await appData.write(KkName, response.user!.name);
+            }
+            if (response.user!.email != null) {
+              await appData.write(KkUserEmail, response.user!.email);
+            }
+            if (response.user!.id != null) {
+              await appData.write(KkID, response.user!.id);
+            }
+          }
 
-      if (response.token != null || response.user != null) {
-        if (response.token != null) {
-          await appData.write(kKeyAccessToken, response.token);
-          DioSingleton.instance.update(response.token!);
+          ToastUtil.showSuccessMessage('Registration successful!');
+          lastRegisterResponse = response;
+          resetSignUpForm();
+          return true;
+        } else {
+          final errorMsg = response.message ?? 'Registration failed. Please try again.';
+          ToastUtil.showErrorMessage(errorMsg);
+          return false;
         }
-        await appData.write(kKeyIsLoggedIn, true);
-
-        if (response.user != null) {
-          if (response.user!.name != null) {
-            await appData.write(KkName, response.user!.name);
-          }
-          if (response.user!.email != null) {
-            await appData.write(KkUserEmail, response.user!.email);
-          }
-          if (response.user!.id != null) {
-            await appData.write(KkID, response.user!.id);
-          }
+      } catch (e) {
+        String errorMsg = e.apiErrorMessage;
+        if (errorMsg.contains('Failure')) {
+          errorMsg = 'Failed to register. Please check your credentials and network connection.';
         }
-
-        ToastUtil.showSuccessMessage('Registration successful!');
-        lastRegisterResponse = response;
-        resetSignUpForm();
-        return true;
-      } else {
-        final errorMsg = response.message ?? 'Registration failed. Please try again.';
         ToastUtil.showErrorMessage(errorMsg);
         return false;
       }
-    } catch (e) {
-      _isLoading = false;
-      notifyListeners();
-      String errorMsg = e.apiErrorMessage;
-      if (errorMsg.contains('Failure')) {
-        errorMsg = 'Failed to register. Please check your credentials and network connection.';
-      }
-      ToastUtil.showErrorMessage(errorMsg);
-      return false;
-    }
+    });
   }
 
   void resetSignUpForm() {

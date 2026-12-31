@@ -5,6 +5,8 @@ class AppTranslations extends Translations {
   Map<String, Map<String, String>> get keys => {
     'en_US': {
       'welcome_back': 'Welcome back',
+      'please_wait': 'Please wait',
+      'loading_message': 'Please wait...',
       'greeting_morning': 'Good morning,',
       'greeting_afternoon': 'Good afternoon,',
       'greeting_evening': 'Good evening,',
@@ -1832,6 +1834,8 @@ class AppTranslations extends Translations {
     },
     'bn_BD': {
       'welcome_back': 'স্বাগতম',
+      'please_wait': 'অনুগ্রহপূর্বক অপেক্ষা করুন',
+      'loading_message': 'দয়া করে অপেক্ষা করুন...',
       'greeting_morning': 'শুভ সকাল,',
       'greeting_afternoon': 'শুভ অপরাহ্ন,',
       'greeting_evening': 'শুভ সন্ধ্যা,',

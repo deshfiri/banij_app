@@ -16,6 +16,7 @@ import '../helpers/toast.dart';
 import '../networks/api_access.dart';
 import '../networks/dio/dio.dart';
 import '../networks/endpoints.dart';
+import '../common_widget/auth_loading_dialog.dart';
 
 class AuthProvider extends ChangeNotifier {
   final TextEditingController emailController = TextEditingController();
@@ -137,7 +138,6 @@ class AuthProvider extends ChangeNotifier {
   /// response passes every check of [loginResponseProblem]. Otherwise the
   /// issued token (if any) is revoked and nothing is stored.
   Future<bool> handleSignIn(BuildContext context, GlobalKey<FormState> formKey) async {
-    if (_isLoading) return false; // A sign-in is already running.
     FocusScope.of(context).unfocus();
     if (!(formKey.currentState?.validate() ?? false)) return false;
 
@@ -145,61 +145,53 @@ class AuthProvider extends ChangeNotifier {
     final password = passwordController.text; // Never trimmed.
     final supplier = isSupplierLogin; // Read once: the toggle can't change mid-request.
 
-    _isLoading = true;
-    notifyListeners();
-    await _endPreviousSession();
-    try {
-      final response = await _login(email: email, password: password, supplier: supplier);
-      // A token from the supplier endpoint is a supplier session.
-      final isSupplierAccount = supplier || response.isSupplier;
+    return await AuthLoadingDialog.showTask(context, () async {
+      await _endPreviousSession();
+      try {
+        final response = await _login(email: email, password: password, supplier: supplier);
+        final isSupplierAccount = supplier || response.isSupplier;
 
-      // 2FA: no session yet — the challenge screen finishes the sign-in.
-      if (response.twoFactorRequired == true && (response.token?.isEmpty ?? true)) {
-        final challengeToken = response.challengeToken;
-        if (challengeToken == null || challengeToken.isEmpty) {
-          ToastUtil.showErrorMessage(response.message ?? 'Two-factor verification is required.');
+        if (response.twoFactorRequired == true && (response.token?.isEmpty ?? true)) {
+          final challengeToken = response.challengeToken;
+          if (challengeToken == null || challengeToken.isEmpty) {
+            ToastUtil.showErrorMessage(response.message ?? 'Two-factor verification is required.');
+            return false;
+          }
+          _rememberEmail(email);
+          passwordController.clear();
+          NavigationService.navigateToWithObject(Routes.twoFactorChallengeScreen, challengeToken);
+          return true;
+        }
+
+        final problem = loginResponseProblem(response, enteredEmail: email);
+        if (problem != null) {
+          final token = response.token;
+          if (token != null && token.isNotEmpty) await _revokeToken(token, supplier: isSupplierAccount);
+          ToastUtil.showErrorMessage(problem);
           return false;
         }
+
         _rememberEmail(email);
         passwordController.clear();
-        NavigationService.navigateToWithObject(Routes.twoFactorChallengeScreen, challengeToken);
+        TextInput.finishAutofillContext();
+        await completeSignIn(
+          token: response.token!.trim(),
+          user: response.user,
+          supplier: response.supplier,
+          isSupplier: isSupplierAccount,
+        );
+        ToastUtil.showSuccessMessage('Login successful!');
         return true;
-      }
-
-      final problem = loginResponseProblem(response, enteredEmail: email);
-      if (problem != null) {
-        final token = response.token;
-        if (token != null && token.isNotEmpty) await _revokeToken(token, supplier: isSupplierAccount);
-        ToastUtil.showErrorMessage(problem);
+      } catch (e) {
+        final message = e.apiErrorMessage;
+        ToastUtil.showErrorMessage(
+          message.isEmpty || message.contains('Failure') || message.contains('DioException')
+              ? 'Failed to sign in. Please check your credentials and network connection.'
+              : message,
+        );
         return false;
       }
-
-      // Everything matched: keep the email (if asked), drop the password from
-      // memory, let the system offer to save it securely, then start the
-      // session. A `supplier` object → supplier dashboard, `user` → user.
-      _rememberEmail(email);
-      passwordController.clear();
-      TextInput.finishAutofillContext();
-      await completeSignIn(
-        token: response.token!.trim(),
-        user: response.user,
-        supplier: response.supplier,
-        isSupplier: isSupplierAccount,
-      );
-      ToastUtil.showSuccessMessage('Login successful!');
-      return true;
-    } catch (e) {
-      final message = e.apiErrorMessage;
-      ToastUtil.showErrorMessage(
-        message.isEmpty || message.contains('Failure') || message.contains('DioException')
-            ? 'Failed to sign in. Please check your credentials and network connection.'
-            : message,
-      );
-      return false;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    });
   }
 
   /// A new sign-in ends any session still saved on this device, so a failed

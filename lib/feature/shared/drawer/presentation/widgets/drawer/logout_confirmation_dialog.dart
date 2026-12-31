@@ -16,6 +16,7 @@ import '../../../../../../helpers/toast.dart';
 import '../../../../../../providers/account_provider.dart';
 import '../../controllers/logout_controller.dart';
 import '../../../../../../common_widget/hero_style.dart';
+import '../../../../../../common_widget/auth_loading_dialog.dart';
 
 /// "Log out?" confirmation. Shows which account is signed in, and runs the
 /// logout itself with a loading button so the user sees it happening.
@@ -71,20 +72,18 @@ class _LogoutDialogView extends StatelessWidget {
   const _LogoutDialogView({required this.accountProvider});
 
   Future<void> _logout(BuildContext context) async {
-    final controller = context.read<LogoutController>();
-    if (!controller.start()) return;
     HapticFeedback.mediumImpact();
+    await AuthLoadingDialog.showTask(context, () async {
+      if (AuthRouting.hasSupplierSession) {
+        final controller = context.read<LogoutController>();
+        await controller.logoutSupplier();
+        ToastUtil.showSuccessMessage('Logged out successfully'.tr);
+        NavigationService.navigateToReplacementUntil(Routes.onboardingScreen);
+        return;
+      }
 
-    if (AuthRouting.hasSupplierSession) {
-      await controller.logoutSupplier();
-      ToastUtil.showSuccessMessage('Logged out successfully'.tr);
-      NavigationService.navigateToReplacementUntil(Routes.onboardingScreen);
-      return;
-    }
-
-    await accountProvider.logout(context);
-    // Normally unreachable: logout replaces the whole route stack.
-    if (context.mounted) controller.reset();
+      await accountProvider.logout(context);
+    });
   }
 
   @override
@@ -466,7 +465,7 @@ class _AccountChip extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13.5.sp,
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.w800,
                             color: AppColorsTheme.textMainColor(context),
                           ),
