@@ -58,8 +58,7 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
     final tone = _pkg.changeTone ??
         (type.contains('up') ? 'info' : type.contains('down') ? 'neutral' : null);
     if (label != null) return (label, tone ?? 'neutral');
-    if (type.isEmpty) return null;
-    return (type[0].toUpperCase() + type.substring(1), tone ?? 'neutral');
+    return ('Available'.tr, 'neutral');
   }
 
   @override
@@ -77,6 +76,11 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
     final violations = _pkg.limitViolations;
     final canChoose = _pkg.canSelect != false;
 
+    // Distinct background for inactive/available vs active packages
+    final cardBg = isCurrent
+        ? AppColorsTheme.cardBg(context)
+        : (isDark ? const Color(0xFF06080C) : const Color(0xFFF2F4F8));
+
     // Only show "Payable now" when it adds something beyond the price.
     final showPayable = payable != null && payable != price;
     final figures = [
@@ -86,175 +90,185 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
 
     final String buttonLabel = isCurrent ? 'upgrade_plan'.tr : 'activate_package'.tr;
 
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Header on a soft accent wash: icon, name, description, badge, price.
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [accent.withValues(alpha: isDark ? 0.14 : 0.08), accent.withValues(alpha: 0)],
+    final content = ColoredBox(
+      color: cardBg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header on a soft accent wash: icon, name, description, badge, price.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  accent.withValues(alpha: isCurrent ? (isDark ? 0.14 : 0.08) : (isDark ? 0.04 : 0.02)),
+                  accent.withValues(alpha: 0),
+                ],
+              ),
             ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 16.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _PlanIcon(accent: accent),
-                    UIHelper.horizontalSpace(12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _pkg.name ?? 'Package',
-                            style: TextStyle(
-                              fontSize: 17.sp,
-                              fontWeight: FontWeight.w900,
-                              color: AppColorsTheme.textMainColor(context),
-                            ),
-                          ),
-                          if (_pkg.shortDescription?.isNotEmpty == true) ...[
-                            UIHelper.verticalSpace(2.h),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 16.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _PlanIcon(accent: accent, isCurrent: isCurrent),
+                      UIHelper.horizontalSpace(12.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              _pkg.shortDescription!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              _pkg.name ?? 'Package',
                               style: TextStyle(
-                                fontSize: 11.5.sp,
-                                height: 1.35,
-                                color: AppColorsTheme.textMutedColor(context),
+                                fontSize: 17.sp,
+                                fontWeight: FontWeight.w900,
+                                color: AppColorsTheme.textMainColor(context),
                               ),
                             ),
+                            if (_pkg.shortDescription?.isNotEmpty == true) ...[
+                              UIHelper.verticalSpace(2.h),
+                              Text(
+                                _pkg.shortDescription!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5.sp,
+                                  height: 1.35,
+                                  color: AppColorsTheme.textMutedColor(context),
+                                ),
+                              ),
+                            ],
                           ],
+                        ),
+                      ),
+                      if (_badge != null) ...[
+                        UIHelper.horizontalSpace(8.w),
+                        ToneBadge(label: _badge!.$1, tone: _badge!.$2),
+                      ],
+                    ],
+                  ),
+                  if (price != null) ...[
+                    UIHelper.verticalSpace(16.h),
+                    _PriceLine(price: price, validityDays: _pkg.validityDays),
+                  ] else if (_pkg.validityDays != null) ...[
+                    UIHelper.verticalSpace(12.h),
+                    _MetaLine(
+                      icon: Icons.schedule_rounded,
+                      text: '@days Days'.trParams({'days': '${_pkg.validityDays}'}),
+                    ),
+                  ],
+                  if (appliesFrom != null) ...[
+                    UIHelper.verticalSpace(8.h),
+                    _MetaLine(icon: Icons.event_rounded, text: '${'pkg_applies_from'.tr} $appliesFrom'),
+                  ],
+                ],
+              ),
+            ),
+          ),
+
+          // What's included.
+          if (features.isNotEmpty) ...[
+            Padding(
+              padding: EdgeInsets.only(left: 14.w, right: 16.w),
+              child: _DashedDivider(color: AppColorsTheme.borderColor(context)),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(14.w, 14.h, 16.w, 6.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'pkg_whats_included'.tr.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                      color: accentFg,
+                    ),
+                  ),
+                  UIHelper.verticalSpace(10.h),
+                  for (final feature in _showAllFeatures ? features : features.take(_collapsedFeatures))
+                    _FeatureRow(feature: feature, accent: accentFg),
+                  if (features.length > _collapsedFeatures)
+                    TextButton(
+                      onPressed: () => setState(() => _showAllFeatures = !_showAllFeatures),
+                      style: TextButton.styleFrom(
+                        foregroundColor: accentFg,
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size(0, 30.h),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _showAllFeatures
+                                ? 'pkg_show_less'.tr
+                                : 'pkg_show_all_features'.trParams({'count': '${features.length}'}),
+                            style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700),
+                          ),
+                          Icon(
+                            _showAllFeatures ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                            size: 18.sp,
+                          ),
                         ],
                       ),
                     ),
-                    if (_badge != null) ...[
-                      UIHelper.horizontalSpace(8.w),
-                      ToneBadge(label: _badge!.$1, tone: _badge!.$2),
-                    ],
-                  ],
-                ),
-                if (price != null) ...[
-                  UIHelper.verticalSpace(16.h),
-                  _PriceLine(price: price, validityDays: _pkg.validityDays),
-                ] else if (_pkg.validityDays != null) ...[
-                  UIHelper.verticalSpace(12.h),
-                  _MetaLine(
-                    icon: Icons.schedule_rounded,
-                    text: '@days Days'.trParams({'days': '${_pkg.validityDays}'}),
-                  ),
                 ],
-                if (appliesFrom != null) ...[
-                  UIHelper.verticalSpace(8.h),
-                  _MetaLine(icon: Icons.event_rounded, text: '${'pkg_applies_from'.tr} $appliesFrom'),
-                ],
-              ],
+              ),
             ),
-          ),
-        ),
+          ],
 
-        // What's included.
-        if (features.isNotEmpty) ...[
+          // Payable now / deposit, over-limit warning, blocked reason, action.
           Padding(
-            padding: EdgeInsets.only(left: 14.w, right: 16.w),
-            child: _DashedDivider(color: AppColorsTheme.borderColor(context)),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(14.w, 14.h, 16.w, 6.h),
+            padding: EdgeInsets.fromLTRB(14.w, features.isEmpty ? 0 : 8.h, 16.w, 16.h),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'pkg_whats_included'.tr.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1,
-                    color: accentFg,
-                  ),
-                ),
-                UIHelper.verticalSpace(10.h),
-                for (final feature in _showAllFeatures ? features : features.take(_collapsedFeatures))
-                  _FeatureRow(feature: feature, accent: accentFg),
-                if (features.length > _collapsedFeatures)
-                  TextButton(
-                    onPressed: () => setState(() => _showAllFeatures = !_showAllFeatures),
-                    style: TextButton.styleFrom(
-                      foregroundColor: accentFg,
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size(0, 30.h),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _showAllFeatures
-                              ? 'pkg_show_less'.tr
-                              : 'pkg_show_all_features'.trParams({'count': '${features.length}'}),
-                          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700),
-                        ),
-                        Icon(
-                          _showAllFeatures ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                          size: 18.sp,
-                        ),
-                      ],
-                    ),
+                if (figures.isNotEmpty) ...[
+                  _FiguresBox(figures: figures, accent: accentFg),
+                  UIHelper.verticalSpace(14.h),
+                ],
+                if (violations.isNotEmpty) ...[
+                  _LimitWarning(violations: violations),
+                  UIHelper.verticalSpace(14.h),
+                ],
+                if (_pkg.blockedReason != null && violations.isEmpty && !isCurrent) ...[
+                  _MetaLine(icon: Icons.info_outline_rounded, text: _pkg.blockedReason!),
+                  UIHelper.verticalSpace(14.h),
+                ],
+                if (canChoose)
+                  _ChooseButton(
+                    label: buttonLabel,
+                    accent: accent,
+                    isCurrent: isCurrent,
+                    isLoading: widget.isSelecting,
+                    isDisabled: widget.isDisabled,
+                    onPressed: widget.onChoose,
                   ),
               ],
             ),
           ),
         ],
-
-        // Payable now / deposit, over-limit warning, blocked reason, action.
-        Padding(
-          padding: EdgeInsets.fromLTRB(14.w, features.isEmpty ? 0 : 8.h, 16.w, 16.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (figures.isNotEmpty) ...[
-                _FiguresBox(figures: figures, accent: accentFg),
-                UIHelper.verticalSpace(14.h),
-              ],
-              if (violations.isNotEmpty) ...[
-                _LimitWarning(violations: violations),
-                UIHelper.verticalSpace(14.h),
-              ],
-              if (_pkg.blockedReason != null && violations.isEmpty && !isCurrent) ...[
-                _MetaLine(icon: Icons.info_outline_rounded, text: _pkg.blockedReason!),
-                UIHelper.verticalSpace(14.h),
-              ],
-              if (canChoose)
-                _ChooseButton(
-                  label: buttonLabel,
-                  accent: accent,
-                  isLoading: widget.isSelecting,
-                  isDisabled: widget.isDisabled,
-                  onPressed: widget.onChoose,
-                ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
 
-    return AccentStripCard(
-      accentColor: isCurrent ? successGreen : widget.accentColor,
-      radius: 20,
-      padding: EdgeInsets.zero,
-      // Clipped just inside the border so the header wash follows the
-      // rounded corners.
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19.r),
-        child: content,
+    return Opacity(
+      opacity: isCurrent ? 1.0 : 0.82,
+      child: AccentStripCard(
+        accentColor: isCurrent ? successGreen : widget.accentColor.withValues(alpha: 0.35),
+        radius: 20,
+        padding: EdgeInsets.zero,
+        // Clipped just inside the border so the header wash follows the
+        // rounded corners.
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(19.r),
+          child: content,
+        ),
       ),
     );
   }
@@ -263,11 +277,13 @@ class _PackagePlanCardState extends State<PackagePlanCard> {
 /// Plan icon on a gradient of the card's accent.
 class _PlanIcon extends StatelessWidget {
   final Color accent;
+  final bool isCurrent;
 
-  const _PlanIcon({required this.accent});
+  const _PlanIcon({required this.accent, required this.isCurrent});
 
   @override
   Widget build(BuildContext context) {
+    final color = isCurrent ? successGreen : accent;
     return Container(
       width: 46.w,
       height: 46.w,
@@ -275,10 +291,10 @@ class _PlanIcon extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color.lerp(accent, Colors.white, 0.18)!, accent],
+          colors: [Color.lerp(color, Colors.white, 0.18)!, color],
         ),
         borderRadius: BorderRadius.circular(14.r),
-        boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 10.r, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 10.r, offset: const Offset(0, 4))],
       ),
       child: Icon(Icons.workspace_premium_rounded, size: 23.sp, color: Colors.white),
     );
@@ -431,7 +447,8 @@ class _FeatureRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5.sp,
                 fontWeight: FontWeight.w800,
-                color: AppColorsTheme.textMainColor(context),
+                color: included ? AppColorsTheme.textMainColor(context) : muted,
+                decoration: included ? null : TextDecoration.lineThrough,
               ),
             ),
           ],
@@ -503,6 +520,7 @@ class _FiguresBox extends StatelessWidget {
 class _ChooseButton extends StatelessWidget {
   final String label;
   final Color accent;
+  final bool isCurrent;
   final bool isLoading;
   final bool isDisabled;
   final VoidCallback onPressed;
@@ -510,6 +528,7 @@ class _ChooseButton extends StatelessWidget {
   const _ChooseButton({
     required this.label,
     required this.accent,
+    required this.isCurrent,
     required this.isLoading,
     required this.isDisabled,
     required this.onPressed,
@@ -518,14 +537,19 @@ class _ChooseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(28.r);
+    final buttonColor = isCurrent ? AppColorsTheme.innerCardBg(context) : accent;
+    final textColor = isCurrent ? AppColorsTheme.textMainColor(context) : Colors.white;
+
     return Opacity(
       opacity: isDisabled && !isLoading ? 0.5 : 1,
       child: Container(
         height: 46.h,
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [accent, Color.lerp(accent, Colors.white, 0.2)!]),
+          color: isCurrent ? buttonColor : null,
+          gradient: isCurrent ? null : LinearGradient(colors: [accent, Color.lerp(accent, Colors.white, 0.2)!]),
           borderRadius: radius,
-          boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.32), blurRadius: 14.r, offset: const Offset(0, 5))],
+          border: isCurrent ? Border.all(color: AppColorsTheme.borderColor(context)) : null,
+          boxShadow: isCurrent ? null : [BoxShadow(color: accent.withValues(alpha: 0.25), blurRadius: 12.r, offset: const Offset(0, 4))],
         ),
         child: Material(
           color: Colors.transparent,
@@ -536,7 +560,7 @@ class _ChooseButton extends StatelessWidget {
               child: isLoading
                   ? SizedBox.square(
                       dimension: 20.w,
-                      child: const CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2.4, color: textColor),
                     )
                   : Row(
                       mainAxisSize: MainAxisSize.min,
@@ -547,11 +571,11 @@ class _ChooseButton extends StatelessWidget {
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.3,
-                            color: Colors.white,
+                            color: textColor,
                           ),
                         ),
                         UIHelper.horizontalSpace(8.w),
-                        Icon(Icons.arrow_forward_rounded, size: 17.sp, color: Colors.white),
+                        Icon(Icons.arrow_forward_rounded, size: 17.sp, color: textColor),
                       ],
                     ),
             ),

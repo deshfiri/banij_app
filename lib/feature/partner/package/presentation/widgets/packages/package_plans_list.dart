@@ -151,7 +151,13 @@ class _PackagePlansListState extends State<PackagePlansList> {
       );
     }
 
-    final plans = data.data ?? const <PackageItemModel>[];
+    final rawPlans = data.data ?? const <PackageItemModel>[];
+    final plans = List<PackageItemModel>.from(rawPlans)
+      ..sort((a, b) {
+        final aIsCurrent = _isCurrent(a, data, currentName) ? 0 : 1;
+        final bIsCurrent = _isCurrent(b, data, currentName) ? 0 : 1;
+        return aIsCurrent.compareTo(bIsCurrent);
+      });
     if (plans.isEmpty) {
       return SubscriptionMessageView(
         icon: Icons.inventory_2_outlined,
